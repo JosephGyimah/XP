@@ -3,7 +3,7 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useState } from "react";
 import { LayoutDashboard, Receipt, Wallet } from "lucide-react";
-import { auth, db } from "./firebase";
+import { auth, db, serverTimestamp } from "./firebase";
 import { OperationType, UserProfile } from "./types";
 import { handleFirestoreError, cn } from "./lib/utils";
 import Auth from "./components/Auth";
@@ -49,7 +49,7 @@ export default function App() {
               email: firebaseUser.email || "",
               displayName: firebaseUser.displayName || "",
               photoURL: firebaseUser.photoURL || "",
-              createdAt: new Date().toISOString(),
+              createdAt: serverTimestamp(),
             };
             await setDoc(userRef, profile);
           }

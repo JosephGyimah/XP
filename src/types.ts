@@ -29,7 +29,7 @@ export interface UserProfile {
   email: string;
   displayName?: string;
   photoURL?: string;
-  createdAt: string;
+  createdAt: any;
 }
 
 export interface Expense {
@@ -39,8 +39,8 @@ export interface Expense {
   date: string; // ISO string
   description?: string;
   userId: string;
-  createdAt: string;
-  updatedAt?: string;
+  createdAt: any;
+  updatedAt?: any;
 }
 
 export interface Budget {
@@ -48,7 +48,7 @@ export interface Budget {
   category: string;
   amount: number;
   userId: string;
-  updatedAt?: string;
+  updatedAt?: any;
 }
 
 export const CATEGORIES = [

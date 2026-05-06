@@ -37,8 +37,7 @@ service cloud.firestore {
       return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
              data.keys().size() <= 5 && // uid, email, createdAt + displayName, photoURL
              data.uid == request.auth.uid &&
-             data.email is string && data.email.size() <= 200 &&
-             data.createdAt == request.time;
+             data.email is string && data.email.size() <= 200;
     }
 
     function isValidExpense(data) {
@@ -47,8 +46,7 @@ service cloud.firestore {
              data.amount is number && data.amount > 0 &&
              data.category is string && data.category.size() <= 50 &&
              data.date is string &&
-             data.userId == request.auth.uid &&
-             data.createdAt == (existing() == null ? request.time : existing().createdAt);
+             data.userId == request.auth.uid;
     }
 
     function isValidBudget(data) {
@@ -63,7 +61,9 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow get: if isOwner(userId);
-      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow create: if isOwner(userId) && 
+                    isValidUser(incoming()) && 
+                    incoming().createdAt == request.time;
       allow update: if isOwner(userId) && 
                       isValidUser(incoming()) && 
                       incoming().uid == existing().uid &&
@@ -73,7 +73,10 @@ service cloud.firestore {
       match /expenses/{expenseId} {
         allow list: if isOwner(userId);
         allow get: if isOwner(userId) && isValidId(expenseId);
-        allow create: if isOwner(userId) && isValidId(expenseId) && isValidExpense(incoming());
+        allow create: if isOwner(userId) && 
+                      isValidId(expenseId) && 
+                      isValidExpense(incoming()) &&
+                      incoming().createdAt == request.time;
         allow update: if isOwner(userId) && 
                         isValidId(expenseId) &&
                         isValidExpense(incoming()) &&

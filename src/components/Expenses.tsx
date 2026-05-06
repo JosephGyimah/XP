@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { collection, query, where, onSnapshot, addDoc, deleteDoc, doc, orderBy, limit } from "firebase/firestore";
-import { db } from "../firebase";
+import { db, serverTimestamp } from "../firebase";
 import { CATEGORIES, Expense, OperationType } from "../types";
 import { handleFirestoreError, cn } from "../lib/utils";
 import { motion, AnimatePresence } from "motion/react";
-import { Plus, Trash2, Calendar, DollarSign, Tag, Info, Filter, X } from "lucide-react";
+import { Plus, Trash2, Calendar, DollarSign, Tag, Info, Filter, X, AlertCircle } from "lucide-react";
 import { format } from "date-fns";
 
 interface ExpensesProps {
@@ -23,7 +23,7 @@ export default function Expenses({ userId }: ExpensesProps) {
       limit(100)
     );
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
+    const unsubscribe = onSnapshot(q, { includeMetadataChanges: true }, (snapshot) => {
       const expenseData: Expense[] = [];
       snapshot.forEach((doc) => {
         expenseData.push({ id: doc.id, ...doc.data() } as Expense);
@@ -31,6 +31,7 @@ export default function Expenses({ userId }: ExpensesProps) {
       setExpenses(expenseData);
       setLoading(false);
     }, (error) => {
+      console.error("Expenses snapshot error:", error);
       handleFirestoreError(error, OperationType.GET, `users/${userId}/expenses`);
     });
 
@@ -143,12 +144,14 @@ function ExpenseForm({ userId, onClose }: { userId: string, onClose: () => void 
   const [date, setDate] = useState(format(new Date(), "yyyy-MM-dd"));
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!amount || !category || !date) return;
     
     setIsSubmitting(true);
+    setError(null);
     try {
       const expenseData = {
         amount: parseFloat(amount),
@@ -156,12 +159,14 @@ function ExpenseForm({ userId, onClose }: { userId: string, onClose: () => void 
         date: new Date(date).toISOString(),
         description,
         userId,
-        createdAt: new Date().toISOString(),
+        createdAt: serverTimestamp(),
       };
       await addDoc(collection(db, "users", userId, "expenses"), expenseData);
       onClose();
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `users/${userId}/expenses`);
+    } catch (err: any) {
+      console.error("Expense error:", err);
+      setError(err.message || "Failed to add expense. Please check your connection.");
+      handleFirestoreError(err, OperationType.WRITE, `users/${userId}/expenses`);
     } finally {
       setIsSubmitting(false);
     }
@@ -185,6 +190,22 @@ function ExpenseForm({ userId, onClose }: { userId: string, onClose: () => void 
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            <AnimatePresence>
+              {error && (
+                <motion.div 
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="p-4 bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-900/30 rounded-2xl flex items-start gap-3 overflow-hidden"
+                >
+                  <AlertCircle className="text-rose-500 shrink-0 mt-0.5" size={18} />
+                  <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+                    {error}
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2 col-span-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Total Amount</label>
@@ -259,18 +280,19 @@ function ExpenseForm({ userId, onClose }: { userId: string, onClose: () => void 
 }
 
 // Helpers
-import { ShoppingBag, Utensils, Car, Film, HeartPulse, Zap, Home, DollarSign as Salary, MoreHorizontal, Receipt } from "lucide-react";
+import { ShoppingBag, Utensils, Car, Film, HeartPulse, Zap, Home, Gift, MoreHorizontal, Receipt } from "lucide-react";
 
 function getCategoryIcon(category: string) {
   switch (category) {
-    case 'Food': return <Utensils size={24} />;
+    case 'Food & Drinks': return <Utensils size={24} />;
     case 'Transport': return <Car size={24} />;
-    case 'Shopping': return <ShoppingBag size={24} />;
+    case 'Housing': return <Home size={24} />;
     case 'Entertainment': return <Film size={24} />;
+    case 'Shopping': return <ShoppingBag size={24} />;
     case 'Health': return <HeartPulse size={24} />;
-    case 'Utilities': return <Zap size={24} />;
-    case 'Rent': return <Home size={24} />;
-    case 'Salary': return <Salary size={24} />;
-    default: return <MoreHorizontal size={24} />;
+    case 'Education': return <Zap size={24} />;
+    case 'Gifts': return <Gift size={24} />;
+    case 'Other': return <MoreHorizontal size={24} />;
+    default: return <Receipt size={24} />;
   }
 }

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { collection, query, onSnapshot, setDoc, doc, deleteDoc } from "firebase/firestore";
-import { db } from "../firebase";
+import { db, serverTimestamp } from "../firebase";
 import { CATEGORIES, Budget, Expense, OperationType } from "../types";
 import { handleFirestoreError, cn } from "../lib/utils";
 import { motion, AnimatePresence } from "motion/react";
-import { Plus, Wallet, Trash2, Edit2, X, DollarSign, Tag, TrendingUp } from "lucide-react";
+import { Plus, Wallet, Trash2, Edit2, X, DollarSign, Tag, TrendingUp, AlertCircle } from "lucide-react";
 import { startOfMonth, endOfMonth } from "date-fns";
 
 interface BudgetsProps {
@@ -169,24 +169,28 @@ function BudgetForm({ userId, onClose, existingBudget }: { userId: string, onClo
   const [amount, setAmount] = useState(existingBudget ? existingBudget.amount.toString() : "");
   const [category, setCategory] = useState(existingBudget ? existingBudget.category : CATEGORIES[0]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!amount || !category) return;
     
     setIsSubmitting(true);
+    setError(null);
     try {
-      const budgetId = existingBudget ? existingBudget.id : category.toLowerCase().replace(/\s+/g, '-');
+      const budgetId = existingBudget ? existingBudget.id : category.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
       const budgetData = {
         amount: parseFloat(amount),
         category,
         userId,
-        updatedAt: new Date().toISOString(),
+        updatedAt: serverTimestamp(),
       };
       await setDoc(doc(db, "users", userId, "budgets", budgetId), budgetData);
       onClose();
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `users/${userId}/budgets`);
+    } catch (err: any) {
+      console.error("Budget error:", err);
+      setError(err.message || "Failed to save budget. Please check your connection.");
+      handleFirestoreError(err, OperationType.WRITE, `users/${userId}/budgets`);
     } finally {
       setIsSubmitting(false);
     }
@@ -208,6 +212,22 @@ function BudgetForm({ userId, onClose, existingBudget }: { userId: string, onClo
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          <AnimatePresence>
+            {error && (
+              <motion.div 
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="p-4 bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-900/30 rounded-2xl flex items-start gap-3 overflow-hidden mb-6"
+              >
+                <AlertCircle className="text-rose-500 shrink-0 mt-0.5" size={18} />
+                <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+                  {error}
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <div className="space-y-4">
             <div className="space-y-2">
               <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Category</label>
