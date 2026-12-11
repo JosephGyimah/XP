@@ -2,11 +2,12 @@ package com.jk.expensetracker.data
 
 import com.jk.expensetracker.sms.ParsedSms
 import com.jk.expensetracker.sms.SmsParser
+import com.jk.expensetracker.sync.CloudSync
 import com.jk.expensetracker.util.Dates
 import com.jk.expensetracker.util.Money
 import kotlinx.coroutines.flow.Flow
 
-class Repository(private val db: AppDatabase, val prefs: Prefs) {
+class Repository(private val db: AppDatabase, val prefs: Prefs, val sync: CloudSync) {
 
     val categories: Flow<List<Category>> = db.categories().observeAll()
     val pending: Flow<List<Tx>> = db.txs().observePending()
@@ -26,19 +27,34 @@ class Repository(private val db: AppDatabase, val prefs: Prefs) {
 
     suspend fun saveTx(tx: Tx): Long {
         val fixed = tx.copy(month = tx.date.take(7), updatedAt = System.currentTimeMillis())
-        return if (fixed.id == 0L) db.txs().insert(fixed) else { db.txs().update(fixed); fixed.id }
+        val id = if (fixed.id == 0L) db.txs().insert(fixed) else { db.txs().update(fixed); fixed.id }
+        sync.pushTx(fixed)
+        return id
     }
 
-    suspend fun deleteTx(id: Long) = db.txs().delete(id)
+    suspend fun deleteTx(id: Long) {
+        val tx = db.txs().get(id) ?: return
+        db.txs().delete(id)
+        sync.deleteTx(tx.uid)
+    }
 
     /** Puts a deleted entry back (used by Undo). */
-    suspend fun restoreTx(tx: Tx) { db.txs().insertIgnore(tx) }
+    suspend fun restoreTx(tx: Tx) {
+        val back = tx.copy(updatedAt = System.currentTimeMillis())
+        db.txs().insertIgnore(back)
+        sync.pushTx(back)
+    }
+
+    private suspend fun updateAndPush(tx: Tx) {
+        db.txs().update(tx)
+        sync.pushTx(tx)
+    }
 
     suspend fun confirm(tx: Tx, categoryId: String?, type: String = tx.type) =
-        db.txs().update(tx.copy(status = TxStatus.CONFIRMED, categoryId = categoryId, type = type, updatedAt = System.currentTimeMillis()))
+        updateAndPush(tx.copy(status = TxStatus.CONFIRMED, categoryId = categoryId, type = type, updatedAt = System.currentTimeMillis()))
 
     suspend fun dismiss(tx: Tx) =
-        db.txs().update(tx.copy(status = TxStatus.DISMISSED, updatedAt = System.currentTimeMillis()))
+        updateAndPush(tx.copy(status = TxStatus.DISMISSED, updatedAt = System.currentTimeMillis()))
 
     suspend fun confirmAllPending(): Int {
         val list = db.txs().allPending()
@@ -48,12 +64,24 @@ class Repository(private val db: AppDatabase, val prefs: Prefs) {
 
     // ---- categories ----
 
-    suspend fun saveCategory(c: Category) = db.categories().upsert(c)
+    suspend fun saveCategory(c: Category) {
+        db.categories().upsert(c)
+        sync.pushCategory(c)
+    }
     suspend fun nextCategorySort(): Int = db.categories().maxSort() + 1
 
     suspend fun deleteCategory(id: String) {
-        db.txs().clearCategory(id)
+        val now = System.currentTimeMillis()
+        db.txs().inCategory(id).forEach { updateAndPush(it.copy(categoryId = null, updatedAt = now)) }
         db.categories().delete(id)
+        sync.deleteCategory(id)
+    }
+
+    // ---- settings ----
+
+    fun setCurrency(code: String) {
+        prefs.setCurrency(code)
+        sync.pushCurrency(code)
     }
 
     // ---- transaction texts ----
@@ -86,7 +114,9 @@ class Repository(private val db: AppDatabase, val prefs: Prefs) {
             smsBody = body,
         )
         val newId = db.txs().insertIgnore(tx)
-        return if (newId == -1L) null else tx.copy(id = newId)
+        if (newId == -1L) return null
+        sync.pushTx(tx)
+        return tx.copy(id = newId)
     }
 
     private fun noteFor(p: ParsedSms): String = listOfNotNull(

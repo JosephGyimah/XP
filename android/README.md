@@ -35,6 +35,7 @@ Option C, command line with the Android SDK installed: `./gradlew assembleDebug`
 - `sms/SmsReceiver.kt`      gets new texts as they arrive (manifest receiver), adds them as pending entries, notifies
 - `sms/SmsImporter.kt`      reads past texts from the inbox (30 days, 90 days or 1 year)
 - `sms/Notifier.kt`         "Money in / Money out" notification that opens the review screen
+- `sync/CloudSync.kt`       optional Google sign-in + Firestore sync (on only when the build has google-services.json)
 - `util/`                   money formatting/parsing, dates, CSV (same columns as the web version)
 - `ui/AppViewModel.kt`      all screen state and actions
 - `ui/AppRoot.kt`           bottom tabs and navigation; `ui/MainActivity.kt`
@@ -54,10 +55,23 @@ Option C, command line with the Android SDK installed: `./gradlew assembleDebug`
 ## Data
 - `categories`: id, name, kind (expense/income), color, budgetMinor (monthly, same every month), sort
 - `transactions`: id, type, amountMinor (pesewas), categoryId, date (yyyy-MM-dd), month (yyyy-MM), note, status
-  (confirmed/pending/dismissed), source (manual/sms/import), counterparty, reference, smsSender, smsKey, smsBody
+  (confirmed/pending/dismissed), source (manual/sms/import), counterparty, reference, smsSender, smsKey, smsBody,
+  uid (stable id across phones, added in schema v2)
 - Changing the schema: bump `version` in `AppDatabase` and add a Room migration (schemas are exported to `app/schemas/`).
+
+## Sync across phones (Firebase)
+- Room stays the copy the app reads, so it works offline and without signing in. Settings > Sync across phones signs in with Google.
+- Firestore layout: `users/{uid}/transactions/{tx uid}`, `users/{uid}/categories/{id}`, `users/{uid}/meta/settings` (currency).
+- Each local change is written to Firestore (queued while offline). Changes from other phones arrive through snapshot
+  listeners; the newer `updatedAt` wins. The first sign-in on a phone uploads its entries once; categories already in the
+  account win over this phone's defaults.
+- `firestore.rules` lets each signed-in person read and write only `users/{their uid}`.
+- The build turns sync on only if `app/google-services.json` exists. GitHub Actions writes it from the `GOOGLE_SERVICES_JSON`
+  secret, and signs with the key from `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` (alias `xp`) when those are set.
+  Never commit google-services.json or the key; `.gitignore` blocks both.
 
 ## Status
 v1 (2026-12-11). Written without an Android SDK in the build environment, so the first compile happens on your
 machine or in GitHub Actions. The text-reading patterns were checked against 18 sample MoMo, Telecel, AirtelTigo and bank texts.
-Ideas next: savings goals, recurring bills, home-screen widget, backup to Google Drive.
+v2: sync across phones with Firebase.
+Ideas next: savings goals, recurring bills, home-screen widget.

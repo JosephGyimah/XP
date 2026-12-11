@@ -55,6 +55,21 @@ interface TxDao {
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun get(id: Long): Tx?
 
+    @Query("SELECT * FROM transactions WHERE uid = :uid LIMIT 1")
+    suspend fun getByUid(uid: String): Tx?
+
+    @Query("SELECT * FROM transactions WHERE smsKey = :key LIMIT 1")
+    suspend fun getBySmsKey(key: String): Tx?
+
+    @Query("SELECT * FROM transactions")
+    suspend fun all(): List<Tx>
+
+    @Query("SELECT * FROM transactions WHERE categoryId = :categoryId")
+    suspend fun inCategory(categoryId: String): List<Tx>
+
+    @Query("DELETE FROM transactions WHERE uid = :uid")
+    suspend fun deleteByUid(uid: String)
+
     @Insert
     suspend fun insert(tx: Tx): Long
 

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -78,6 +79,10 @@ fun SettingsScreen(vm: AppViewModel) {
     var smsMessage by remember { mutableStateOf<String?>(null) }
     var dataMessage by remember { mutableStateOf<String?>(null) }
     var importDays by remember { mutableStateOf(90) }
+    val account by vm.syncAccount.collectAsStateWithLifecycle()
+    val syncProblem by vm.syncProblem.collectAsStateWithLifecycle()
+    var syncMessage by remember { mutableStateOf<String?>(null) }
+    var signingIn by remember { mutableStateOf(false) }
 
     fun granted(p: String) = ContextCompat.checkSelfPermission(context, p) == PackageManager.PERMISSION_GRANTED
 
@@ -186,6 +191,41 @@ fun SettingsScreen(vm: AppViewModel) {
                     Icon(Icons.Filled.Add, null); Text(" Add category")
                 }
             }
+        }
+
+        SectionCard(title = "Sync across phones") {
+            val muted = MaterialTheme.colorScheme.onSurfaceVariant
+            when {
+                !vm.syncAvailable -> Text(
+                    "Not set up in this version yet. Once it is, you can sign in with Google here to back up your entries and get them on a new phone.",
+                    style = MaterialTheme.typography.bodySmall, color = muted,
+                )
+                account == null -> {
+                    Text(
+                        "Sign in with Google to back up your entries and categories. Sign in with the same account on a new phone and everything comes back.",
+                        style = MaterialTheme.typography.bodySmall, color = muted,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Button(enabled = !signingIn, onClick = {
+                        signingIn = true
+                        syncMessage = null
+                        scope.launch {
+                            syncMessage = vm.signIn(context)
+                            signingIn = false
+                        }
+                    }) { Text(if (signingIn) "Signing in…" else "Sign in with Google") }
+                }
+                else -> {
+                    Text("Signed in as ${account?.email ?: account?.name ?: "your Google account"}")
+                    Text(
+                        "Your entries sync on their own, also after being offline. The app still works without internet.",
+                        style = MaterialTheme.typography.bodySmall, color = muted,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    TextButton(onClick = { vm.signOut(); syncMessage = "Signed out. Your entries stay on this phone." }) { Text("Sign out") }
+                }
+            }
+            (syncMessage ?: syncProblem)?.let { Text(it, Modifier.padding(top = 6.dp), color = MaterialTheme.colorScheme.secondary) }
         }
 
         SectionCard(title = "Your data") {

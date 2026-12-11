@@ -3,6 +3,7 @@ package com.jk.expensetracker.data
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import java.util.UUID
 
 object TxType {
     const val EXPENSE = "expense"
@@ -39,7 +40,7 @@ data class Category(
 
 @Entity(
     tableName = "transactions",
-    indices = [Index("month"), Index("status"), Index(value = ["smsKey"], unique = true)],
+    indices = [Index("month"), Index("status"), Index(value = ["smsKey"], unique = true), Index(value = ["uid"], unique = true)],
 )
 data class Tx(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -63,6 +64,8 @@ data class Tx(
     val smsBody: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
+    /** Stable id shared across phones. Used as the document id in Firestore. */
+    val uid: String = UUID.randomUUID().toString(),
 )
 
 object DefaultCategories {

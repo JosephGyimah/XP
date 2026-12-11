@@ -85,7 +85,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---- settings ----
 
-    fun setCurrency(code: String) = repo.prefs.setCurrency(code)
+    fun setCurrency(code: String) = repo.setCurrency(code)
+
+    // ---- sync across phones ----
+
+    val syncAvailable: Boolean = repo.sync.available
+    val syncAccount = repo.sync.account
+    val syncProblem = repo.sync.problem
+
+    /** Returns null when signed in or cancelled, or a message to show. */
+    suspend fun signIn(activity: android.content.Context): String? =
+        runCatching { repo.sync.signIn(activity); null }.getOrElse { it.message ?: "Sign-in didn't work." }
+
+    fun signOut() = viewModelScope.launch { repo.sync.signOut() }
     fun setSmsAuto(on: Boolean) = repo.prefs.setSmsAuto(on)
 
     suspend fun importTexts(days: Int): SmsImporter.Result =

@@ -21,6 +21,10 @@ class Prefs(context: Context) {
         _currency.value = code
     }
 
+    /** Whether this phone's entries were already uploaded once for this account. */
+    fun uploadedFor(accountId: String): Boolean = sp.getBoolean("uploaded_$accountId", false)
+    fun setUploadedFor(accountId: String) { sp.edit().putBoolean("uploaded_$accountId", true).apply() }
+
     fun setSmsAuto(on: Boolean) {
         sp.edit().putBoolean(KEY_SMS_AUTO, on).apply()
         _smsAuto.value = on
