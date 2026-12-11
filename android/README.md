@@ -11,7 +11,7 @@ Stack: Kotlin, Jetpack Compose (Material 3), Room, Navigation Compose. minSdk 26
 Option A, no Android Studio needed (GitHub Actions, workflow in the repo root at .github/workflows/android.yml):
 1. Push changes under android/ to the repo (already set up in JosephGyimah/XP).
 2. Open the repo's Actions tab. The "Build APK" workflow runs on every push (or press "Run workflow").
-3. When it finishes, open the run and download `expense-tracker-debug-apk` under Artifacts. Unzip it to get `app-debug.apk`.
+3. When it finishes, the APK is on the repo's Releases page under "Android app (latest build)" as expense-tracker.apk (also under the run's Artifacts).
 
 Option B, Android Studio:
 1. File > Open, pick this folder, let Gradle sync.

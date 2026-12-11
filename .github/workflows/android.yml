@@ -7,6 +7,9 @@ on:
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,3 +33,13 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
       - name: Text reader tests
         run: ./gradlew --no-daemon testDebugUnitTest
+      - name: Put the APK on the android-latest release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk expense-tracker.apk
+          gh release view android-latest >/dev/null 2>&1 || gh release create android-latest --prerelease \
+            --title "Android app (latest build)" \
+            --notes "Latest debug build of the expense tracker. On your phone, download expense-tracker.apk and open it to install."
+          gh release upload android-latest expense-tracker.apk --clobber
