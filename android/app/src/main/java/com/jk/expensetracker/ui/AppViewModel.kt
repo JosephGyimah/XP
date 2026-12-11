@@ -1,0 +1,145 @@
+package com.jk.expensetracker.ui
+
+import android.app.Application
+import android.net.Uri
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.jk.expensetracker.ExpenseApp
+import com.jk.expensetracker.data.Category
+import com.jk.expensetracker.data.Tx
+import com.jk.expensetracker.data.TxSource
+import com.jk.expensetracker.data.TxType
+import com.jk.expensetracker.sms.SmsImporter
+import com.jk.expensetracker.util.Csv
+import com.jk.expensetracker.util.Dates
+import com.jk.expensetracker.util.Money
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AppViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repo = (application as ExpenseApp).repo
+    private fun <T> kotlinx.coroutines.flow.Flow<T>.state(initial: T): StateFlow<T> =
+        stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
+
+    /** The month shown on Overview, Activity, Budgets and at the end of Reports. yyyy-MM */
+    val month = MutableStateFlow(Dates.thisMonth())
+
+    /** How many months Reports compares: 1, 3, 6 or 12. */
+    val reportMonths = MutableStateFlow(6)
+
+    val currency: StateFlow<String> = repo.prefs.currency
+    val smsAuto: StateFlow<Boolean> = repo.prefs.smsAuto
+
+    val categories: StateFlow<List<Category>> = repo.categories.state(emptyList())
+    val monthTx: StateFlow<List<Tx>> = month.flatMapLatest { repo.month(it) }.state(emptyList())
+    val pending: StateFlow<List<Tx>> = repo.pending.state(emptyList())
+    val pendingCount: StateFlow<Int> = repo.pendingCount.state(0)
+
+    /** Entries for the report window, plus the month before it (for comparisons). */
+    val reportTx: StateFlow<List<Tx>> = combine(month, reportMonths) { m, n -> m to n }
+        .flatMapLatest { (m, n) -> repo.range(Dates.shift(m, -n), m) }
+        .state(emptyList())
+
+    init {
+        viewModelScope.launch { repo.ensureDefaults() }
+    }
+
+    fun shiftMonth(by: Int) { month.value = Dates.shift(month.value, by) }
+    fun setReportMonths(n: Int) { reportMonths.value = n }
+
+    // ---- entries ----
+
+    suspend fun getTx(id: Long): Tx? = repo.getTx(id)
+
+    fun saveTx(tx: Tx) = viewModelScope.launch { repo.saveTx(tx) }
+    fun deleteTx(tx: Tx) = viewModelScope.launch { repo.deleteTx(tx.id) }
+    fun restoreTx(tx: Tx) = viewModelScope.launch { repo.restoreTx(tx) }
+
+    // ---- review ----
+
+    fun confirm(tx: Tx, categoryId: String?, type: String) = viewModelScope.launch { repo.confirm(tx, categoryId, type) }
+    fun dismiss(tx: Tx) = viewModelScope.launch { repo.dismiss(tx) }
+    fun confirmAll() = viewModelScope.launch { repo.confirmAllPending() }
+
+    // ---- categories and budgets ----
+
+    fun saveCategory(c: Category) = viewModelScope.launch { repo.saveCategory(c) }
+    fun addCategory(name: String, kind: String, color: Long) = viewModelScope.launch {
+        val id = name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifEmpty { "cat" } +
+            "-" + System.currentTimeMillis().toString(36)
+        repo.saveCategory(Category(id = id, name = name.trim(), kind = kind, color = color, sort = repo.nextCategorySort()))
+    }
+    fun deleteCategory(id: String) = viewModelScope.launch { repo.deleteCategory(id) }
+    fun setBudget(c: Category, minor: Long) = saveCategory(c.copy(budgetMinor = minor))
+
+    // ---- settings ----
+
+    fun setCurrency(code: String) = repo.prefs.setCurrency(code)
+    fun setSmsAuto(on: Boolean) = repo.prefs.setSmsAuto(on)
+
+    suspend fun importTexts(days: Int): SmsImporter.Result =
+        SmsImporter.importInbox(getApplication<Application>(), repo, days)
+
+    // ---- CSV ----
+
+    suspend fun entriesCsv(): String = withContext(Dispatchers.IO) {
+        val cats = categories.value.associateBy { it.id }
+        Csv.entries(repo.allConfirmed(), cats, currency.value)
+    }
+
+    suspend fun writeText(uri: Uri, text: String) = withContext(Dispatchers.IO) {
+        getApplication<Application>().contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) }
+    }
+
+    /** Imports a CSV exported from the web version (or this app). Returns how many entries were added. */
+    suspend fun importCsv(uri: Uri): Int = withContext(Dispatchers.IO) {
+        val app = getApplication<Application>()
+        val text = app.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: return@withContext 0
+        val rows = Csv.parse(text.removePrefix("﻿"))
+        if (rows.isEmpty()) return@withContext 0
+        val header = rows.first().map { it.trim().lowercase() }
+        val iDate = header.indexOf("date")
+        val iType = header.indexOf("type")
+        val iCat = header.indexOf("category")
+        val iAmount = header.indexOf("amount")
+        val iNote = header.indexOf("note")
+        if (iDate < 0 || iAmount < 0) return@withContext 0
+
+        val known = categories.value.associateBy { it.name.lowercase() }.toMutableMap()
+        var added = 0
+        for (r in rows.drop(1)) {
+            val date = r.getOrNull(iDate)?.trim()?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: continue
+            val amount = r.getOrNull(iAmount)?.let { Money.parse(it) } ?: continue
+            val type = if (r.getOrNull(iType)?.trim()?.lowercase() == TxType.INCOME) TxType.INCOME else TxType.EXPENSE
+            val catName = r.getOrNull(iCat)?.trim().orEmpty()
+            val cat = if (catName.isEmpty() || catName.equals("Uncategorised", true)) null else known[catName.lowercase()] ?: run {
+                val c = Category(
+                    id = "imp-" + catName.lowercase().replace(Regex("[^a-z0-9]+"), "-") + "-" + System.nanoTime().toString(36),
+                    name = catName, kind = type, color = 0xFF5A6578, sort = repo.nextCategorySort(),
+                )
+                repo.saveCategory(c)
+                known[catName.lowercase()] = c
+                c
+            }
+            repo.saveTx(
+                Tx(
+                    type = type, amountMinor = amount, categoryId = cat?.id, date = date.toString(),
+                    month = date.toString().take(7), note = r.getOrNull(iNote).orEmpty(), source = TxSource.IMPORT,
+                ),
+            )
+            added++
+        }
+        added
+    }
+}

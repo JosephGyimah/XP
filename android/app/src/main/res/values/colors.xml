@@ -1,0 +1,6 @@
+<resources>
+    <color name="bg_light">#FFE9EAEC</color>
+    <color name="bg_dark">#FF141517</color>
+    <color name="accent">#FFFF4F00</color>
+    <color name="launcher_bg">#FF0C0D0F</color>
+</resources>
