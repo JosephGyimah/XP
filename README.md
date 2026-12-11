@@ -1,49 +1,34 @@
 # XP – Expense tracker
 
-A simple expense tracker that runs in the browser. No build step and no dependencies: open `index.html` and it works.
+Track what you spend and earn, set monthly budgets, and see where your money goes.
+There are two versions:
 
-## Features
+- **Web app** – runs in any browser. Open `index.html` (no install, no build).
+- **Android app** – the same app on your phone, and it can read your Mobile Money and bank texts so you don't have to type every payment.
 
-- Add, edit and delete expenses and income (with undo on delete)
-- Categories with colours (add, rename, recolour, remove)
-- Monthly budgets per category
-- Overview with a budget gauge, today's spending pace, by-category bars and a daily chart
-- Activity list with search and filters, and a month switcher
-- Reports comparing 1, 3, 6 or 12 months, with CSV download
-- Currency setting (GHS by default) and copy all entries as CSV
+## Get the Android app
 
-## Run it
+1. On your phone, open the [latest release](https://github.com/JosephGyimah/XP/releases/tag/android-latest) and download `expense-tracker.apk`.
+2. Open the file. If Android asks, allow installs from your browser or Files app.
+3. Open **Expense Tracker**.
 
-Open `index.html` in a browser, or serve the folder with any static server:
+## Using it
 
-```
-npx serve .
-```
+- **Add an entry:** tap **+**, pick expense or income, type the amount, choose a category, save.
+- **Read your texts (Android):** Settings > Transaction texts. Turn on reading new texts, or import past ones.
+  New transactions wait on the **Review** screen. Tap Save to keep one, or Skip to ignore it.
+- **Budgets:** the Budgets tab. Set a monthly amount per category.
+- **Reports:** compare the last 1, 3, 6 or 12 months. Save everything as CSV from Settings.
+- **Move from web to phone:** in the web app, Settings > Copy all as CSV and save it to a file. On the phone, Settings > Import CSV.
 
-When run on its own, entries are saved in the browser (localStorage key `expense-tracker.v1`).
+Everything is stored on your device. Nothing leaves it unless you turn on sync.
 
-## Project layout
+## Optional: sync across phones
 
-```
-index.html     markup for all views (overview, activity, reports, budgets, settings) and the add/edit sheet
-css/app.css    styles; theme variables are at the top
-js/store.js    storage layer: LocalStore (browser) and DbStore (cloud), same interface
-js/app.js      the app: helpers, config, state, views, add/edit sheet, events, boot
-```
+With sync on, you sign in with Google (Settings > Sync across phones) and your entries come back on a new phone.
+It needs a Firebase project, set up once by whoever builds the app. See [android/README.md](android/README.md#set-up-sync).
 
-An Android version will go in `android/`.
+## For developers
 
-## Data
-
-Each entry looks like:
-
-```
-{ id, type: 'expense' | 'income', amount, cat, date: 'YYYY-MM-DD', month: 'YYYY-MM', note, created, updated }
-```
-
-Settings hold the currency and the list of categories. Budgets are stored per category and apply to every month.
-
-## Adding a feature
-
-- New view: add a section in `index.html`, a render function in `js/app.js`, and its route name in `route()` and `renderNav()`.
-- New stored list: add the methods to both stores in `js/store.js`.
+- Web app: `index.html`, `css/app.css`, `js/store.js` (storage), `js/app.js` (the app). Serve the folder with any static server, e.g. `npx serve .`
+- Android app: in `android/`. Every push to `android/` builds the APK on GitHub Actions and puts it on the release above.
