@@ -288,14 +288,18 @@ class CloudSync(private val context: Context, private val db: AppDatabase, priva
         "name" to c.name, "kind" to c.kind, "color" to c.color, "budgetMinor" to c.budgetMinor, "sort" to c.sort,
     )
 
-    private fun mapToCat(d: DocumentSnapshot): Category? = Category(
-        id = d.id,
-        name = d.getString("name") ?: return null,
-        kind = d.getString("kind") ?: return null,
-        color = d.getLong("color") ?: 0xFF5A6578,
-        budgetMinor = d.getLong("budgetMinor") ?: 0L,
-        sort = (d.getLong("sort") ?: 0L).toInt(),
-    )
+    private fun mapToCat(d: DocumentSnapshot): Category? {
+        val name = d.getString("name") ?: return null
+        val kind = d.getString("kind") ?: return null
+        return Category(
+            id = d.id,
+            name = name,
+            kind = kind,
+            color = d.getLong("color") ?: 0xFF5A6578,
+            budgetMinor = d.getLong("budgetMinor") ?: 0L,
+            sort = (d.getLong("sort") ?: 0L).toInt(),
+        )
+    }
 
     /** Firestore allows up to 500 writes in one batch. */
     private inner class Batcher {
