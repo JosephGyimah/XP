@@ -1,20 +1,49 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# XP – Expense tracker
 
-# Run and deploy your AI Studio app
+A simple expense tracker that runs in the browser. No build step and no dependencies: open `index.html` and it works.
 
-This contains everything you need to run your app locally.
+## Features
 
-View your app in AI Studio: https://ai.studio/apps/a832cb48-f52d-4caf-864c-f9dc6fbf7998
+- Add, edit and delete expenses and income (with undo on delete)
+- Categories with colours (add, rename, recolour, remove)
+- Monthly budgets per category
+- Overview with a budget gauge, today's spending pace, by-category bars and a daily chart
+- Activity list with search and filters, and a month switcher
+- Reports comparing 1, 3, 6 or 12 months, with CSV download
+- Currency setting (GHS by default) and copy all entries as CSV
 
-## Run Locally
+## Run it
 
-**Prerequisites:**  Node.js
+Open `index.html` in a browser, or serve the folder with any static server:
 
+```
+npx serve .
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+When run on its own, entries are saved in the browser (localStorage key `expense-tracker.v1`).
+
+## Project layout
+
+```
+index.html     markup for all views (overview, activity, reports, budgets, settings) and the add/edit sheet
+css/app.css    styles; theme variables are at the top
+js/store.js    storage layer: LocalStore (browser) and DbStore (cloud), same interface
+js/app.js      the app: helpers, config, state, views, add/edit sheet, events, boot
+```
+
+An Android version will go in `android/`.
+
+## Data
+
+Each entry looks like:
+
+```
+{ id, type: 'expense' | 'income', amount, cat, date: 'YYYY-MM-DD', month: 'YYYY-MM', note, created, updated }
+```
+
+Settings hold the currency and the list of categories. Budgets are stored per category and apply to every month.
+
+## Adding a feature
+
+- New view: add a section in `index.html`, a render function in `js/app.js`, and its route name in `route()` and `renderNav()`.
+- New stored list: add the methods to both stores in `js/store.js`.
