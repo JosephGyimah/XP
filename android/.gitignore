@@ -7,7 +7,7 @@ local.properties
 .DS_Store
 captures/
 .kotlin/
-app/google-services.json
 *.p12
 *.jks
 *.keystore
+!app/xp-debug.p12

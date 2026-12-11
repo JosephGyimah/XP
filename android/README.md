@@ -11,31 +11,23 @@ Download `expense-tracker.apk` from the [latest release](https://github.com/Jose
 Push to `android/` (or run **Actions > Build Android APK > Run workflow**). GitHub builds the APK, runs the tests and
 uploads it to the release. To build yourself: open this folder in Android Studio, or run `./gradlew assembleDebug`.
 
-## Set up sync
+## Sync across phones
 
-Sync is optional. Without it the app works fully offline. Do these once:
+Sync is already set up. On the phone: Settings > Sync across phones > **Sign in with Google**.
+Each person can read and write only their own data ([`firestore.rules`](firestore.rules)).
 
-1. **Make a signing key** (so updates install over the old app and Google sign-in keeps working). With Java installed:
-   ```
-   keytool -genkeypair -keystore xp.p12 -storetype PKCS12 -alias xp -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=XP"
-   keytool -list -v -keystore xp.p12 -storetype PKCS12
-   ```
-   Note the **SHA1** line. Keep `xp.p12` and its password private. Never commit it.
-2. **In GitHub**, Settings > Secrets and variables > Actions, add:
-   - `ANDROID_KEYSTORE_PASSWORD`: the password you chose
-   - `ANDROID_KEYSTORE_BASE64`: the key file as base64
-     (Mac/Linux: `base64 -i xp.p12`, Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("xp.p12"))`)
-3. **In the [Firebase console](https://console.firebase.google.com)**:
-   - Create a project.
-   - Build > Authentication > Sign-in method: turn on **Google**.
-   - Build > Firestore Database: create a database. In its **Rules** tab, paste [`firestore.rules`](firestore.rules) and Publish.
-   - Project settings > Add app > Android. Package name `com.jk.expensetracker`, and add the SHA1 from step 1.
-   - Download `google-services.json`.
-4. **In GitHub**, add one more secret, `GOOGLE_SERVICES_JSON`, with the whole contents of that file. Then run the workflow.
-5. **On the phone**, install the new APK and go to Settings > Sync across phones > Sign in with Google.
-   (The first time you switch to your own key, uninstall the old app first. Save your entries as CSV before that.)
+The repo includes the Firebase settings (`app/google-services.json`) and a signing key (`app/xp-debug.p12`, password `xpdebug`).
+The key is shared and meant for personal use. To use your own Firebase project or a private key:
 
-The rules let each person read and write only their own data.
+1. Make a key: `keytool -genkeypair -keystore xp.p12 -storetype PKCS12 -alias xp -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=XP"`
+   and get its SHA1 with `keytool -list -v -keystore xp.p12 -storetype PKCS12`.
+2. In the [Firebase console](https://console.firebase.google.com): create a project, turn on **Google** sign-in,
+   create a Firestore database and publish `firestore.rules`, then add an Android app `com.jk.expensetracker` with your SHA1
+   and download `google-services.json`.
+3. In GitHub, Settings > Secrets and variables > Actions, add `ANDROID_KEYSTORE_BASE64` (the key as base64, e.g. `base64 -i xp.p12`),
+   `ANDROID_KEYSTORE_PASSWORD`, and `GOOGLE_SERVICES_JSON` (the file's contents). The build uses these over the repo files.
+
+Switching keys means uninstalling the old app first, so export your entries as CSV before that.
 
 ## Code map (`app/src/main/java/com/jk/expensetracker`)
 

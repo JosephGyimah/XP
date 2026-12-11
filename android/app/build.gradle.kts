@@ -5,15 +5,17 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// Firebase sync is switched on only when app/google-services.json exists
-// (the GitHub build writes it from the GOOGLE_SERVICES_JSON secret). Without it the app builds and runs offline.
+// Firebase sync is switched on only when app/google-services.json exists (this repo includes one).
+// Delete it and the app builds and runs fully offline.
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
-// Stable signing key, so updates install over the old app and Google sign-in matches the SHA-1 in Firebase.
-// The GitHub build sets XP_KEYSTORE from the ANDROID_KEYSTORE_BASE64 secret. Without it the normal debug key is used.
+// Signing key: the same key on every build, so updates install over the old app and Google sign-in
+// matches the SHA-1 in Firebase. By default this is xp-debug.p12 in this folder (a shared, personal-use key).
+// To use a private key instead, set the ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD secrets (see README).
 val xpKeystore: String? = System.getenv("XP_KEYSTORE")
+val useRepoKey = xpKeystore == null
 
 android {
     namespace = "com.jk.expensetracker"
@@ -28,12 +30,14 @@ android {
     }
 
     signingConfigs {
-        if (xpKeystore != null && file(xpKeystore).exists()) {
+        val keyFile = if (useRepoKey) file("xp-debug.p12") else file(xpKeystore!!)
+        if (keyFile.exists()) {
             create("xp") {
-                storeFile = file(xpKeystore)
-                storePassword = System.getenv("XP_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("XP_KEY_ALIAS") ?: "xp"
-                keyPassword = System.getenv("XP_KEY_PASSWORD") ?: System.getenv("XP_KEYSTORE_PASSWORD")
+                storeFile = keyFile
+                storePassword = if (useRepoKey) "xpdebug" else System.getenv("XP_KEYSTORE_PASSWORD")
+                keyAlias = if (useRepoKey) "xp" else (System.getenv("XP_KEY_ALIAS") ?: "xp")
+                keyPassword = if (useRepoKey) "xpdebug"
+                    else (System.getenv("XP_KEY_PASSWORD") ?: System.getenv("XP_KEYSTORE_PASSWORD"))
             }
         }
     }

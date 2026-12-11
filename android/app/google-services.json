@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "107315111168",
+    "project_id": "xp-expense-tracker",
+    "storage_bucket": "xp-expense-tracker.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:107315111168:android:a00ee930728d229a35bfe5",
+        "android_client_info": {
+          "package_name": "com.jk.expensetracker"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "107315111168-cvmp3bjhj0n5in87l43sgrk619djm1uu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jk.expensetracker",
+            "certificate_hash": "6c9a2f384bcf3e7e4b92e81968f1c7486d699393"
+          }
+        },
+        {
+          "client_id": "107315111168-6fbffgl7i7pn6q80gqreu90ick40npcc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCaTGv6FRAeCIR5HZXjIWaNmGC2Gsn_pPI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "107315111168-6fbffgl7i7pn6q80gqreu90ick40npcc.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -23,15 +23,15 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Add Firebase settings, if the GOOGLE_SERVICES_JSON secret is set
+      - name: Use your own Firebase settings, if the GOOGLE_SERVICES_JSON secret is set
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-            echo "Sync across phones: on"
+            echo "Using Firebase settings from the GOOGLE_SERVICES_JSON secret"
           else
-            echo "Sync across phones: off (no GOOGLE_SERVICES_JSON secret yet)"
+            echo "Using app/google-services.json from the repo"
           fi
       - name: Use your signing key, if the ANDROID_KEYSTORE_BASE64 secret is set
         env:
@@ -44,7 +44,7 @@ jobs:
             echo "Signing key SHA-1 (add this in Firebase):"
             keytool -list -v -keystore "$RUNNER_TEMP/xp.p12" -storetype PKCS12 -storepass "$KEYSTORE_PASSWORD" | grep -E "SHA1:" || true
           else
-            echo "No ANDROID_KEYSTORE_BASE64 secret, so this build uses a throwaway debug key."
+            echo "Signing with app/xp-debug.p12 from the repo"
           fi
       - name: Build debug APK
         env:
