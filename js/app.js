@@ -393,12 +393,12 @@
       else fin.textContent = `No spending logged in ${monthName(F.ym)}.`;
     }
 
+    const avgSpent = act.length ? act.reduce((x, a) => x + a.spent, 0) / act.length : 0;
+    const cols = `grid-template-columns:repeat(${ms.length},minmax(0,1fr))`;
     if (one) renderWeeks(F);
     else {
     // Monthly chart: spent and income side by side, average spend line
     const top = Math.max(1, ...A.map(a => Math.max(a.spent, a.income)));
-    const avgSpent = act.length ? act.reduce((x, a) => x + a.spent, 0) / act.length : 0;
-    const cols = `grid-template-columns:repeat(${ms.length},minmax(0,1fr))`;
     $('#rChart').innerHTML = `<div class="plot" style="${cols}">` +
       A.map(a => `<button type="button" class="mcol${a.ym === R.focus ? ' sel' : ''}" data-ym="${a.ym}" aria-label="${esc(`${monthName(a.ym)}: spent ${money(a.spent)}, income ${money(a.income)}`)}">` +
         `<i class="sp" style="height:${(a.spent / top) * 100}%"></i><i class="in" style="height:${(a.income / top) * 100}%"></i></button>`).join('') +
