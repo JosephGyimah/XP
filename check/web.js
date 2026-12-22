@@ -15,23 +15,45 @@ const cats = [['food', 'Food'], ['transport', 'Transport'], ['data', 'Data & air
 const data = { settings: { currency: 'GHS', cats, v: 1 }, budgets: { food: 600, transport: 300, data: 120, rent: 450, shopping: 200, fun: 100 }, tx };
 (async () => {
   const b = await chromium.launch({ channel: 'chrome' });
-  for (const [size, w, h] of [['phone', 400, 860], ['pane', 720, 900], ['wide', 1360, 900]]) for (const theme of size === 'pane' ? ['light'] : ['light', 'dark']) {
+  await Promise.all([['phone', 400, 860, 'light'], ['phone', 400, 860, 'dark'], ['small', 340, 640, 'light'], ['wide', 1360, 900, 'light']].map(async ([size, w, h, theme]) => {
     const c = await b.newContext({ viewport: { width: w, height: h }, colorScheme: theme, deviceScaleFactor: size === 'phone' ? 1.5 : 1 });
     await c.addInitScript(d => { if (!localStorage['expense-tracker.v1']) localStorage['expense-tracker.v1'] = JSON.stringify(d); }, data);
-    const p = await c.newPage();
-    p.on('pageerror', e => console.log('ERROR', size, theme, e.message)); p.on('console', m => m.type() === 'error' && console.log('CONSOLE', m.text()));
-    await p.goto('http://localhost:8123/'); await p.waitForTimeout(900);
-    const shot = n => p.screenshot({ path: `got/${size}-${theme}-${n}.jpg`, quality: 85, type: 'jpeg' });
-    const wide = async n => { const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 0) console.log('SIDEWAYS SCROLL', size, n, o); };
-    for (const v of ['overview', 'activity', 'reports', 'budgets']) {
-      await p.click(`#nav a[href="#${v}"]`); await p.waitForTimeout(700); await shot(v); await wide(v);
-      await p.evaluate(() => scrollTo(0, innerHeight * .8)); await p.waitForTimeout(250); await shot(v + '-2');
-    }
-    await p.evaluate(() => scrollTo(0, 0)); await p.click('#gear'); await p.waitForTimeout(500); await shot('settings'); await wide('settings');
-    await p.click('#fab'); await p.waitForTimeout(400); await p.fill('#fAmt', '45.50'); await p.click('#fCats [data-c=data]'); await shot('add');
-    await p.click('#fSave'); await p.waitForTimeout(500); await shot('saved');
-    const n = await p.evaluate(() => Object.keys(JSON.parse(localStorage['expense-tracker.v1']).tx).length); console.log(size, theme, 'entries after save', n);
+    const p = await c.newPage(), say = (...x) => console.log(size, theme, ...x);
+    const read = () => p.evaluate(() => JSON.parse(localStorage['expense-tracker.v1']));
+    p.setDefaultTimeout(6000);
+    p.on('pageerror', e => say('ERROR', e.message)); p.on('console', m => m.type() === 'error' && say('CONSOLE', m.text()));
+    let n = 0;
+    const shot = async name => { await p.waitForTimeout(650); await p.screenshot({ path: `got/${size}-${theme}-${String(++n).padStart(2, '0')}-${name}.jpg`, quality: 85, type: 'jpeg' });
+      const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 0) say('SIDEWAYS SCROLL', name, o); };
+    const eq = (what, got, want) => say(got === want ? 'ok  ' : 'BAD ', what, got === want ? '' : `got ${got}, want ${want}`);
+    try {
+      await p.goto('http://localhost:8123/'); await shot('home');
+      const month = await p.inputValue('#month');
+      const prev = await p.evaluate(() => document.querySelector('#month').options[1].value);
+      await p.selectOption('#month', prev); await shot('home-last-month'); await p.selectOption('#month', month);
+      await p.click('a[href="#budgets"]'); await shot('budgets');
+      await p.click('#budList [data-c=transport]'); await shot('budget-edit'); await p.fill('#budList input', '350'); await p.press('#budList input', 'Enter'); await p.waitForTimeout(200);
+      eq('budget saved', (await read()).budgets.transport, 350);
+      await p.click('#budMore'); await p.click('#budList [data-c=health]'); await p.fill('#budList input', '80'); await p.press('#budList input', 'Enter'); await p.waitForTimeout(200);
+      eq('new budget saved', (await read()).budgets.health, 80); await shot('budgets-all');
+      await p.click('#back'); await p.click('#nav a[href="#activity"]'); await shot('activity');
+      await p.click('#find'); await p.fill('#q', 'waakye'); await shot('search'); const found = await p.locator('.tx').count(); say(found > 0 ? 'ok  ' : 'BAD ', 'search found', found);
+      await p.click('#find'); await p.waitForTimeout(100); const allRows = await p.locator('.tx').count(); say(allRows > found ? 'ok  ' : 'BAD ', 'closing search shows all', allRows);
+      await p.click('#nav a[href="#reports"]'); await shot('reports');
+      await p.click('#rToggle'); await p.waitForTimeout(200); await p.screenshot({ path: `got/${size}-${theme}-${String(++n).padStart(2, '0')}-reports-more.jpg`, quality: 80, type: 'jpeg', fullPage: true }); await p.click('#rToggle');
+      const before = await p.textContent('#rBig'); await p.click('.mcol >> nth=2'); eq('tapping a month changes the figure', (await p.textContent('#rBig')) !== before, true); await shot('reports-tapped');
+      await p.selectOption('#range', '1'); await p.click('.mcol >> nth=1'); await shot('reports-1-month'); await p.selectOption('#range', '12'); await shot('reports-12'); await p.selectOption('#range', '6');
+      await p.click('#nav a[href="#overview"]'); await p.click('#gear'); await shot('settings'); await p.click('summary >> nth=0'); await shot('settings-categories'); await p.click('summary >> nth=1'); await shot('settings-data');
+      await p.click('#back'); const was = Object.keys((await read()).tx).length;
+      await p.click('#fab'); await p.fill('#fAmt', '45.50'); await p.click('#fCats [data-c=food]'); await shot('new-entry'); await p.click('#fCats [data-more]'); await p.click('#fCats [data-c=school]'); await shot('new-entry-more');
+      await p.click('#fSave'); await p.waitForTimeout(300); eq('entry saved', Object.keys((await read()).tx).length, was + 1); await shot('saved');
+      await p.click('#nav a[href="#activity"]'); await p.click('.tx >> nth=0'); await shot('edit'); await p.click('#fDel'); await p.waitForTimeout(200); eq('entry deleted', Object.keys((await read()).tx).length, was);
+      await p.click('#toastBtn'); await p.waitForTimeout(200); eq('undo', Object.keys((await read()).tx).length, was + 1);
+    } catch (e) { say('BAD  stopped:', e.message.split('\n').slice(0, 3).join(' ')); await shot('stopped'); }
     await c.close();
-  }
+  }));
+  // first visit, nothing saved yet
+  { const c = await b.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 1.5 }); const p = await c.newPage(); p.on('pageerror', e => console.log('empty ERROR', e.message));
+    for (const v of ['overview', 'activity', 'reports', 'budgets', 'settings']) { await p.goto('http://localhost:8123/#' + v); await p.waitForTimeout(600); await p.screenshot({ path: `got/empty-${v}.jpg`, quality: 85, type: 'jpeg' }); } await c.close(); }
   await b.close(); console.log('done');
 })().catch(e => { console.log('FAILED', e.message); process.exit(1); });
