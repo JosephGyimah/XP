@@ -24,7 +24,13 @@ class ScreensTest {
     private val dir get() = File(ins.targetContext.getExternalFilesDir(null), "shots").apply { mkdirs() }
 
     private fun shot(name: String) { Thread.sleep(900); d.takeScreenshot(File(dir, "$name.png")) }
-    private fun tap(s: BySelector) { (d.wait(Until.findObject(s), 8000) ?: error("not found: $s")).click(); Thread.sleep(700) }
+    private fun tap(s: BySelector) {
+        repeat(4) { // the node can be replaced between finding it and tapping it
+            val o = d.wait(Until.findObject(s), 8000) ?: error("not found: $s")
+            try { o.click(); Thread.sleep(700); return } catch (e: androidx.test.uiautomator.StaleObjectException) { Thread.sleep(300) }
+        }
+        error("kept changing: $s")
+    }
     private fun swipe(up: Boolean = true) {
         val x = d.displayWidth / 2; val a = d.displayHeight * 3 / 4; val b = d.displayHeight / 4
         if (up) d.swipe(x, a, x, b, 40) else d.swipe(x, b, x, a, 40)
@@ -75,6 +81,17 @@ class ScreensTest {
         tap(By.text("More")); shot("$tag-27-more-categories")
         tap(By.text("Save")); d.wait(Until.hasObject(By.text("Home")), 5000) || error("Save did not go back")
         tap(By.text("Activity")); swipe(false); tap(By.text("Food")); shot("$tag-28-edit"); d.pressBack(); d.pressBack(); Thread.sleep(500)
+    }
+
+    @Test fun lastText() {
+        seed()
+        ins.targetContext.startActivity(Intent(ins.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        tap(By.text("2 texts to check")); tap(By.text("Save")); d.wait(Until.hasObject(By.text("Check text")), 5000) || error("no second text")
+        shot("last-1"); tap(By.text("Save"))
+        d.wait(Until.hasObject(By.text("1 airtime subscription")), 6000) || error("did not go back to Home"); shot("last-2-home")
+        // opening it again with nothing to check must stay put; the tabs must still work
+        tap(By.text("Reports")); shot("last-3-reports"); tap(By.text("Home")); tap(By.desc("Add entry")); ins.sendStringSync("45.50"); tap(By.text("Food")); tap(By.text("Save"))
+        d.wait(Until.hasObject(By.text("1 airtime subscription")), 6000) || error("save did not go back"); tap(By.text("Activity")); tap(By.text("Food")); d.wait(Until.hasObject(By.text("Edit entry")), 5000) || error("no edit"); shot("last-4-edit")
     }
 
     @Test fun screens() {
