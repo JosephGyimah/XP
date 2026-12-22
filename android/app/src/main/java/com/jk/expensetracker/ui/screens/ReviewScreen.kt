@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -41,12 +42,16 @@ fun ReviewScreen(vm: AppViewModel, onBack: () -> Unit) {
     val usual by vm.usual.collectAsStateWithLifecycle()
     val cur by vm.currency.collectAsStateWithLifecycle()
 
+    // Back to Home by itself once the last one is dealt with.
+    var started by remember { mutableStateOf(false) }
+    LaunchedEffect(pending.size) { if (pending.isNotEmpty()) started = true else if (started) onBack() }
+
     Page(tabBar = false) {
         BackTitle(if (pending.size > 1) "${pending.size} texts to check" else "Check text", onBack) {
             if (pending.size > 1) QuietButton("Save all", { vm.confirmAll() })
         }
         val tx = pending.firstOrNull()
-        if (tx == null) Hint("All done. New Mobile Money and bank texts show up here.", Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+        if (tx == null) Hint("Nothing to check. New Mobile Money and bank texts show up here.", Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
         else key(tx.id) { ReviewCard(tx, cats, usual, cur, vm) }
     }
 }
