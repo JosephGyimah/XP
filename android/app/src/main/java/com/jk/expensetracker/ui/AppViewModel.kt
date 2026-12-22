@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -34,7 +35,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private fun <T> kotlinx.coroutines.flow.Flow<T>.state(initial: T): StateFlow<T> =
         stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
 
-    /** The month shown on Overview, Activity, Budgets and at the end of Reports. yyyy-MM */
+    /** The month shown on Home, Activity, Budgets and at the end of Reports. yyyy-MM */
     val month = MutableStateFlow(Dates.thisMonth())
 
     /** How many months Reports compares: 1, 3, 6 or 12. */
@@ -49,6 +50,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val pendingCount: StateFlow<Int> = repo.pendingCount.state(0)
     val subscriptions: StateFlow<List<Subscription>> = repo.subscriptions.state(emptyList())
 
+    /** Category ids, most used first. The pickers show these and keep the rest behind "More". */
+    val usual: StateFlow<List<String>> = repo.range(Dates.shift(Dates.thisMonth(), -2), Dates.thisMonth())
+        .map { l -> l.mapNotNull { it.categoryId }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     /** Entries for the report window, plus the month before it (for comparisons). */
     val reportTx: StateFlow<List<Tx>> = combine(month, reportMonths) { m, n -> m to n }
         .flatMapLatest { (m, n) -> repo.range(Dates.shift(m, -n), m) }
@@ -58,7 +64,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repo.ensureDefaults() }
     }
 
-    fun shiftMonth(by: Int) { month.value = Dates.shift(month.value, by) }
+    fun setMonth(m: String) { month.value = m }
     fun setReportMonths(n: Int) { reportMonths.value = n }
 
     // ---- entries ----

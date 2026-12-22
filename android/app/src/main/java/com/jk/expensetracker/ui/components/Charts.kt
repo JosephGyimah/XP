@@ -4,12 +4,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,9 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -32,8 +28,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
@@ -112,98 +106,51 @@ fun LiquidTube(value: Long, max: Long, modifier: Modifier = Modifier) {
     }
 }
 
-/** Ring gauge with a figure in the middle. */
-@Composable
-fun Ring(value: Long, max: Long, color: Color, centre: String, caption: String, modifier: Modifier = Modifier) {
-    val track = LocalGlass.current.well
-    val f = rising(share(value, max))
-    Box(modifier.size(124.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val w = 14.dp.toPx()
-            val at = Offset(w / 2, w / 2)
-            val box = Size(size.width - w, size.height - w)
-            drawArc(track, 0f, 360f, false, at, box, style = Stroke(w))
-            if (f > 0f) {
-                drawArc(
-                    Brush.verticalGradient(listOf(lerp(color, Color.White, 0.3f), color)), -90f, 360f * f, false, at, box,
-                    style = Stroke(w, cap = StrokeCap.Round),
-                )
-            }
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(centre, style = MaterialTheme.typography.headlineSmall)
-            Text(caption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
+data class Bar(val label: String, val value: Long)
 
-data class BarGroup(val label: String, val a: Long, val b: Long = 0)
-
-/**
- * Simple bar chart. Each group has bar [BarGroup.a] (main colour) and optionally [BarGroup.b] (second colour).
- * Tap a group to select it. [average] draws a dashed line.
- */
+/** Simple bar chart. Tap a bar to select it; the others fade. */
 @Composable
 fun BarChart(
-    groups: List<BarGroup>,
-    colorA: Color,
-    colorB: Color? = null,
+    bars: List<Bar>,
+    color: Color,
     selected: Int = -1,
-    average: Long? = null,
     onSelect: (Int) -> Unit = {},
     height: Int = 160,
 ) {
-    val max = groups.maxOfOrNull { maxOf(it.a, it.b) }?.coerceAtLeast(1L) ?: 1L
-    val grid = LocalGlass.current.well
+    val max = bars.maxOfOrNull { it.value }?.coerceAtLeast(1L) ?: 1L
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val grow = rising(1f)
+    val pick by rememberUpdatedState(onSelect)
     Column {
         Canvas(
-            Modifier.fillMaxWidth().height(height.dp).pointerInput(groups.size) {
+            Modifier.fillMaxWidth().height(height.dp).pointerInput(bars.size) {
                 detectTapGestures { pos ->
-                    if (groups.isNotEmpty()) {
-                        val i = (pos.x / (size.width.toFloat() / groups.size)).toInt().coerceIn(0, groups.size - 1)
-                        onSelect(i)
+                    if (bars.isNotEmpty()) {
+                        val i = (pos.x / (size.width.toFloat() / bars.size)).toInt().coerceIn(0, bars.size - 1)
+                        pick(i)
                     }
                 }
             },
         ) {
-            if (groups.isEmpty()) return@Canvas
-            val slot = size.width / groups.size
-            val bars = if (colorB != null) 2 else 1
-            val gap = slot * if (groups.size > 12) 0.14f else 0.2f
-            val barW = ((slot - gap * 2) / bars).coerceAtMost(28.dp.toPx())
-            for (line in 0..3) {
-                val y = size.height * line / 3
-                drawLine(grid, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
-            }
-            groups.forEachIndexed { i, g ->
-                val faded = selected >= 0 && selected != i
-                val x0 = i * slot + (slot - barW * bars) / 2
-                fun bar(v: Long, idx: Int, c: Color) {
-                    if (v <= 0L) return
-                    val w = barW * 0.9f
-                    val h = (size.height * v / max * grow).coerceAtLeast(w.coerceAtMost(4.dp.toPx()))
-                    val round = CornerRadius((w / 2).coerceAtMost(8.dp.toPx()))
-                    val top = size.height - h
-                    val shape = Path().apply { addRoundRect(RoundRect(x0 + idx * barW, top, x0 + idx * barW + w, size.height, round, round, CornerRadius.Zero, CornerRadius.Zero)) }
-                    drawPath(shape, Brush.verticalGradient(listOf(lerp(c, Color.White, 0.3f), c), top, size.height), alpha = if (faded) 0.35f else 1f)
-                }
-                bar(g.a, 0, colorA)
-                if (colorB != null) bar(g.b, 1, colorB)
-            }
-            if (average != null && average > 0) {
-                val y = size.height - size.height * average / max
-                drawLine(
-                    dim, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.5.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)),
+            if (bars.isEmpty()) return@Canvas
+            val slot = size.width / bars.size
+            val w = (slot * 0.6f).coerceAtMost(30.dp.toPx())
+            bars.forEachIndexed { i, bar ->
+                if (bar.value <= 0L) return@forEachIndexed
+                val x = i * slot + (slot - w) / 2
+                val top = size.height - (size.height * bar.value / max * grow).coerceAtLeast(4.dp.toPx())
+                val round = CornerRadius((w / 2).coerceAtMost(8.dp.toPx()))
+                val shape = Path().apply { addRoundRect(RoundRect(x, top, x + w, size.height, round, round, CornerRadius.Zero, CornerRadius.Zero)) }
+                drawPath(
+                    shape, Brush.verticalGradient(listOf(lerp(color, Color.White, 0.3f), color), top, size.height),
+                    alpha = if (selected >= 0 && selected != i) 0.35f else 1f,
                 )
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-            groups.forEachIndexed { i, g ->
+            bars.forEachIndexed { i, bar ->
                 Text(
-                    g.label,
+                    bar.label,
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
@@ -213,18 +160,6 @@ fun BarChart(
                     fontWeight = if (i == selected) FontWeight.Bold else FontWeight.Medium,
                     textAlign = TextAlign.Center,
                 )
-            }
-        }
-    }
-}
-
-@Composable
-fun Legend(items: List<Pair<String, Color>>) {
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 10.dp)) {
-        items.forEach { (label, c) ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Dot(c, 8); Spacer(Modifier.width(6.dp))
-                Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

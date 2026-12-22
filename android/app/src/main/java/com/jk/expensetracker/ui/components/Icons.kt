@@ -22,21 +22,16 @@ object XpIcons {
     val Home = icon("home", "M3.5 10.5L12 3.5l8.5 7V18.5a2 2 0 0 1 -2 2H5.5a2 2 0 0 1 -2 -2zM9.5 20.5V14h5v6.5")
     val Activity = icon("activity", "M7 4v16M3.5 7.5L7 4l3.5 3.5M17 20V4M13.5 16.5L17 20l3.5 -3.5")
     val Reports = icon("reports", "M5 20v-7M12 20V4M19 20V9")
-    val Budgets = icon("budgets", "M20.5 13A8.5 8.5 0 1 1 11 3.5V13zM15 3.5A8.5 8.5 0 0 1 20.5 9H15z")
     val Settings = icon("settings", "M4 7h9.5M18.5 7H20M4 17h1.5M10.5 17H20M13.5 7a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M5.5 17a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0")
     val Add = icon("add", "M12 5v14M5 12h14")
+    val Close = icon("close", "M6 6l12 12M18 6L6 18")
     val Back = icon("back", "M20 12H4.5M11 5.5L4.5 12l6.5 6.5")
-    val Left = icon("left", "M14.5 6l-6 6l6 6")
     val Right = icon("right", "M9.5 6l6 6l-6 6")
     val Down = icon("down", "M6 9.5l6 6l6 -6")
     val Search = icon("search", "M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M20.5 20.5L16 16")
-    val Calendar = icon("calendar", "M5.5 5h13a2 2 0 0 1 2 2v11.5a2 2 0 0 1 -2 2h-13a2 2 0 0 1 -2 -2V7a2 2 0 0 1 2 -2zM3.5 10h17M8 3v4M16 3v4")
     val Message = icon("message", "M5 4.5h14a2 2 0 0 1 2 2V15a2 2 0 0 1 -2 2H10l-5 4v-4a2 2 0 0 1 -2 -2V6.5a2 2 0 0 1 2 -2zM8 9h8M8 12.5h5")
     val Repeat = icon("repeat", "M4 11a8 8 0 0 1 14.5 -4L20 8.5M20 4v4.5h-4.5M20 13a8 8 0 0 1 -14.5 4L4 15.5M4 20v-4.5h4.5")
-    val Cloud = icon("cloud", "M7 19a4.8 4.8 0 0 1 -0.6 -9.5A6 6 0 0 1 18 9.6A4.7 4.7 0 0 1 17.5 19z")
     val File = icon("file", "M7 3h7l5 5v11a2 2 0 0 1 -2 2H7a2 2 0 0 1 -2 -2V5a2 2 0 0 1 2 -2zM14 3v5h5M9 13h6M9 16.5h4")
-    val Tag = icon("tag", "M12.5 3.5H19a1.5 1.5 0 0 1 1.5 1.5v6.5L12 20a2 2 0 0 1 -2.8 0L4 14.8A2 2 0 0 1 4 12zM16 8h0.01")
-    val Coin = icon("coin", "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M14.8 9.4a3.6 3.6 0 1 0 0 5.2M12 6.5v11")
 
     /** Icons for the built-in categories, by category id. Your own categories show their first letter instead. */
     val byCategory: Map<String, ImageVector> = mapOf(

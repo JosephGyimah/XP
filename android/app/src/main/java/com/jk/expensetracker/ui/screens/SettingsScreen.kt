@@ -3,6 +3,7 @@ package com.jk.expensetracker.ui.screens
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -18,8 +19,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -29,9 +30,11 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,17 +56,27 @@ import com.jk.expensetracker.ui.components.GlassDialog
 import com.jk.expensetracker.ui.components.GlassField
 import com.jk.expensetracker.ui.components.GlassSwitch
 import com.jk.expensetracker.ui.components.Hint
+import com.jk.expensetracker.ui.components.LinkRow
 import com.jk.expensetracker.ui.components.Page
 import com.jk.expensetracker.ui.components.PrimaryButton
 import com.jk.expensetracker.ui.components.QuietButton
 import com.jk.expensetracker.ui.components.Reply
 import com.jk.expensetracker.ui.components.SectionCard
 import com.jk.expensetracker.ui.components.XpIcons
+import com.jk.expensetracker.ui.glass.LocalGlass
 import com.jk.expensetracker.ui.theme.OrangeDeep
 import com.jk.expensetracker.util.Dates
 import com.jk.expensetracker.util.Money
 import kotlinx.coroutines.launch
 
+private const val TEXTS = "Transaction texts"
+private const val CATEGORIES = "Categories"
+private const val SYNC = "Sync"
+private const val DATA = "Import and export"
+
+private val side = Modifier.padding(horizontal = 22.dp, vertical = 8.dp)
+
+/** A short list. Each row opens a page of its own. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onSubscriptions: () -> Unit) {
@@ -73,6 +86,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onSubscriptions: () -> 
     val smsAuto by vm.smsAuto.collectAsStateWithLifecycle()
     val cats by vm.categories.collectAsStateWithLifecycle()
 
+    var open by rememberSaveable { mutableStateOf<String?>(null) } // which row is open
     var currencyMenu by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Category?>(null) }
     var adding by remember { mutableStateOf<String?>(null) } // kind of the category being added
@@ -85,6 +99,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onSubscriptions: () -> 
     var signingIn by remember { mutableStateOf(false) }
 
     fun granted(p: String) = ContextCompat.checkSelfPermission(context, p) == PackageManager.PERMISSION_GRANTED
+    val autoOn = smsAuto && granted(Manifest.permission.RECEIVE_SMS)
 
     val autoPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         if (result[Manifest.permission.RECEIVE_SMS] == true || granted(Manifest.permission.RECEIVE_SMS)) {
@@ -101,7 +116,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onSubscriptions: () -> 
             val r = vm.importTexts(importDays)
             smsMessage = (
                 if (r.added == 0) "Looked at ${r.scanned} texts. No new transactions found."
-                else "Found ${r.added} new transactions in ${r.scanned} texts. Check them in Review."
+                else "Found ${r.added} new transactions in ${r.scanned} texts. Check them from Home."
                 ) + when (r.subscriptions) {
                 0 -> ""
                 1 -> " Also found 1 airtime subscription."
@@ -122,117 +137,103 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onSubscriptions: () -> 
         }
     }
 
-    Page(tabBar = false) {
-        BackTitle("Settings", onBack)
+    BackHandler(open != null) { open = null }
 
-        SectionCard(title = "Transaction texts", icon = XpIcons.Message) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Read new texts automatically", style = MaterialTheme.typography.titleSmall)
-                    Hint("Mobile Money and bank texts become entries for you to check and save.")
-                }
-                Spacer(Modifier.width(12.dp))
-                Switch(
-                    checked = smsAuto && granted(Manifest.permission.RECEIVE_SMS),
-                    onCheckedChange = { on ->
-                        if (!on) { vm.setSmsAuto(false); smsMessage = null }
-                        else {
-                            val perms = buildList {
-                                add(Manifest.permission.RECEIVE_SMS)
-                                if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+    key(open) {
+        Page(tabBar = false) {
+            BackTitle(open ?: "Settings", if (open == null) onBack else ({ open = null }))
+            when (open) {
+                null -> SectionCard(pad = 8.dp) {
+                    LinkRow(TEXTS, if (autoOn) "On" else "Off") { open = TEXTS }
+                    LinkRow("Airtime subscriptions", onClick = onSubscriptions)
+                    LinkRow(CATEGORIES) { open = CATEGORIES }
+                    Box {
+                        LinkRow("Currency", Money.symbol(cur)) { currencyMenu = true }
+                        DropdownMenu(currencyMenu, { currencyMenu = false }, shape = RoundedCornerShape(22.dp), containerColor = LocalGlass.current.dialog) {
+                            Money.currencies.forEach { m ->
+                                DropdownMenuItem(text = { Text("${m.symbol}  ${m.name}") }, onClick = { vm.setCurrency(m.code); currencyMenu = false })
                             }
-                            autoPermission.launch(perms.toTypedArray())
                         }
-                    },
-                    colors = SwitchDefaults.colors(checkedTrackColor = OrangeDeep, checkedThumbColor = Color.White),
-                )
-            }
-            Spacer(Modifier.height(16.dp))
-            Text("Import past texts", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(8.dp))
-            GlassSwitch(listOf(30 to "30 days", 90 to "90 days", 365 to "1 year"), importDays, { importDays = it })
-            Spacer(Modifier.height(10.dp))
-            GlassButton("Find transactions in my texts", {
-                if (granted(Manifest.permission.READ_SMS)) runImport() else readPermission.launch(Manifest.permission.READ_SMS)
-            }, Modifier.fillMaxWidth())
-            smsMessage?.let { Reply(it) }
-            Spacer(Modifier.height(8.dp))
-            Hint(
-                "Texts from ordinary phone numbers are ignored, because fake \"I sent you money by mistake\" texts come from them. " +
-                    "Everything stays on this phone.",
-            )
-        }
-
-        SectionCard(title = "Airtime subscriptions", icon = XpIcons.Repeat) {
-            Hint("Trivia, caller tunes and other services that take airtime. See them and cancel the ones you don't want.")
-            Spacer(Modifier.height(10.dp))
-            GlassButton("See my subscriptions", onSubscriptions, Modifier.fillMaxWidth())
-        }
-
-        SectionCard(title = "Currency", icon = XpIcons.Coin) {
-            Box {
-                val c = Money.currencies.firstOrNull { it.code == cur }
-                GlassButton(if (c != null) "${c.symbol} · ${c.name}" else cur, { currencyMenu = true }, Modifier.fillMaxWidth(), trailing = XpIcons.Down)
-                DropdownMenu(expanded = currencyMenu, onDismissRequest = { currencyMenu = false }) {
-                    Money.currencies.forEach { m ->
-                        DropdownMenuItem(text = { Text("${m.symbol} · ${m.name}") }, onClick = { vm.setCurrency(m.code); currencyMenu = false })
                     }
+                    LinkRow(SYNC, if (account != null) "On" else "Off") { open = SYNC }
+                    LinkRow(DATA) { open = DATA }
                 }
-            }
-        }
 
-        SectionCard(title = "Categories", icon = XpIcons.Tag) {
-            Hint("Tap one to rename it, change its colour or delete it.")
-            listOf(TxType.EXPENSE to "Money out", TxType.INCOME to "Money in").forEach { (kind, title) ->
-                Spacer(Modifier.height(14.dp))
-                Text(title, style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.height(8.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    cats.filter { it.kind == kind }.forEach { c ->
-                        GlassChip(false, { editing = c }, c.name) { CategoryMark(c, 20) }
-                    }
-                    GlassChip(false, { adding = kind }, "Add category") {
-                        Icon(XpIcons.Add, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                    }
-                }
-            }
-        }
-
-        SectionCard(title = "Sync across phones", icon = XpIcons.Cloud) {
-            when {
-                !vm.syncAvailable -> Hint(
-                    "Not set up in this version yet. Once it is, you can sign in with Google here to back up your entries and get them on a new phone.",
-                )
-                account == null -> {
-                    Hint("Sign in with Google to back up your entries and categories. Sign in with the same account on a new phone and everything comes back.")
-                    Spacer(Modifier.height(10.dp))
-                    PrimaryButton(if (signingIn) "Signing in…" else "Sign in with Google", {
-                        signingIn = true
-                        syncMessage = null
-                        scope.launch {
-                            syncMessage = vm.signIn(context)
-                            signingIn = false
+                TEXTS -> {
+                    SectionCard {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Read new texts", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                            Switch(
+                                checked = autoOn,
+                                onCheckedChange = { on ->
+                                    if (!on) { vm.setSmsAuto(false); smsMessage = null }
+                                    else {
+                                        val perms = buildList {
+                                            add(Manifest.permission.RECEIVE_SMS)
+                                            if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+                                        }
+                                        autoPermission.launch(perms.toTypedArray())
+                                    }
+                                },
+                                colors = SwitchDefaults.colors(checkedTrackColor = OrangeDeep, checkedThumbColor = Color.White),
+                            )
                         }
-                    }, Modifier.fillMaxWidth(), enabled = !signingIn)
+                    }
+                    SectionCard(title = "Find past ones") {
+                        GlassSwitch(listOf(30 to "30 days", 90 to "90 days", 365 to "1 year"), importDays, { importDays = it })
+                        Spacer(Modifier.height(10.dp))
+                        PrimaryButton("Look in my texts", {
+                            if (granted(Manifest.permission.READ_SMS)) runImport() else readPermission.launch(Manifest.permission.READ_SMS)
+                        }, Modifier.fillMaxWidth())
+                        smsMessage?.let { Reply(it) }
+                    }
+                    Hint("Only Mobile Money and bank texts are used, never ones from ordinary numbers. They stay on this phone.", side)
                 }
-                else -> {
-                    Text("Signed in as ${account?.email ?: account?.name ?: "your Google account"}", style = MaterialTheme.typography.titleSmall)
-                    Hint("Your entries sync on their own, also after being offline. The app still works without internet.")
-                    Spacer(Modifier.height(10.dp))
-                    GlassButton("Sign out", { vm.signOut(); syncMessage = "Signed out. Your entries stay on this phone." })
-                }
-            }
-            (syncMessage ?: syncProblem)?.let { Reply(it) }
-        }
 
-        SectionCard(title = "Your data", icon = XpIcons.File) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GlassButton("Save as CSV", { exportLauncher.launch("expenses-${Dates.today()}.csv") }, Modifier.weight(1f))
-                GlassButton("Import CSV", { importLauncher.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel")) }, Modifier.weight(1f))
+                CATEGORIES -> listOf(TxType.EXPENSE to "Money out", TxType.INCOME to "Money in").forEach { (kind, title) ->
+                    SectionCard(title = title) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            cats.filter { it.kind == kind }.forEach { c -> GlassChip(false, { editing = c }, c.name) { CategoryMark(c, 20) } }
+                            GlassChip(false, { adding = kind }, "Add") {
+                                Icon(XpIcons.Add, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                }
+
+                SYNC -> {
+                    SectionCard {
+                        when {
+                            !vm.syncAvailable -> Text("Not set up in this version yet.")
+                            account == null -> PrimaryButton(if (signingIn) "Signing in\u2026" else "Sign in with Google", {
+                                signingIn = true
+                                syncMessage = null
+                                scope.launch {
+                                    syncMessage = vm.signIn(context)
+                                    signingIn = false
+                                }
+                            }, Modifier.fillMaxWidth(), enabled = !signingIn)
+                            else -> {
+                                Text(account?.email ?: account?.name ?: "Your Google account", style = MaterialTheme.typography.titleMedium)
+                                Spacer(Modifier.height(12.dp))
+                                GlassButton("Sign out", { vm.signOut(); syncMessage = "Signed out. Your entries stay on this phone." }, Modifier.fillMaxWidth())
+                            }
+                        }
+                        (syncMessage ?: syncProblem)?.let { Reply(it) }
+                    }
+                    Hint("Keeps your entries safe and brings them to a new phone.", side)
+                }
+
+                DATA -> {
+                    SectionCard {
+                        GlassButton("Save as CSV", { exportLauncher.launch("expenses-${Dates.today()}.csv") }, Modifier.fillMaxWidth())
+                        Spacer(Modifier.height(10.dp))
+                        GlassButton("Import CSV", { importLauncher.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel")) }, Modifier.fillMaxWidth())
+                        dataMessage?.let { Reply(it) }
+                    }
+                    Hint("You can import the CSV that the web version gives you.", side)
+                }
             }
-            dataMessage?.let { Reply(it) }
-            Spacer(Modifier.height(8.dp))
-            Hint("Import takes the CSV from the web version (Settings, Copy all as CSV, saved to a file), so you can move your entries here.")
         }
     }
 

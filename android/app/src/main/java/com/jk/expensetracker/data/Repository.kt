@@ -135,7 +135,7 @@ class Repository(private val db: AppDatabase, val prefs: Prefs, val sync: CloudS
         }
         sub = sub.copy(status = newStatus)
 
-        // A charge becomes an expense to check in Review, filed under Data & airtime.
+        // A charge becomes an expense to check, filed under Data & airtime.
         var tx: Tx? = null
         val price = p.priceMinor ?: sub.priceMinor
         if (p.kind == SubscriptionParser.CHARGE && price > 0) {

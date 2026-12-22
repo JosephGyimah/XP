@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,15 +35,13 @@ import com.jk.expensetracker.sms.Notifier
 import com.jk.expensetracker.sms.SubscriptionParser
 import com.jk.expensetracker.ui.AppViewModel
 import com.jk.expensetracker.ui.components.BackTitle
-import com.jk.expensetracker.ui.components.GlassButton
 import com.jk.expensetracker.ui.components.GlassDialog
 import com.jk.expensetracker.ui.components.Hint
+import com.jk.expensetracker.ui.components.LinkRow
 import com.jk.expensetracker.ui.components.Page
 import com.jk.expensetracker.ui.components.PrimaryButton
 import com.jk.expensetracker.ui.components.QuietButton
-import com.jk.expensetracker.ui.components.Reply
 import com.jk.expensetracker.ui.components.SectionCard
-import com.jk.expensetracker.ui.theme.warnColor
 import com.jk.expensetracker.util.Money
 import kotlinx.coroutines.launch
 
@@ -87,56 +86,41 @@ fun SubscriptionsScreen(vm: AppViewModel, onBack: () -> Unit) {
     }
 
     val live = subs.filter { it.status != SubStatus.CANCELLED }
+    val done = subs - live.toSet()
     val perMonth = live.sumOf { SubscriptionParser.monthlyMinor(it.priceMinor, it.period) }
+    var more by remember { mutableStateOf(false) }
 
     Page(tabBar = false) {
-        BackTitle("Airtime subscriptions", onBack)
+        BackTitle("Subscriptions", onBack)
 
-        SectionCard {
-            if (live.isEmpty()) {
-                Text("No active subscriptions found", style = MaterialTheme.typography.titleMedium)
-                Hint("XP spots trivia, caller tunes and other services that take airtime from the network's texts.")
-            } else {
-                Text(
-                    if (live.size == 1) "1 active subscription" else "${live.size} active subscriptions",
-                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (perMonth > 0) {
-                    Text(Money.format(perMonth, cur), style = MaterialTheme.typography.displaySmall, color = warnColor(), maxLines = 1)
-                    Hint("a month, roughly")
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            GlassButton("Look in my texts", {
-                val ok = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
-                if (ok) scan() else readPermission.launch(Manifest.permission.READ_SMS)
-            }, Modifier.fillMaxWidth())
-            message?.let { Reply(it) }
-        }
-
-        subs.forEach { s ->
-            SubscriptionCard(
-                s, cur,
-                onCancel = { cancelling = s },
-                onUndo = { vm.markActive(s) },
-                onRemove = { vm.removeSubscription(s) },
-            )
-        }
-
-        SectionCard(title = "Check with your network") {
-            Hint("Some services take airtime without sending a text. Your network's menu lists everything on your line.")
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                networkMenus.forEach { (name, code) ->
-                    GlassButton(onClick = { openDialer(context, code) }, modifier = Modifier.weight(1f), side = 6.dp) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(name, style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                            Text(code, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
+        if (live.isEmpty()) Hint("No airtime subscriptions found.", Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+        else if (perMonth > 0) {
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+                Text("About ${Money.format(perMonth, cur)} a month", style = MaterialTheme.typography.titleLarge)
             }
         }
+
+        live.forEach { s -> SubscriptionCard(s, cur) { cancelling = s } }
+
+        val centre = Modifier.align(Alignment.CenterHorizontally)
+        QuietButton("Look in my texts", {
+            val ok = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
+            if (ok) scan() else readPermission.launch(Manifest.permission.READ_SMS)
+        }, centre)
+        message?.let { Hint(it, centre) }
+
+        if (more) {
+            if (live.isNotEmpty() || done.isNotEmpty()) SectionCard(title = "Tidy up", pad = 14.dp) {
+                done.forEach { s -> TidyRow("${s.name}, cancelled", "Still active", { vm.markActive(s) }, { vm.removeSubscription(s) }) }
+                live.forEach { s -> TidyRow(s.name, null, {}, { vm.removeSubscription(s) }) }
+            }
+            SectionCard(title = "Ask your network") {
+                Hint("Its menu lists everything on your line, even services that never text you.")
+                Spacer(Modifier.height(10.dp))
+                networkMenus.forEach { (name, code) -> LinkRow(name, code) { openDialer(context, code) } }
+            }
+        }
+        QuietButton(if (more) "Show less" else "Show more", { more = !more }, centre, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
     cancelling?.let { s ->
@@ -151,41 +135,30 @@ fun SubscriptionsScreen(vm: AppViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-private fun SubscriptionCard(s: Subscription, cur: String, onCancel: () -> Unit, onUndo: () -> Unit, onRemove: () -> Unit) {
-    val cancelled = s.status == SubStatus.CANCELLED
-    SectionCard {
+private fun SubscriptionCard(s: Subscription, cur: String, onCancel: () -> Unit) {
+    SectionCard(pad = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(s.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Text(
-                when (s.status) {
-                    SubStatus.CANCELLED -> "Cancelled"
-                    SubStatus.CANCELLING -> "Cancelling"
-                    else -> "Active"
-                },
-                style = MaterialTheme.typography.labelLarge,
-                color = if (cancelled) MaterialTheme.colorScheme.onSurfaceVariant else warnColor(),
-            )
-        }
-        val price = if (s.priceMinor > 0) Money.format(s.priceMinor, cur) + Notifier.periodWord(s.period) else "Price not in the texts"
-        Text(price, style = MaterialTheme.typography.bodyLarge)
-        Hint(
-            listOfNotNull(
-                "From ${s.sender}",
-                s.lastCharged?.let { "last charged $it" },
-                s.paidMinor.takeIf { it > 0 }?.let { "${Money.format(it, cur)} paid so far" },
-            ).joinToString(" · "),
-        )
-        if (s.status == SubStatus.CANCELLING) {
-            Hint("Waiting for the network's text to confirm. If a new charge shows up, it's still running.", Modifier.padding(top = 4.dp))
-        }
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (cancelled) GlassButton("Still active", onUndo) else PrimaryButton("Cancel it", onCancel)
-            QuietButton("Remove", onRemove, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(Modifier.weight(1f)) {
+                Text(s.name, style = MaterialTheme.typography.titleMedium)
+                Hint(if (s.priceMinor > 0) Money.format(s.priceMinor, cur) + Notifier.periodWord(s.period) else "Price not in the texts")
+            }
+            Spacer(Modifier.width(10.dp))
+            if (s.status == SubStatus.CANCELLING) QuietButton("Cancelling", onCancel, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else PrimaryButton("Cancel", onCancel)
         }
     }
 }
 
+@Composable
+private fun TidyRow(name: String, undo: String?, onUndo: () -> Unit, onRemove: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        if (undo != null) QuietButton(undo, onUndo)
+        QuietButton("Remove", onRemove, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** One button for the way the service's own texts give. The network menus wait behind "Other ways". */
 @Composable
 private fun CancelDialog(
     s: Subscription,
@@ -194,24 +167,29 @@ private fun CancelDialog(
     onDone: () -> Unit,
     onClose: () -> Unit,
 ) {
+    val smsTo = s.cancelSmsTo
+    val smsText = s.cancelSmsText
+    val ussd = s.cancelUssd
+    val bySms = smsTo != null && smsText != null
+    var others by remember { mutableStateOf(!bySms && ussd == null) }
+
     GlassDialog(title = "Cancel ${s.name}", confirm = "I've cancelled it", onConfirm = onDone, onDismiss = onClose, dismiss = "Close") {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("XP opens your messages or dialler with everything filled in. Nothing is sent until you press Send or Call. Cancelling is free.")
-            val smsTo = s.cancelSmsTo
-            val smsText = s.cancelSmsText
-            if (smsTo != null && smsText != null) {
-                Text("The service's texts say: send $smsText to $smsTo", style = MaterialTheme.typography.titleSmall)
-                PrimaryButton("Open messages", { onOpenSms(smsTo, smsText) }, Modifier.fillMaxWidth())
+            when {
+                smsTo != null && smsText != null -> {
+                    Text("Text $smsText to $smsTo. It goes only when you press Send.")
+                    PrimaryButton("Open messages", { onOpenSms(smsTo, smsText) }, Modifier.fillMaxWidth())
+                }
+                ussd != null -> {
+                    Text("Dial $ussd. It goes only when you press Call.")
+                    PrimaryButton("Open dialler", { onOpenDialer(ussd) }, Modifier.fillMaxWidth())
+                }
+                else -> Text("Use your network's menu. It goes only when you press Call.")
             }
-            val ussd = s.cancelUssd
-            if (ussd != null) {
-                Text("The service's texts say: dial $ussd", style = MaterialTheme.typography.titleSmall)
-                PrimaryButton("Open dialler", { onOpenDialer(ussd) }, Modifier.fillMaxWidth())
-            }
-            Text("Or use your network's menu:")
-            Column {
+            if (others) Column {
+                if (bySms && ussd != null) QuietButton("Dial $ussd", { onOpenDialer(ussd) })
                 networkMenus.forEach { (name, code) -> QuietButton("$name: dial $code", { onOpenDialer(code) }) }
-            }
+            } else QuietButton("Other ways", { others = true })
         }
     }
 }

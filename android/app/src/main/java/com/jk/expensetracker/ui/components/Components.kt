@@ -1,6 +1,5 @@
 package com.jk.expensetracker.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,25 +19,31 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jk.expensetracker.data.Category
@@ -65,16 +70,47 @@ fun Page(tabBar: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     )
 }
 
-/** Big title of a tab, with the way into Settings. */
+/** Big title that is also the one choice on the page: which month, or how many. [trailing] holds at most one button. */
 @Composable
-fun ScreenTitle(title: String, onSettings: () -> Unit) {
+fun <T> TitleMenu(title: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, trailing: @Composable () -> Unit = {}) {
+    var open by remember { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f).semantics { heading() })
-        GlassIconButton(XpIcons.Settings, "Settings", onSettings)
+        Box(Modifier.weight(1f)) {
+            Row(
+                Modifier.clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button) { open = true }.padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    title, Modifier.weight(1f, fill = false).semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = if (title.length > 14) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineLarge,
+                )
+                Spacer(Modifier.width(6.dp))
+                Icon(XpIcons.Down, "Change", Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            DropdownMenu(
+                open, { open = false }, Modifier.heightIn(max = 400.dp),
+                shape = RoundedCornerShape(22.dp), containerColor = LocalGlass.current.dialog,
+            ) {
+                options.forEach { (value, label) ->
+                    DropdownMenuItem(
+                        text = { Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = if (value == selected) FontWeight.Bold else FontWeight.Normal) },
+                        onClick = { onSelect(value); open = false },
+                    )
+                }
+            }
+        }
+        trailing()
     }
+}
+
+/** The month as the page title. Tap it to pick one of the last two years. */
+@Composable
+fun MonthTitle(month: String, onPick: (String) -> Unit, trailing: @Composable () -> Unit = {}) {
+    val months = (Dates.monthsEnding(Dates.thisMonth(), 24) + month).distinct().sortedDescending()
+    TitleMenu(Dates.monthTitle(month), months.map { it to Dates.monthTitle(it) }, month, onPick, trailing)
 }
 
 /** Title of a page you came to from somewhere else. */
@@ -91,58 +127,40 @@ fun BackTitle(title: String, onBack: () -> Unit, trailing: @Composable () -> Uni
     }
 }
 
-@Composable
-fun MonthSwitcher(month: String, onShift: (Int) -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().frosted(24.dp).height(48.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = { onShift(-1) }) { Icon(XpIcons.Left, "Previous month", Modifier.size(22.dp)) }
-        Text(Dates.monthLabel(month), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-        IconButton(onClick = { onShift(1) }, enabled = month < Dates.thisMonth()) { Icon(XpIcons.Right, "Next month", Modifier.size(22.dp)) }
-    }
-}
-
 // ---- cards ----
 
-/** The standard glass card. */
+/** The standard glass card. [pad] is the room above and below. */
 @Composable
 fun SectionCard(
     modifier: Modifier = Modifier,
     title: String? = null,
-    icon: ImageVector? = null,
+    pad: Dp = 18.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().frosted(26.dp).padding(18.dp)) {
+    Column(modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().frosted(26.dp).padding(horizontal = 18.dp, vertical = pad)) {
         if (title != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (icon != null) {
-                    Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(9.dp))
-                }
-                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-            }
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(10.dp))
         }
         content()
     }
 }
 
-/** A card that asks for one thing, such as texts to check. The whole card is the button. */
+/** One line to tap: what it opens and, if it helps, how it's set now. */
 @Composable
-fun NoticeCard(icon: ImageVector, title: String, detail: String?, onClick: () -> Unit) {
+fun LinkRow(title: String, value: String? = null, icon: ImageVector? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(
-        Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().frosted(26.dp).clip(RoundedCornerShape(26.dp))
-            .clickable(onClick = onClick).padding(14.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick).heightIn(min = 56.dp).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconTile(icon, MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (icon != null) {
+            Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(14.dp))
         }
-        Icon(XpIcons.Right, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        if (value != null) Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(6.dp))
+        Icon(XpIcons.Right, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -160,24 +178,11 @@ fun Reply(text: String) {
 
 // ---- categories ----
 
-@Composable
-fun Dot(color: Color, dotSize: Int = 10) {
-    Box(Modifier.size(dotSize.dp).clip(CircleShape).background(color))
-}
-
 fun catColor(c: Category?): Color = if (c == null) Color(0xFF8A8D93) else Color(c.color)
 
 /** Category colour made readable as an icon on glass. */
 @Composable
 private fun onGlass(color: Color): Color = if (LocalGlass.current.dark) lerp(color, Color.White, 0.42f) else lerp(color, Color.Black, 0.22f)
-
-@Composable
-fun IconTile(icon: ImageVector, color: Color, modifier: Modifier = Modifier) {
-    Box(
-        modifier.size(42.dp).frosted(14.dp, color.copy(alpha = if (LocalGlass.current.dark) 0.30f else 0.18f), shadow = false),
-        contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, Modifier.size(22.dp), tint = onGlass(color)) }
-}
 
 /** A category's icon, or its first letter if it's one the user made. */
 @Composable
@@ -196,12 +201,19 @@ fun CategoryTile(c: Category?, modifier: Modifier = Modifier) {
     ) { CategoryMark(c) }
 }
 
-/** Category picker as chips. Shows only categories of [kind]. */
+/** How many categories a picker shows before "More". */
+private const val FEW = 5
+
+/** Category picker as chips. Shows only categories of [kind]: the [usual] ones first, the rest after "More". */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CategoryChips(categories: List<Category>, kind: String, selected: String?, onSelect: (String?) -> Unit) {
+fun CategoryChips(categories: List<Category>, kind: String, selected: String?, usual: List<String>, onSelect: (String?) -> Unit) {
+    var all by remember(kind) { mutableStateOf(false) }
+    val mine = categories.filter { it.kind == kind }
+    val few = (usual.filter { id -> mine.any { it.id == id } } + mine.map { it.id }).distinct().take(FEW)
+    val shown = if (all || mine.size <= FEW + 1) mine else mine.filter { it.id in few || it.id == selected }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        categories.filter { it.kind == kind }.forEach { c ->
+        shown.forEach { c ->
             GlassChip(
                 selected = c.id == selected,
                 onClick = { onSelect(if (c.id == selected) null else c.id) },
@@ -210,6 +222,7 @@ fun CategoryChips(categories: List<Category>, kind: String, selected: String?, o
                 leading = { CategoryMark(c, 20) },
             )
         }
+        if (shown.size < mine.size) GlassChip(false, { all = true }, "More") { Icon(XpIcons.Down, null, Modifier.size(18.dp)) }
     }
 }
 
@@ -224,30 +237,24 @@ fun Figure(label: String, value: String, modifier: Modifier = Modifier, color: C
     }
 }
 
-/** A figure on its own small glass card. */
+/** One entry on one line. Sits inside a [SectionCard]. The icon says which category it's in. */
 @Composable
-fun FigureCard(label: String, value: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
-    Figure(label, value, modifier.frosted(24.dp).padding(horizontal = 18.dp, vertical = 15.dp), color)
-}
-
-/** One entry. Sits inside a [SectionCard]. */
-@Composable
-fun TxRow(tx: Tx, category: Category?, currency: String, showDate: Boolean = true, onClick: () -> Unit) {
+fun TxRow(tx: Tx, category: Category?, currency: String, onClick: () -> Unit) {
+    val name = category?.name ?: "Uncategorised"
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).heightIn(min = 58.dp).padding(vertical = 7.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = "Open", onClick = onClick).heightIn(min = 56.dp).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CategoryTile(category)
+        CategoryTile(category, Modifier.semantics { contentDescription = name })
         Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(category?.name ?: "Uncategorised", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val sub = listOf(if (showDate) Dates.dayLabel(tx.date) else "", tx.note).filter { it.isNotBlank() }.joinToString(" · ")
-            if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
+        Text(
+            tx.note.ifBlank { tx.counterparty ?: name }, Modifier.weight(1f),
+            style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
         Spacer(Modifier.width(8.dp))
         val income = tx.type == TxType.INCOME
         Text(
-            (if (income) "+" else "-") + Money.format(tx.amountMinor, currency),
+            (if (income) "+" else "") + Money.format(tx.amountMinor, currency),
             color = if (income) incomeColor() else MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleSmall,
         )

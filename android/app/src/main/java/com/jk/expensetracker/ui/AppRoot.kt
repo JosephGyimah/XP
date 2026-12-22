@@ -58,7 +58,7 @@ import com.jk.expensetracker.ui.glass.rememberGlassBackdrop
 import com.jk.expensetracker.ui.screens.ActivityScreen
 import com.jk.expensetracker.ui.screens.BudgetsScreen
 import com.jk.expensetracker.ui.screens.EditEntryScreen
-import com.jk.expensetracker.ui.screens.OverviewScreen
+import com.jk.expensetracker.ui.screens.HomeScreen
 import com.jk.expensetracker.ui.screens.ReportsScreen
 import com.jk.expensetracker.ui.screens.ReviewScreen
 import com.jk.expensetracker.ui.screens.SettingsScreen
@@ -66,10 +66,9 @@ import com.jk.expensetracker.ui.screens.SubscriptionsScreen
 import kotlinx.coroutines.launch
 
 private val tabs = listOf(
-    TabItem("overview", "Overview", XpIcons.Home),
+    TabItem("home", "Home", XpIcons.Home),
     TabItem("activity", "Activity", XpIcons.Activity),
     TabItem("reports", "Reports", XpIcons.Reports),
-    TabItem("budgets", "Budgets", XpIcons.Budgets),
 )
 
 private fun NavHostController.openTab(route: String) = navigate(route) {
@@ -144,33 +143,30 @@ fun AppRoot(openTarget: String?, onOpened: () -> Unit, vm: AppViewModel = viewMo
 
 @Composable
 private fun Pages(nav: NavHostController, vm: AppViewModel, onDeleted: (Tx) -> Unit) {
-    val openTx: (Long) -> Unit = { id -> nav.navigate("edit?id=$id") }
-    val openSettings = { nav.navigate("settings") { launchSingleTop = true } }
     val openSubscriptions = { nav.navigate("subscriptions") { launchSingleTop = true } }
     val back: () -> Unit = { nav.popBackStack() }
 
     NavHost(
         nav,
-        startDestination = "overview",
+        startDestination = "home",
         modifier = Modifier.fillMaxSize(),
         enterTransition = { fadeIn(tween(200)) + slideInVertically(spring(0.9f, 420f)) { it / 24 } },
         exitTransition = { fadeOut(tween(110)) },
         popEnterTransition = { fadeIn(tween(200)) },
         popExitTransition = { fadeOut(tween(130)) + slideOutVertically(tween(160)) { it / 20 } },
     ) {
-        composable("overview") {
-            OverviewScreen(
+        composable("home") {
+            HomeScreen(
                 vm,
-                onReview = { nav.navigate("review") },
-                onOpenTx = openTx,
-                onSeeAll = { nav.openTab("activity") },
+                onReview = { nav.navigate("review") { launchSingleTop = true } },
                 onSubscriptions = openSubscriptions,
-                onSettings = openSettings,
+                onBudgets = { nav.navigate("budgets") { launchSingleTop = true } },
+                onSettings = { nav.navigate("settings") { launchSingleTop = true } },
             )
         }
-        composable("activity") { ActivityScreen(vm, onOpenTx = openTx, onSettings = openSettings) }
-        composable("reports") { ReportsScreen(vm, onSettings = openSettings) }
-        composable("budgets") { BudgetsScreen(vm, onSettings = openSettings) }
+        composable("activity") { ActivityScreen(vm, onOpenTx = { id -> nav.navigate("edit?id=$id") }) }
+        composable("reports") { ReportsScreen(vm) }
+        composable("budgets") { BudgetsScreen(vm, onBack = back) }
         composable("settings") { SettingsScreen(vm, onBack = back, onSubscriptions = openSubscriptions) }
         composable("subscriptions") { SubscriptionsScreen(vm, onBack = back) }
         composable("review") { ReviewScreen(vm, onBack = back) }

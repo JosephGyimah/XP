@@ -32,6 +32,10 @@ object Money {
         return (if (minor < 0) "-" else "") + symbol(code) + nf.format(abs(minor) / 100.0)
     }
 
+    /** 36090 -> "GH₵361". For lists, where pesewas are only noise. */
+    fun whole(minor: Long, code: String): String =
+        (if (minor < 0) "-" else "") + symbol(code) + NumberFormat.getIntegerInstance(Locale.US).format((abs(minor) + 50) / 100)
+
     /** Compact form for chart labels: "GH₵1.2k". */
     fun short(minor: Long, code: String): String {
         val v = abs(minor) / 100.0

@@ -30,6 +30,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -41,14 +43,12 @@ import com.jk.expensetracker.data.TxType
 import com.jk.expensetracker.ui.AppViewModel
 import com.jk.expensetracker.ui.components.BackTitle
 import com.jk.expensetracker.ui.components.CategoryChips
-import com.jk.expensetracker.ui.components.GlassButton
 import com.jk.expensetracker.ui.components.GlassField
 import com.jk.expensetracker.ui.components.GlassSwitch
 import com.jk.expensetracker.ui.components.Hint
 import com.jk.expensetracker.ui.components.PrimaryButton
 import com.jk.expensetracker.ui.components.QuietButton
 import com.jk.expensetracker.ui.components.SectionCard
-import com.jk.expensetracker.ui.components.XpIcons
 import com.jk.expensetracker.ui.theme.Orange
 import com.jk.expensetracker.util.Dates
 import com.jk.expensetracker.util.Money
@@ -60,6 +60,7 @@ import java.time.ZoneOffset
 @Composable
 fun EditEntryScreen(vm: AppViewModel, id: Long, onDone: () -> Unit, onDeleted: (Tx) -> Unit) {
     val cats by vm.categories.collectAsStateWithLifecycle()
+    val usual by vm.usual.collectAsStateWithLifecycle()
     val cur by vm.currency.collectAsStateWithLifecycle()
 
     var original by remember { mutableStateOf<Tx?>(null) }
@@ -70,6 +71,10 @@ fun EditEntryScreen(vm: AppViewModel, id: Long, onDone: () -> Unit, onDeleted: (
     var date by remember { mutableStateOf(Dates.today()) }
     var note by remember { mutableStateOf("") }
     var showDate by remember { mutableStateOf(false) }
+    var showNote by remember { mutableStateOf(false) }
+    var showText by remember { mutableStateOf(false) }
+    val amountFocus = remember { FocusRequester() }
+    val noteFocus = remember { FocusRequester() }
     var error by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(id) {
@@ -81,8 +86,11 @@ fun EditEntryScreen(vm: AppViewModel, id: Long, onDone: () -> Unit, onDeleted: (
                 categoryId = t.categoryId
                 date = LocalDate.parse(t.date)
                 note = t.note
+                showNote = t.note.isNotBlank()
             }
             loaded = true
+        } else {
+            runCatching { amountFocus.requestFocus() } // a new entry starts with typing the amount
         }
     }
 
@@ -104,7 +112,9 @@ fun EditEntryScreen(vm: AppViewModel, id: Long, onDone: () -> Unit, onDeleted: (
 
     // The form scrolls; Save stays put above the keyboard.
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-        BackTitle(if (id == 0L) "New entry" else "Edit entry", onDone)
+        BackTitle(if (id == 0L) "New entry" else "Edit entry", onDone) {
+            original?.let { t -> QuietButton("Delete", { vm.deleteTx(t); onDeleted(t); onDone() }, color = MaterialTheme.colorScheme.error) }
+        }
         if (!loaded) return@Column
 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -112,23 +122,18 @@ fun EditEntryScreen(vm: AppViewModel, id: Long, onDone: () -> Unit, onDeleted: (
                 listOf(TxType.EXPENSE to "Money out", TxType.INCOME to "Money in"),
                 type, { if (it != type) { type = it; categoryId = null } }, Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             )
-            AmountCard(amount, Money.symbol(cur), error) { amount = it; error = null }
-            SectionCard(title = "Category") { CategoryChips(cats, type, categoryId) { categoryId = it } }
-            SectionCard {
-                GlassButton(
-                    Dates.dayLabel(date.toString()) + " " + date.year, { showDate = true },
-                    Modifier.fillMaxWidth(), icon = XpIcons.Calendar, trailing = XpIcons.Down,
-                )
-                Spacer(Modifier.height(10.dp))
-                GlassField(note, { note = it }, "Note (optional)", singleLine = false)
+            AmountCard(amount, Money.symbol(cur), error, amountFocus) { amount = it; error = null }
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { CategoryChips(cats, type, categoryId, usual) { categoryId = it } }
+            Row(Modifier.padding(horizontal = 10.dp)) {
+                QuietButton(Dates.dayLabel(date.toString()), { showDate = true })
+                if (!showNote) QuietButton("Add note", { showNote = true })
+                if (original?.smsBody != null) QuietButton(if (showText) "Hide text" else "Show text", { showText = !showText })
             }
-            original?.smsBody?.let { body -> SectionCard(title = "From the text", icon = XpIcons.Message) { Hint(body) } }
-            original?.let { t ->
-                QuietButton(
-                    "Delete entry", { vm.deleteTx(t); onDeleted(t); onDone() },
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error,
-                )
+            if (showNote) {
+                GlassField(note, { note = it }, "Note", Modifier.padding(horizontal = 16.dp, vertical = 6.dp).focusRequester(noteFocus), singleLine = false)
+                LaunchedEffect(Unit) { if (note.isEmpty()) noteFocus.requestFocus() }
             }
+            if (showText) Hint(original?.smsBody.orEmpty(), Modifier.padding(horizontal = 24.dp, vertical = 6.dp))
             Spacer(Modifier.height(12.dp))
         }
         PrimaryButton("Save", { save() }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp))
@@ -153,16 +158,15 @@ fun EditEntryScreen(vm: AppViewModel, id: Long, onDone: () -> Unit, onDeleted: (
 
 /** The amount, as big as it deserves. */
 @Composable
-private fun AmountCard(amount: String, symbol: String, error: String?, onChange: (String) -> Unit) {
+private fun AmountCard(amount: String, symbol: String, error: String?, focus: FocusRequester, onChange: (String) -> Unit) {
     SectionCard {
-        Text("Amount", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Start) {
             Text(symbol, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(10.dp))
             BasicTextField(
                 value = amount,
                 onValueChange = { new -> onChange(new.filter { it.isDigit() || it == '.' || it == ',' }) },
-                modifier = Modifier.weight(1f).padding(vertical = 6.dp).semantics { contentDescription = "Amount" },
+                modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = "Amount" },
                 textStyle = MaterialTheme.typography.displayMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,

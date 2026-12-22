@@ -26,10 +26,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jk.expensetracker.data.TxType
 import com.jk.expensetracker.ui.AppViewModel
 import com.jk.expensetracker.ui.components.GlassField
+import com.jk.expensetracker.ui.components.GlassIconButton
 import com.jk.expensetracker.ui.components.GlassSwitch
 import com.jk.expensetracker.ui.components.Hint
-import com.jk.expensetracker.ui.components.MonthSwitcher
-import com.jk.expensetracker.ui.components.ScreenTitle
+import com.jk.expensetracker.ui.components.MonthTitle
 import com.jk.expensetracker.ui.components.SectionCard
 import com.jk.expensetracker.ui.components.TabBarSpace
 import com.jk.expensetracker.ui.components.TxRow
@@ -37,14 +37,16 @@ import com.jk.expensetracker.ui.components.XpIcons
 import com.jk.expensetracker.util.Dates
 import com.jk.expensetracker.util.Money
 
+/** The month's entries, and nothing else until you tap search. */
 @Composable
-fun ActivityScreen(vm: AppViewModel, onOpenTx: (Long) -> Unit, onSettings: () -> Unit) {
+fun ActivityScreen(vm: AppViewModel, onOpenTx: (Long) -> Unit) {
     val month by vm.month.collectAsStateWithLifecycle()
     val txs by vm.monthTx.collectAsStateWithLifecycle()
     val cats by vm.categories.collectAsStateWithLifecycle()
     val cur by vm.currency.collectAsStateWithLifecycle()
     val catById = remember(cats) { cats.associateBy { it.id } }
 
+    var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("all") } // all | expense | income
 
@@ -58,30 +60,31 @@ fun ActivityScreen(vm: AppViewModel, onOpenTx: (Long) -> Unit, onSettings: () ->
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = PaddingValues(top = top, bottom = bottom + TabBarSpace)) {
-        item(key = "title") { ScreenTitle("Activity", onSettings) }
-        item(key = "month") { MonthSwitcher(month, vm::shiftMonth) }
-        item(key = "search") {
-            GlassField(query, { query = it }, "Search notes, categories, names", Modifier.padding(horizontal = 16.dp, vertical = 6.dp), icon = XpIcons.Search)
+        item(key = "title") {
+            MonthTitle(month, vm::setMonth) {
+                if (searching) GlassIconButton(XpIcons.Close, "Close search", { searching = false; query = ""; filter = "all" })
+                else GlassIconButton(XpIcons.Search, "Search", { searching = true })
+            }
         }
-        item(key = "filter") {
+        if (searching) item(key = "search") {
+            GlassField(query, { query = it }, "Search", Modifier.padding(horizontal = 16.dp, vertical = 6.dp), icon = XpIcons.Search)
             GlassSwitch(
                 listOf("all" to "All", TxType.EXPENSE to "Money out", TxType.INCOME to "Money in"),
                 filter, { filter = it }, Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             )
         }
-        if (shown.isEmpty()) {
-            item(key = "empty") {
-                SectionCard { Hint(if (txs.isEmpty()) "No entries in ${Dates.monthLabel(month)}." else "Nothing matches.") }
-            }
+        if (shown.isEmpty()) item(key = "empty") {
+            Hint(if (txs.isEmpty()) "Nothing here yet. Tap + to add an entry." else "Nothing matches.", Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
         }
         items(byDay, key = { it.first }) { (date, list) ->
-            SectionCard {
+            SectionCard(pad = 14.dp) {
                 val out = list.filter { it.type == TxType.EXPENSE }.sumOf { it.amountMinor }
                 Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-                    Text(Dates.dayLabel(date), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                    if (out > 0) Text("-" + Money.format(out, cur), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val dim = MaterialTheme.colorScheme.onSurfaceVariant
+                    Text(Dates.dayLabel(date), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = dim)
+                    if (out > 0 && list.size > 1) Text(Money.format(out, cur), style = MaterialTheme.typography.labelLarge, color = dim)
                 }
-                list.forEach { t -> TxRow(t, catById[t.categoryId], cur, showDate = false) { onOpenTx(t.id) } }
+                list.forEach { t -> TxRow(t, catById[t.categoryId], cur) { onOpenTx(t.id) } }
             }
         }
     }
