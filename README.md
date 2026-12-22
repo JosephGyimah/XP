@@ -14,19 +14,21 @@ There are two versions:
 
 ## Using it
 
-- **Add an entry:** tap **+**, pick expense or income, type the amount, choose a category, save.
-- **Settings:** the round button at the top right.
+- **Home:** what you spent and what is left. Tap the month at the top to look at another one.
+- **Add an entry:** tap **+**, type the amount, choose a category, save.
+- **Settings:** the round button at the top right of Home.
 - **Read your texts (Android):** Settings > Transaction texts. Turn on reading new texts, or import past ones.
-  New transactions wait on the **Review** screen. Tap Save to keep one, or Skip to ignore it.
-- **Budgets:** the Budgets tab. Set a monthly amount per category.
-- **Reports:** compare the last 1, 3, 6 or 12 months. Save everything as CSV from Settings.
-- **Move from web to phone:** in the web app, Settings > Copy all as CSV and save it to a file. On the phone, Settings > Import CSV.
+  New transactions wait on Home as **texts to check**. Tap Save to keep one, or Skip to ignore it.
+- **Budgets:** tap Budgets on Home, then a category, to set its monthly amount.
+- **Search:** the round button at the top right of Activity.
+- **Reports:** tap the title to compare 1, 3, 6 or 12 months. **Show more** has the details and the CSV download.
+- **Move from web to phone:** in the web app, Settings > Your data > Copy all as CSV and save it to a file. On the phone, Settings > Import and export > Import CSV.
 
 Everything is stored on your device. Nothing leaves it unless you turn on sync.
 
 ## Optional: sync across phones
 
-With sync on, you sign in with Google (Settings > Sync across phones) and your entries come back on a new phone.
+With sync on, you sign in with Google (Settings > Sync) and your entries come back on a new phone.
 It needs a Firebase project, set up once by whoever builds the app. See [android/README.md](android/README.md#set-up-sync).
 
 ## For developers

@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -121,7 +122,7 @@ fun ReportsScreen(vm: AppViewModel) {
                 BarChart(window.map { Bar(Dates.monthShort(it.month).take(3), it.spent) }, Orange, focus, { focus = it })
             }
             Spacer(Modifier.height(18.dp))
-            Row {
+            Row(Modifier.alpha(if (week >= 0) 0f else 1f)) { // these are for the whole month
                 Figure("Money in", Money.format(f.income, cur), Modifier.weight(1f))
                 Figure(if (f.net >= 0) "Saved" else "Overspent", Money.format(abs(f.net), cur), Modifier.weight(1f), if (f.net >= 0) incomeColor() else warnColor())
             }
@@ -173,7 +174,7 @@ private fun Changes(txs: List<Tx>, month: String, before: String, catById: Map<S
     val prev = byCat(before)
     val rows = (now.keys + prev.keys).map { it to (now[it] ?: 0L) - (prev[it] ?: 0L) }.sortedByDescending { abs(it.second) }
     if (rows.isEmpty()) return
-    SectionCard(title = "${Dates.monthShort(month)} against ${Dates.monthShort(before)}") {
+    SectionCard(title = "${Dates.monthShort(month)} compared with ${Dates.monthShort(before)}") {
         rows.forEach { (id, diff) ->
             Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 CategoryTile(catById[id]); Spacer(Modifier.width(12.dp))
