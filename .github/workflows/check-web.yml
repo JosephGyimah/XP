@@ -1,0 +1,21 @@
+name: Look at the web app
+on:
+  push:
+    branches: [liquid-glass-check]
+    paths: ["index.html", "css/**", "js/**", "check/web.js", ".github/workflows/check-web.yml"]
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p got; python3 -m http.server 8123 >/dev/null 2>&1 &
+          npm i --no-save --silent playwright-core@1.49.1
+          node check/web.js 2>&1 | tee got/log.txt
+      - if: always()
+        run: |
+          rm -rf node_modules
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan liquid-glass-shots-web; git rm -rfq --cached . ; git add -f got; git commit -qm "Screens"; git push -f origin liquid-glass-shots-web

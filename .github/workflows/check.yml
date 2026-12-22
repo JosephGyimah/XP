@@ -2,6 +2,7 @@ name: Look at the screens
 on:
   push:
     branches: [liquid-glass-check]
+    paths: ["android/**", "check/run.sh"]
 permissions:
   contents: write
 jobs:
