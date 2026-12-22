@@ -19,3 +19,4 @@ jobs:
           mkdir -p got && cp android/app/build/outputs/apk/debug/app-debug.apk got/xp-minimal-preview.apk
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan minimal-shots-apk; git rm -rfq --cached . ; git add -f got; git commit -qm "Preview"; git push -f origin minimal-shots-apk
+# final
