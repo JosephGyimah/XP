@@ -243,7 +243,7 @@
       box.innerHTML = S.settings.cats.map(c => `<div class="crowEdit" data-c="${esc(c.id)}">` +
         `<button type="button" class="sw" aria-label="Change colour of ${esc(c.name)}"><i style="background:${c.color}"></i></button>` +
         `<input maxlength="30" aria-label="Category name" autocomplete="off"><small>${c.kind === 'income' ? 'In' : 'Out'}</small>` +
-        `<button type="button" class="rm">Remove</button></div>`).join('');
+        `<button type="button" class="rm" aria-label="Remove ${esc(c.name)}">×</button></div>`).join('');
     }
     box.querySelectorAll('.crowEdit').forEach(row => {
       const inp = row.querySelector('input');
@@ -349,6 +349,7 @@
     $('#rVs').classList.toggle('over', !!vs && F.spent > P.spent);
     const net = F.income - F.spent;
     $('#rPair').innerHTML = fig('Money in', money(F.income)) + fig(net >= 0 ? 'Saved' : 'Overspent', money(net), net >= 0 ? 'good' : 'over');
+    $('#rPair').style.visibility = week ? 'hidden' : ''; // these are for the whole month
     $('#rMore').hidden = !R.more;
     $('#rToggle').textContent = R.more ? 'Show less' : 'Show more';
     $('#rToggle').setAttribute('aria-expanded', String(!!R.more));
@@ -372,7 +373,7 @@
     }
 
     // What went up or down in each category, biggest change first
-    $('#rChgTitle').textContent = P ? `${mShort(F.ym)} against ${mShort(P.ym)}` : 'Compared with the month before';
+    $('#rChgTitle').textContent = P ? `${mShort(F.ym)} compared with ${mShort(P.ym)}` : 'Compared with the month before';
     const ids = [...new Set([...Object.keys(F.byCat), ...(P ? Object.keys(P.byCat) : [])])];
     const chg = P ? ids.map(id => ({ c: catById(id), d: (F.byCat[id] || 0) - (P.byCat[id] || 0) })).sort((x, y) => Math.abs(y.d) - Math.abs(x.d)) : [];
     $('#rChange').innerHTML = chg.length ? chg.map(({ c, d }) =>
@@ -571,7 +572,7 @@
     } else if (b.classList.contains('rm')) {
       const c = catById(id);
       if (catsOf(c.kind).length <= 1) return toast('Keep at least one category of each type.');
-      if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Confirm'; setTimeout(() => { b.classList.remove('sure'); b.textContent = 'Remove'; }, 4000); return; }
+      if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Remove?'; setTimeout(() => { b.classList.remove('sure'); b.textContent = '×'; }, 4000); return; }
       saveSettings({ ...S.settings, cats: S.settings.cats.filter(x => x.id !== id) });
       toast(`Removed ${c.name}`, 'Undo', () => {
         if (!S.settings.cats.some(x => x.id === id)) saveSettings({ ...S.settings, cats: [...S.settings.cats, c] });

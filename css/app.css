@@ -59,6 +59,7 @@ button.danger{color:var(--accInk)}
 .round,button.icon{width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;color:inherit;flex:none}
 button.icon{background:transparent;box-shadow:none}
 input,select,textarea{font-size:16px;min-height:46px;padding:8px 14px;border-radius:16px;border:0;background:var(--well);box-shadow:inset 0 0 0 1px var(--rim2);width:100%}
+input::-webkit-search-cancel-button{display:none}
 input::placeholder{color:var(--mute);opacity:1}
 option{background:var(--solid)}
 textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px}
@@ -161,7 +162,8 @@ details[open]{padding-bottom:12px}
 .crowEdit .sw i{width:20px;height:20px;border-radius:50%}
 .crowEdit input{flex:1}
 .crowEdit small{color:var(--mute);width:2em;flex:none;font-size:13px}
-.crowEdit button.rm{flex:none;padding:0 14px}
+.crowEdit button,.crowEdit input{background:none;box-shadow:none}
+.crowEdit button.rm{flex:none;min-width:46px;padding:0 10px;color:var(--mute)}
 .crowEdit button.rm.sure{color:var(--accInk)}
 @media(max-width:480px){.crowEdit small{display:none}}
 .addCat{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -201,8 +203,9 @@ th{font-size:14px;color:var(--mute);font-weight:500}
 .amt:focus-within{border-bottom-color:var(--acc)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
 .chips button{display:inline-flex;align-items:center;gap:6px;border-radius:23px;padding:0 15px 0 10px;font-size:15px;font-weight:500}
+.chips button[data-more]{padding:0 16px}
 .chips button[aria-pressed=true]{background:light-dark(rgba(255,79,0,.14),rgba(255,79,0,.3));box-shadow:inset 0 0 0 2px var(--acc);font-weight:700}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
+.row2{display:grid;grid-template-columns:minmax(142px,1fr) minmax(0,1.4fr);gap:12px}
 .err{color:var(--accInk);min-height:1.5em;margin:8px 0;font-size:15px}
 .actions{display:flex;gap:10px;justify-content:flex-end}
 .actions .primary{flex:1;min-height:54px;border-radius:27px;font-size:17px}

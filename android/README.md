@@ -3,7 +3,7 @@
 Kotlin + Jetpack Compose + Room. Same features as the web app, plus reading Mobile Money and bank texts.
 
 **Airtime subscriptions:** XP also spots trivia, caller tunes and other services that take airtime, from the network's
-texts. Open them from the card on Overview or Settings > See my subscriptions. Tap **Cancel it** and XP opens your
+texts. Open them from Home or Settings > Airtime subscriptions. Tap **Cancel** and XP opens your
 messages or dialler with the stop text or code filled in; nothing is sent until you press Send or Call.
 
 ## Install
@@ -17,7 +17,7 @@ uploads it to the release. To build yourself: open this folder in Android Studio
 
 ## Sync across phones
 
-Sync is already set up. On the phone: Settings > Sync across phones > **Sign in with Google**.
+Sync is already set up. On the phone: Settings > Sync > **Sign in with Google**.
 Each person can read and write only their own data ([`firestore.rules`](firestore.rules)).
 
 The repo includes the Firebase settings (`app/google-services.json`) and a signing key (`app/xp-debug.p12`, password `xpdebug`).
