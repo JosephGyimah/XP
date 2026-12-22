@@ -14,31 +14,19 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,16 +45,28 @@ import com.jk.expensetracker.data.Category
 import com.jk.expensetracker.data.DefaultCategories
 import com.jk.expensetracker.data.TxType
 import com.jk.expensetracker.ui.AppViewModel
-import com.jk.expensetracker.ui.components.Dot
-import com.jk.expensetracker.ui.components.ScreenTitle
+import com.jk.expensetracker.ui.components.BackTitle
+import com.jk.expensetracker.ui.components.CategoryMark
+import com.jk.expensetracker.ui.components.GlassButton
+import com.jk.expensetracker.ui.components.GlassChip
+import com.jk.expensetracker.ui.components.GlassDialog
+import com.jk.expensetracker.ui.components.GlassField
+import com.jk.expensetracker.ui.components.GlassSwitch
+import com.jk.expensetracker.ui.components.Hint
+import com.jk.expensetracker.ui.components.Page
+import com.jk.expensetracker.ui.components.PrimaryButton
+import com.jk.expensetracker.ui.components.QuietButton
+import com.jk.expensetracker.ui.components.Reply
 import com.jk.expensetracker.ui.components.SectionCard
-import com.jk.expensetracker.ui.components.catColor
+import com.jk.expensetracker.ui.components.XpIcons
+import com.jk.expensetracker.ui.theme.OrangeDeep
 import com.jk.expensetracker.util.Dates
 import com.jk.expensetracker.util.Money
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(vm: AppViewModel, onSubscriptions: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onSubscriptions: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val cur by vm.currency.collectAsStateWithLifecycle()
@@ -122,18 +122,16 @@ fun SettingsScreen(vm: AppViewModel, onSubscriptions: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-        ScreenTitle("Settings")
+    Page(tabBar = false) {
+        BackTitle("Settings", onBack)
 
-        SectionCard(title = "Transaction texts") {
+        SectionCard(title = "Transaction texts", icon = XpIcons.Message) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Read new texts automatically")
-                    Text(
-                        "Mobile Money and bank texts become entries for you to check and save.",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Text("Read new texts automatically", style = MaterialTheme.typography.titleSmall)
+                    Hint("Mobile Money and bank texts become entries for you to check and save.")
                 }
+                Spacer(Modifier.width(12.dp))
                 Switch(
                     checked = smsAuto && granted(Manifest.permission.RECEIVE_SMS),
                     onCheckedChange = { on ->
@@ -146,112 +144,95 @@ fun SettingsScreen(vm: AppViewModel, onSubscriptions: () -> Unit) {
                             autoPermission.launch(perms.toTypedArray())
                         }
                     },
+                    colors = SwitchDefaults.colors(checkedTrackColor = OrangeDeep, checkedThumbColor = Color.White),
                 )
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(16.dp))
             Text("Import past texts", style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                listOf(30, 90, 365).forEach { d ->
-                    DayChip(d, importDays == d) { importDays = d }
-                }
-            }
-            OutlinedButton(onClick = {
+            Spacer(Modifier.height(8.dp))
+            GlassSwitch(listOf(30 to "30 days", 90 to "90 days", 365 to "1 year"), importDays, { importDays = it })
+            Spacer(Modifier.height(10.dp))
+            GlassButton("Find transactions in my texts", {
                 if (granted(Manifest.permission.READ_SMS)) runImport() else readPermission.launch(Manifest.permission.READ_SMS)
-            }) { Text("Find transactions in my texts") }
-            Spacer(Modifier.height(6.dp))
-            Text(
+            }, Modifier.fillMaxWidth())
+            smsMessage?.let { Reply(it) }
+            Spacer(Modifier.height(8.dp))
+            Hint(
                 "Texts from ordinary phone numbers are ignored, because fake \"I sent you money by mistake\" texts come from them. " +
                     "Everything stays on this phone.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            smsMessage?.let { Text(it, Modifier.padding(top = 6.dp), color = MaterialTheme.colorScheme.secondary) }
-            Spacer(Modifier.height(12.dp))
-            Text("Airtime subscriptions", style = MaterialTheme.typography.titleSmall)
-            Text(
-                "Trivia, caller tunes and other services that take airtime. See them and cancel the ones you don't want.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            OutlinedButton(onClick = onSubscriptions) { Text("See my subscriptions") }
         }
 
-        SectionCard(title = "Currency") {
+        SectionCard(title = "Airtime subscriptions", icon = XpIcons.Repeat) {
+            Hint("Trivia, caller tunes and other services that take airtime. See them and cancel the ones you don't want.")
+            Spacer(Modifier.height(10.dp))
+            GlassButton("See my subscriptions", onSubscriptions, Modifier.fillMaxWidth())
+        }
+
+        SectionCard(title = "Currency", icon = XpIcons.Coin) {
             Box {
-                OutlinedButton(onClick = { currencyMenu = true }) {
-                    val c = Money.currencies.firstOrNull { it.code == cur }
-                    Text(if (c != null) "${c.symbol} · ${c.name}" else cur)
-                    Icon(Icons.Filled.ArrowDropDown, null)
-                }
+                val c = Money.currencies.firstOrNull { it.code == cur }
+                GlassButton(if (c != null) "${c.symbol} · ${c.name}" else cur, { currencyMenu = true }, Modifier.fillMaxWidth(), trailing = XpIcons.Down)
                 DropdownMenu(expanded = currencyMenu, onDismissRequest = { currencyMenu = false }) {
-                    Money.currencies.forEach { c ->
-                        DropdownMenuItem(text = { Text("${c.symbol} · ${c.name}") }, onClick = { vm.setCurrency(c.code); currencyMenu = false })
+                    Money.currencies.forEach { m ->
+                        DropdownMenuItem(text = { Text("${m.symbol} · ${m.name}") }, onClick = { vm.setCurrency(m.code); currencyMenu = false })
                     }
                 }
             }
         }
 
-        listOf(TxType.EXPENSE to "Money out categories", TxType.INCOME to "Money in categories").forEach { (kind, title) ->
-            SectionCard(title = title) {
-                cats.filter { it.kind == kind }.forEach { c ->
-                    Row(
-                        Modifier.fillMaxWidth().clickable { editing = c }.padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Dot(catColor(c), 12); Spacer(Modifier.width(12.dp))
-                        Text(c.name)
+        SectionCard(title = "Categories", icon = XpIcons.Tag) {
+            Hint("Tap one to rename it, change its colour or delete it.")
+            listOf(TxType.EXPENSE to "Money out", TxType.INCOME to "Money in").forEach { (kind, title) ->
+                Spacer(Modifier.height(14.dp))
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(8.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    cats.filter { it.kind == kind }.forEach { c ->
+                        GlassChip(false, { editing = c }, c.name) { CategoryMark(c, 20) }
                     }
-                }
-                TextButton(onClick = { adding = kind }) {
-                    Icon(Icons.Filled.Add, null); Text(" Add category")
+                    GlassChip(false, { adding = kind }, "Add category") {
+                        Icon(XpIcons.Add, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                    }
                 }
             }
         }
 
-        SectionCard(title = "Sync across phones") {
-            val muted = MaterialTheme.colorScheme.onSurfaceVariant
+        SectionCard(title = "Sync across phones", icon = XpIcons.Cloud) {
             when {
-                !vm.syncAvailable -> Text(
+                !vm.syncAvailable -> Hint(
                     "Not set up in this version yet. Once it is, you can sign in with Google here to back up your entries and get them on a new phone.",
-                    style = MaterialTheme.typography.bodySmall, color = muted,
                 )
                 account == null -> {
-                    Text(
-                        "Sign in with Google to back up your entries and categories. Sign in with the same account on a new phone and everything comes back.",
-                        style = MaterialTheme.typography.bodySmall, color = muted,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Button(enabled = !signingIn, onClick = {
+                    Hint("Sign in with Google to back up your entries and categories. Sign in with the same account on a new phone and everything comes back.")
+                    Spacer(Modifier.height(10.dp))
+                    PrimaryButton(if (signingIn) "Signing in…" else "Sign in with Google", {
                         signingIn = true
                         syncMessage = null
                         scope.launch {
                             syncMessage = vm.signIn(context)
                             signingIn = false
                         }
-                    }) { Text(if (signingIn) "Signing in…" else "Sign in with Google") }
+                    }, Modifier.fillMaxWidth(), enabled = !signingIn)
                 }
                 else -> {
-                    Text("Signed in as ${account?.email ?: account?.name ?: "your Google account"}")
-                    Text(
-                        "Your entries sync on their own, also after being offline. The app still works without internet.",
-                        style = MaterialTheme.typography.bodySmall, color = muted,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    TextButton(onClick = { vm.signOut(); syncMessage = "Signed out. Your entries stay on this phone." }) { Text("Sign out") }
+                    Text("Signed in as ${account?.email ?: account?.name ?: "your Google account"}", style = MaterialTheme.typography.titleSmall)
+                    Hint("Your entries sync on their own, also after being offline. The app still works without internet.")
+                    Spacer(Modifier.height(10.dp))
+                    GlassButton("Sign out", { vm.signOut(); syncMessage = "Signed out. Your entries stay on this phone." })
                 }
             }
-            (syncMessage ?: syncProblem)?.let { Text(it, Modifier.padding(top = 6.dp), color = MaterialTheme.colorScheme.secondary) }
+            (syncMessage ?: syncProblem)?.let { Reply(it) }
         }
 
-        SectionCard(title = "Your data") {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { exportLauncher.launch("expenses-${Dates.today()}.csv") }) { Text("Save all as CSV") }
-                OutlinedButton(onClick = { importLauncher.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel")) }) { Text("Import CSV") }
+        SectionCard(title = "Your data", icon = XpIcons.File) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                GlassButton("Save as CSV", { exportLauncher.launch("expenses-${Dates.today()}.csv") }, Modifier.weight(1f))
+                GlassButton("Import CSV", { importLauncher.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel")) }, Modifier.weight(1f))
             }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "Import takes the CSV from the web version (Settings, Copy all as CSV, saved to a file), so you can move your entries here.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            dataMessage?.let { Text(it, Modifier.padding(top = 6.dp), color = MaterialTheme.colorScheme.secondary) }
+            dataMessage?.let { Reply(it) }
+            Spacer(Modifier.height(8.dp))
+            Hint("Import takes the CSV from the web version (Settings, Copy all as CSV, saved to a file), so you can move your entries here.")
         }
     }
 
@@ -273,12 +254,6 @@ fun SettingsScreen(vm: AppViewModel, onSubscriptions: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DayChip(days: Int, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(selected = selected, onClick = onClick, label = { Text(if (days == 365) "1 year" else "$days days") })
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CategoryDialog(
@@ -291,33 +266,32 @@ private fun CategoryDialog(
     var color by remember { mutableStateOf(initial?.color ?: DefaultCategories.PALETTE.first()) }
     var confirmDelete by remember { mutableStateOf(false) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "New category" else "Edit category") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }, singleLine = true)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    DefaultCategories.PALETTE.forEach { p ->
-                        Box(
-                            Modifier.size(36.dp).clip(CircleShape).background(Color(p)).clickable { color = p },
-                            contentAlignment = Alignment.Center,
-                        ) {
+    GlassDialog(
+        title = if (initial == null) "New category" else "Edit category",
+        confirm = "Save",
+        onConfirm = { onSave(name.trim(), color) },
+        onDismiss = onDismiss,
+        confirmEnabled = name.isNotBlank(),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            GlassField(name, { name = it }, "Name")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                DefaultCategories.PALETTE.forEach { p ->
+                    Box(Modifier.size(44.dp).clip(CircleShape).clickable { color = p }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(36.dp).clip(CircleShape).background(Color(p)), contentAlignment = Alignment.Center) {
                             if (p == color) Box(Modifier.size(14.dp).clip(CircleShape).background(Color.White))
                         }
                     }
                 }
-                if (onDelete != null) {
-                    if (!confirmDelete) {
-                        TextButton(onClick = { confirmDelete = true }) { Text("Delete category", color = MaterialTheme.colorScheme.error) }
-                    } else {
-                        Text("Entries in this category will become uncategorised.", style = MaterialTheme.typography.bodySmall)
-                        TextButton(onClick = onDelete) { Text("Yes, delete it", color = MaterialTheme.colorScheme.error) }
-                    }
+            }
+            if (onDelete != null) {
+                if (!confirmDelete) {
+                    QuietButton("Delete category", { confirmDelete = true }, color = MaterialTheme.colorScheme.error)
+                } else {
+                    Hint("Entries in this category will become uncategorised.")
+                    QuietButton("Yes, delete it", onDelete, color = MaterialTheme.colorScheme.error)
                 }
             }
-        },
-        confirmButton = { TextButton(onClick = { if (name.isNotBlank()) onSave(name.trim(), color) }, enabled = name.isNotBlank()) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    )
+        }
+    }
 }

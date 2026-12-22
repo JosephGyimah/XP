@@ -1,31 +1,41 @@
 package com.jk.expensetracker.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -36,6 +46,15 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.jk.expensetracker.data.Tx
+import com.jk.expensetracker.ui.components.AddButton
+import com.jk.expensetracker.ui.components.GlassTabBar
+import com.jk.expensetracker.ui.components.TabBarSpace
+import com.jk.expensetracker.ui.components.TabItem
+import com.jk.expensetracker.ui.components.XpIcons
+import com.jk.expensetracker.ui.glass.LocalGlass
+import com.jk.expensetracker.ui.glass.Wallpaper
+import com.jk.expensetracker.ui.glass.glassSource
+import com.jk.expensetracker.ui.glass.rememberGlassBackdrop
 import com.jk.expensetracker.ui.screens.ActivityScreen
 import com.jk.expensetracker.ui.screens.BudgetsScreen
 import com.jk.expensetracker.ui.screens.EditEntryScreen
@@ -46,14 +65,11 @@ import com.jk.expensetracker.ui.screens.SettingsScreen
 import com.jk.expensetracker.ui.screens.SubscriptionsScreen
 import kotlinx.coroutines.launch
 
-private data class Tab(val route: String, val label: String, val icon: ImageVector)
-
 private val tabs = listOf(
-    Tab("overview", "Overview", Icons.Filled.Home),
-    Tab("activity", "Activity", Icons.AutoMirrored.Filled.List),
-    Tab("reports", "Reports", Icons.Filled.DateRange),
-    Tab("budgets", "Budgets", Icons.Filled.Star),
-    Tab("settings", "Settings", Icons.Filled.Settings),
+    TabItem("overview", "Overview", XpIcons.Home),
+    TabItem("activity", "Activity", XpIcons.Activity),
+    TabItem("reports", "Reports", XpIcons.Reports),
+    TabItem("budgets", "Budgets", XpIcons.Budgets),
 )
 
 private fun NavHostController.openTab(route: String) = navigate(route) {
@@ -62,6 +78,10 @@ private fun NavHostController.openTab(route: String) = navigate(route) {
     restoreState = true
 }
 
+/**
+ * Layers, back to front: wallpaper, the page, then the floating glass controls.
+ * The first two are the glass source, so the controls can show them bent and blurred.
+ */
 @Composable
 fun AppRoot(openTarget: String?, onOpened: () -> Unit, vm: AppViewModel = viewModel()) {
     val nav = rememberNavController()
@@ -69,6 +89,8 @@ fun AppRoot(openTarget: String?, onOpened: () -> Unit, vm: AppViewModel = viewMo
     val scope = rememberCoroutineScope()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
+    val tab = tabs.indexOfFirst { it.route == route }
+    val page = rememberGlassBackdrop()
 
     LaunchedEffect(openTarget) {
         val target = openTarget
@@ -84,62 +106,79 @@ fun AppRoot(openTarget: String?, onOpened: () -> Unit, vm: AppViewModel = viewMo
             if (r == SnackbarResult.ActionPerformed) vm.restoreTx(tx)
         }
     }
-    val openTx: (Long) -> Unit = { id -> nav.navigate("edit?id=$id") }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
-            if (tabs.any { it.route == route }) {
-                NavigationBar {
-                    tabs.forEach { t ->
-                        NavigationBarItem(
-                            selected = route == t.route,
-                            onClick = { nav.openTab(t.route) },
-                            icon = { Icon(t.icon, null) },
-                            label = { Text(t.label) },
-                        )
-                    }
-                }
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().glassSource(page)) {
+            Wallpaper()
+            Pages(nav, vm, onDeleted)
+        }
+
+        // Keeps the clock and battery readable while the page scrolls under them.
+        val base = LocalGlass.current.base
+        Box(
+            Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
+                .background(Brush.verticalGradient(listOf(base.copy(alpha = 0.85f), base.copy(alpha = 0f)))),
+        )
+
+        AnimatedVisibility(
+            visible = tab >= 0,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = slideInVertically(spring(0.8f, 380f)) { it } + fadeIn(),
+            exit = slideOutVertically(tween(180)) { it } + fadeOut(tween(140)),
+        ) {
+            Row(
+                Modifier.navigationBarsPadding().widthIn(max = 520.dp).padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                GlassTabBar(tabs, tab, onSelect = { nav.openTab(it.route) }, backdrop = page, modifier = Modifier.weight(1f))
+                AddButton(page, onClick = { nav.navigate("edit") })
             }
-        },
-        floatingActionButton = {
-            if (route == "overview" || route == "activity") {
-                FloatingActionButton(
-                    onClick = { nav.navigate("edit") },
-                    containerColor = MaterialTheme.colorScheme.secondary,
-                    contentColor = MaterialTheme.colorScheme.onSecondary,
-                ) { Icon(Icons.Filled.Add, "Add entry") }
-            }
-        },
-    ) { padding ->
-        NavHost(nav, startDestination = "overview", modifier = Modifier.padding(padding)) {
-            composable("overview") {
-                OverviewScreen(
-                    vm,
-                    onReview = { nav.navigate("review") },
-                    onOpenTx = openTx,
-                    onSeeAll = { nav.openTab("activity") },
-                    onSubscriptions = { nav.navigate("subscriptions") },
-                )
-            }
-            composable("activity") { ActivityScreen(vm, onOpenTx = openTx) }
-            composable("reports") { ReportsScreen(vm) }
-            composable("budgets") { BudgetsScreen(vm) }
-            composable("settings") { SettingsScreen(vm, onSubscriptions = { nav.navigate("subscriptions") }) }
-            composable("subscriptions") { SubscriptionsScreen(vm, onBack = { nav.popBackStack() }) }
-            composable("review") { ReviewScreen(vm, onBack = { nav.popBackStack() }) }
-            composable(
-                "edit?id={id}",
-                arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L }),
-            ) { entry ->
-                EditEntryScreen(
-                    vm,
-                    id = entry.arguments?.getLong("id") ?: 0L,
-                    onDone = { nav.popBackStack() },
-                    onDeleted = onDeleted,
-                )
-            }
+        }
+
+        SnackbarHost(
+            snackbar,
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = if (tab >= 0) TabBarSpace - 16.dp else 8.dp),
+        ) { Snackbar(it, shape = RoundedCornerShape(24.dp), containerColor = Color(0xF0202226), contentColor = Color.White, actionColor = Color(0xFFFF8A55)) }
+    }
+}
+
+@Composable
+private fun Pages(nav: NavHostController, vm: AppViewModel, onDeleted: (Tx) -> Unit) {
+    val openTx: (Long) -> Unit = { id -> nav.navigate("edit?id=$id") }
+    val openSettings = { nav.navigate("settings") { launchSingleTop = true } }
+    val openSubscriptions = { nav.navigate("subscriptions") { launchSingleTop = true } }
+    val back: () -> Unit = { nav.popBackStack() }
+
+    NavHost(
+        nav,
+        startDestination = "overview",
+        modifier = Modifier.fillMaxSize(),
+        enterTransition = { fadeIn(tween(200)) + slideInVertically(spring(0.9f, 420f)) { it / 24 } },
+        exitTransition = { fadeOut(tween(110)) },
+        popEnterTransition = { fadeIn(tween(200)) },
+        popExitTransition = { fadeOut(tween(130)) + slideOutVertically(tween(160)) { it / 20 } },
+    ) {
+        composable("overview") {
+            OverviewScreen(
+                vm,
+                onReview = { nav.navigate("review") },
+                onOpenTx = openTx,
+                onSeeAll = { nav.openTab("activity") },
+                onSubscriptions = openSubscriptions,
+                onSettings = openSettings,
+            )
+        }
+        composable("activity") { ActivityScreen(vm, onOpenTx = openTx, onSettings = openSettings) }
+        composable("reports") { ReportsScreen(vm, onSettings = openSettings) }
+        composable("budgets") { BudgetsScreen(vm, onSettings = openSettings) }
+        composable("settings") { SettingsScreen(vm, onBack = back, onSubscriptions = openSubscriptions) }
+        composable("subscriptions") { SubscriptionsScreen(vm, onBack = back) }
+        composable("review") { ReviewScreen(vm, onBack = back) }
+        composable(
+            "edit?id={id}",
+            arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L }),
+        ) { entry ->
+            EditEntryScreen(vm, id = entry.arguments?.getLong("id") ?: 0L, onDone = back, onDeleted = onDeleted)
         }
     }
 }
