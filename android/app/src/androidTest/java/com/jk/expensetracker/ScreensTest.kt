@@ -78,9 +78,9 @@ class ScreensTest {
 
     @Test fun screens() {
         seed()
-        d.executeShellCommand("cmd uimode night no"); walk("light")
-        d.executeShellCommand("cmd uimode night yes"); walk("dark")
+        val mode = InstrumentationRegistry.getArguments().getString("mode") ?: "light"
+        d.executeShellCommand("cmd uimode night " + if (mode == "dark") "yes" else "no"); walk(mode)
         // tab bar while the pill is moving
-        d.findObject(By.text("Budgets"))?.click(); Thread.sleep(110); d.takeScreenshot(File(dir, "dark-20-pill-moving.png"))
+        d.findObject(By.text("Budgets"))?.click(); Thread.sleep(110); d.takeScreenshot(File(dir, "$mode-20-pill-moving.png"))
     }
 }
