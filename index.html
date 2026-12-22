@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Expense tracker</title>
-<meta name="claude:search" content="A personal expense tracker and budgeting app. Log expenses and income with a category, date and note, set a monthly budget for each category, and see the month's spending on a long gauge, by category and day by day. A reports view compares past months with bar charts, category trends and budget records, and downloads a CSV. Liquid glass look: see-through cards over soft orange and blue light, with a floating glass tab bar, like a money manager or budget planner app.">
+<meta name="claude:search" content="A personal expense tracker and budgeting app that keeps each screen minimal. Home shows what you spent this month and what is left. Log money in and out with a category, date and note, set a monthly budget for each category, and compare past months on one simple bar chart, with a CSV download. Liquid glass look: see-through cards over soft orange and blue light, with a floating glass tab bar, like a money manager or budget planner app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
@@ -12,148 +12,98 @@
 </head>
 <body>
 <header class="top band">
-  <h1>Expense tracker</h1>
+  <a href="#overview" id="back" class="round glass" aria-label="Back" data-icon="back"></a>
+  <h1 id="title"></h1>
+  <label class="pick" id="mPick"><span></span><select id="month" aria-label="Month"></select></label>
+  <label class="pick" id="rPick"><span></span><select id="range" aria-label="How many months">
+    <option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option>
+  </select></label>
+  <button type="button" id="find" class="round glass" aria-label="Search" aria-expanded="false" data-icon="search"></button>
   <a href="#settings" id="gear" class="round glass" aria-label="Settings" data-icon="settings"></a>
-  <div class="month glass">
-    <button id="prevM" class="icon" aria-label="Previous month" data-icon="left"></button>
-    <span id="mLabel">This month</span>
-    <button id="nextM" class="icon" aria-label="Next month" data-icon="right"></button>
-  </div>
 </header>
 
 <p id="note" class="note" hidden></p>
 
 <main>
-  <section id="v-overview" class="view">
-    <div class="band"><div class="hero glass">
-      <div class="readout">
-        <div>
-          <p class="lbl" id="spentLbl">Spent this month</p>
-          <p class="big" id="spentBig">&mdash;</p>
-        </div>
-        <div class="right">
-          <p class="lbl" id="leftLbl">Left in budget</p>
-          <p class="mid" id="leftBig">&mdash;</p>
-        </div>
-      </div>
-      <div class="scale" id="scale"></div>
-      <p class="cap" id="scaleCap">Loading your entries&hellip;</p>
-    </div></div>
-    <div class="band figs" id="figs"></div>
-    <div class="band grid2">
-      <div class="glass box">
-        <h2>By category</h2>
-        <div id="cats"></div>
-      </div>
-      <div class="col">
-        <div class="glass box">
-          <h2>Day by day</h2>
-          <div id="days"></div>
-        </div>
-        <div class="glass box">
-          <div class="h2row"><h2>Latest</h2><a href="#activity" class="more">See all</a></div>
-          <div id="recent"></div>
-        </div>
-      </div>
+  <section id="v-overview" class="view band">
+    <div class="glass box">
+      <p class="lbl">Spent</p>
+      <p class="big" id="spentBig">&mdash;</p>
+      <div id="scale" class="track" hidden><div class="fill"></div></div>
+      <p class="left" id="left"></p>
     </div>
+    <a href="#budgets" class="glass box link">
+      <span class="lrow"><b>Budgets</b><span id="budHint"></span><i data-icon="right"></i></span>
+      <span id="cats"></span>
+    </a>
   </section>
 
   <section id="v-activity" class="view band" hidden>
-    <div class="tools">
-      <input id="q" type="search" placeholder="Search notes or categories" aria-label="Search entries" autocomplete="off">
-      <div class="seg" id="typeSeg" role="group" aria-label="Show">
+    <div class="tools" id="tools" hidden>
+      <input id="q" type="search" placeholder="Search" aria-label="Search entries" autocomplete="off">
+      <div class="seg wide" id="typeSeg" role="group" aria-label="Show">
         <button type="button" data-t="all">All</button>
-        <button type="button" data-t="expense">Expenses</button>
-        <button type="button" data-t="income">Income</button>
+        <button type="button" data-t="expense">Money out</button>
+        <button type="button" data-t="income">Money in</button>
       </div>
-      <select id="catF" aria-label="Category"></select>
     </div>
-    <p class="sum" id="actSum"></p>
     <div id="list"></div>
   </section>
 
-  <section id="v-reports" class="view" hidden>
-    <div class="band"><div class="hero glass">
-      <div class="rtop">
-        <p class="lbl">Compare months</p>
-        <div class="seg" id="rangeSeg" role="group" aria-label="How many months">
-          <button type="button" data-n="1">1 month</button>
-          <button type="button" data-n="3">3 months</button>
-          <button type="button" data-n="6">6 months</button>
-          <button type="button" data-n="12">12 months</button>
-        </div>
-      </div>
-      <p class="finding" id="rFinding">Loading your months&hellip;</p>
+  <section id="v-reports" class="view band" hidden>
+    <div class="glass box">
+      <p class="lbl" id="rLbl">&nbsp;</p>
+      <p class="big" id="rBig">&mdash;</p>
+      <p class="vs" id="rVs">&nbsp;</p>
       <div id="rChart"></div>
-      <p class="cap" id="rFocus"></p>
-    </div></div>
-    <div class="band figs" id="rFigs"></div>
-    <div class="band grid2">
-      <div class="col">
-        <div class="glass box">
-          <h2 id="rChgTitle">Compared with last month</h2>
-          <div id="rChange"></div>
-        </div>
-        <div class="glass box">
-          <h2>Budget record</h2>
-          <div id="rBudget"></div>
-        </div>
-      </div>
-      <div class="glass box">
-        <h2 id="rTrTitle">Category trends</h2>
-        <div id="rTrends"></div>
-      </div>
+      <div class="pair" id="rPair"></div>
     </div>
-    <div class="band"><div class="glass box">
-      <div class="h2row"><h2>Month by month</h2><button type="button" id="rDl">Download as spreadsheet</button></div>
+    <div id="rMore" class="view" hidden>
+      <div class="glass box" id="rTotals"></div>
+      <div class="glass box"><h2 id="rChgTitle"></h2><div id="rChange"></div></div>
+      <div class="glass box"><h2>Budget record</h2><div id="rBudget"></div></div>
+      <div class="glass box"><h2>Month by month</h2><div id="rTable"></div></div>
+      <button type="button" id="rDl">Download as spreadsheet</button>
       <p class="sub" id="rDlNote"></p>
-      <div class="scroll" id="rTable"></div>
-    </div></div>
+    </div>
+    <button type="button" id="rToggle" class="quiet" aria-expanded="false">Show more</button>
   </section>
 
   <section id="v-budgets" class="view band" hidden>
-    <div class="glass box">
-    <h2>Monthly budgets</h2>
-    <p class="sub">Set how much you plan to spend in each category every month. Leave a box empty for no limit.</p>
-    <div id="budList"></div>
-    <div class="budTotal" id="budTotal"></div>
-    </div>
+    <div class="glass box" id="budTop" hidden></div>
+    <div class="glass box" id="budList"></div>
+    <button type="button" id="budMore" class="quiet"></button>
   </section>
 
   <section id="v-settings" class="view band" hidden>
-    <div class="set">
-      <div id="migrate" class="migrate glass box" hidden></div>
-      <div class="glass box">
-      <h2>Currency</h2>
-      <select id="cur" aria-label="Currency"></select>
-      </div>
-      <div class="glass box">
-      <h2>Categories</h2>
-      <p class="sub">Tap a colour dot to change it. Removing a category keeps its old entries.</p>
-      <div id="catEdit"></div>
-      <form id="addCat" class="addCat">
-        <input id="newCat" placeholder="New category name" maxlength="30" aria-label="New category name" autocomplete="off">
-        <select id="newKind" aria-label="Category type"><option value="expense">Expense</option><option value="income">Income</option></select>
-        <button class="primary">Add</button>
-      </form>
-      </div>
-      <div class="glass box">
-      <h2>Your data</h2>
-      <p id="storeInfo" class="sub"></p>
-      <button id="copyCsv" type="button">Copy all entries as CSV</button>
-      <p id="copyNote" class="sub"></p>
-      <textarea id="csvBox" rows="6" readonly hidden aria-label="CSV export"></textarea>
-      </div>
+    <div id="migrate" class="migrate glass box" hidden></div>
+    <div class="glass box set">
+      <label class="lrow"><b>Currency</b><select id="cur" aria-label="Currency"></select></label>
+      <details name="set">
+        <summary class="lrow"><b>Categories</b><i data-icon="right"></i></summary>
+        <div id="catEdit"></div>
+        <form id="addCat" class="addCat">
+          <input id="newCat" placeholder="New category" maxlength="30" aria-label="New category name" autocomplete="off">
+          <select id="newKind" aria-label="Category type"><option value="expense">Money out</option><option value="income">Money in</option></select>
+          <button>Add</button>
+        </form>
+      </details>
+      <details name="set">
+        <summary class="lrow"><b>Your data</b><i data-icon="right"></i></summary>
+        <p id="storeInfo" class="sub"></p>
+        <button id="copyCsv" type="button">Copy all as CSV</button>
+        <p id="copyNote" class="sub"></p>
+        <textarea id="csvBox" rows="6" readonly hidden aria-label="CSV export"></textarea>
+      </details>
     </div>
   </section>
 </main>
 
 <div class="dock">
   <nav id="nav" class="glass" aria-label="Sections" data-lens>
-    <a href="#overview" data-icon="home">Overview</a>
+    <a href="#overview" data-icon="home">Home</a>
     <a href="#activity" data-icon="activity">Activity</a>
     <a href="#reports" data-icon="reports">Reports</a>
-    <a href="#budgets" data-icon="budgets">Budgets</a>
   </nav>
   <button id="fab" class="fab" type="button" aria-label="Add entry" data-icon="add" data-lens></button>
 </div>
@@ -165,15 +115,14 @@
       <button type="button" id="closeSheet" class="round" aria-label="Close" data-icon="close"></button>
     </div>
     <div class="seg wide" id="kindSeg" role="group" aria-label="Entry type">
-      <button type="button" data-k="expense">Expense</button>
-      <button type="button" data-k="income">Income</button>
+      <button type="button" data-k="expense">Money out</button>
+      <button type="button" data-k="income">Money in</button>
     </div>
     <label class="amt"><span id="curSym">GH&#8373;</span><input id="fAmt" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Amount"></label>
-    <p class="lbl">Category</p>
     <div class="chips" id="fCats"></div>
     <div class="row2">
-      <label>Date<input id="fDate" type="date"></label>
-      <label>Note<input id="fNote" maxlength="80" placeholder="Optional" autocomplete="off"></label>
+      <input id="fDate" type="date" aria-label="Date">
+      <input id="fNote" maxlength="80" placeholder="Add note" aria-label="Note" autocomplete="off">
     </div>
     <p class="err" id="fErr"></p>
     <div class="actions">
