@@ -1,0 +1,8 @@
+
+com.jk.expensetracker.ScreensTest:.
+
+Time: 193.42
+
+OK (1 test)
+
+
