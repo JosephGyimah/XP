@@ -35,6 +35,7 @@ import com.jk.expensetracker.sms.Notifier
 import com.jk.expensetracker.sms.SubscriptionParser
 import com.jk.expensetracker.ui.AppViewModel
 import com.jk.expensetracker.ui.components.BackTitle
+import com.jk.expensetracker.ui.components.GlassButton
 import com.jk.expensetracker.ui.components.GlassDialog
 import com.jk.expensetracker.ui.components.Hint
 import com.jk.expensetracker.ui.components.LinkRow
@@ -144,7 +145,7 @@ private fun SubscriptionCard(s: Subscription, cur: String, onCancel: () -> Unit)
             }
             Spacer(Modifier.width(10.dp))
             if (s.status == SubStatus.CANCELLING) QuietButton("Cancelling", onCancel, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            else PrimaryButton("Cancel", onCancel)
+            else GlassButton("Cancel", onCancel)
         }
     }
 }
