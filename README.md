@@ -15,6 +15,7 @@ There are two versions:
 ## Using it
 
 - **Add an entry:** tap **+**, pick expense or income, type the amount, choose a category, save.
+- **Settings:** the round button at the top right.
 - **Read your texts (Android):** Settings > Transaction texts. Turn on reading new texts, or import past ones.
   New transactions wait on the **Review** screen. Tap Save to keep one, or Skip to ignore it.
 - **Budgets:** the Budgets tab. Set a monthly amount per category.
@@ -30,5 +31,6 @@ It needs a Firebase project, set up once by whoever builds the app. See [android
 
 ## For developers
 
-- Web app: `index.html`, `css/app.css`, `js/store.js` (storage), `js/app.js` (the app). Serve the folder with any static server, e.g. `npx serve .`
+- The liquid glass look has its colours in one place per version: the top of `css/app.css`, and `ui/glass/GlassColors.kt` on Android.
+- Web app: `index.html`, `css/app.css`, `js/store.js` (storage), `js/app.js` (the app), `js/icons.js`, `js/glass.js` (moving pill and bent glass edges). Serve the folder with any static server, e.g. `npx serve .`
 - Android app: in `android/`. Every push to `android/` builds the APK on GitHub Actions and puts it on the release above.
