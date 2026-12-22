@@ -179,6 +179,7 @@ nav a[aria-current=page]{color:var(--accInk);font-weight:700}
 
 /* budgets */
 .brow{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:6px 16px;align-items:center;padding:12px 0}
+@media(max-width:480px){.brow{grid-template-columns:minmax(0,1fr) 128px;column-gap:8px}}
 .brow .cbar,.brow .cnote{grid-column:1/-1;margin-left:54px}
 .brow .cnote{margin-top:0}
 .binp{display:flex;align-items:center;gap:6px}
