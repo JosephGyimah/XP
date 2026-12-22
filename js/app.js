@@ -296,7 +296,7 @@
     document.querySelectorAll('#nav a,#gear').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + S.route ? 'page' : 'false'));
     VIEWS.forEach(v => { $('#v-' + v).hidden = v !== S.route; });
     $('#mLabel').textContent = monthName(S.ym);
-    $('.month').style.visibility = S.route === 'settings' ? 'hidden' : 'visible';
+    $('.month').hidden = S.route === 'settings';
     $('#fab').hidden = S.readOnly;
   };
 

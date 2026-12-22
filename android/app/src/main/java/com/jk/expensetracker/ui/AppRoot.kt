@@ -117,7 +117,7 @@ fun AppRoot(openTarget: String?, onOpened: () -> Unit, vm: AppViewModel = viewMo
         val base = LocalGlass.current.base
         Box(
             Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
-                .background(Brush.verticalGradient(listOf(base.copy(alpha = 0.85f), base.copy(alpha = 0f)))),
+                .background(Brush.verticalGradient(0f to base.copy(alpha = 0.95f), 0.6f to base.copy(alpha = 0.8f), 1f to base.copy(alpha = 0f))),
         )
 
         AnimatedVisibility(
