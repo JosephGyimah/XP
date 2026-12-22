@@ -18,5 +18,6 @@ class ExpenseApp : Application() {
         val prefs = Prefs(this)
         repo = Repository(db, prefs, CloudSync(this, db, prefs))
         Notifier.createChannel(this)
+        repo.onNewSubscription = { Notifier.notifySubscription(this, it, prefs.currency.value) }
     }
 }

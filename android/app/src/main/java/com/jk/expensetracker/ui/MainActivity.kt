@@ -10,27 +10,28 @@ import com.jk.expensetracker.ui.theme.ExpenseTheme
 
 class MainActivity : ComponentActivity() {
 
-    /** Set when opened from a "new transaction" notification. */
-    private val openReview = mutableStateOf(false)
+    /** Set when opened from a notification: OPEN_REVIEW, OPEN_SUBSCRIPTIONS or null. */
+    private val openTarget = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) openReview.value = intent?.getStringExtra(EXTRA_OPEN) == OPEN_REVIEW
+        if (savedInstanceState == null) openTarget.value = intent?.getStringExtra(EXTRA_OPEN)
         setContent {
             ExpenseTheme {
-                AppRoot(openReview = openReview.value, onReviewOpened = { openReview.value = false })
+                AppRoot(openTarget = openTarget.value, onOpened = { openTarget.value = null })
             }
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.getStringExtra(EXTRA_OPEN) == OPEN_REVIEW) openReview.value = true
+        intent.getStringExtra(EXTRA_OPEN)?.let { openTarget.value = it }
     }
 
     companion object {
         const val EXTRA_OPEN = "open"
         const val OPEN_REVIEW = "review"
+        const val OPEN_SUBSCRIPTIONS = "subscriptions"
     }
 }

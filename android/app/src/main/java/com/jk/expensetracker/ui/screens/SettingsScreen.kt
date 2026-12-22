@@ -66,7 +66,7 @@ import com.jk.expensetracker.util.Money
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsScreen(vm: AppViewModel) {
+fun SettingsScreen(vm: AppViewModel, onSubscriptions: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val cur by vm.currency.collectAsStateWithLifecycle()
@@ -99,8 +99,14 @@ fun SettingsScreen(vm: AppViewModel) {
         smsMessage = "Reading texts…"
         scope.launch {
             val r = vm.importTexts(importDays)
-            smsMessage = if (r.added == 0) "Looked at ${r.scanned} texts. No new transactions found."
-            else "Found ${r.added} new transactions in ${r.scanned} texts. Check them in Review."
+            smsMessage = (
+                if (r.added == 0) "Looked at ${r.scanned} texts. No new transactions found."
+                else "Found ${r.added} new transactions in ${r.scanned} texts. Check them in Review."
+                ) + when (r.subscriptions) {
+                0 -> ""
+                1 -> " Also found 1 airtime subscription."
+                else -> " Also found ${r.subscriptions} airtime subscriptions."
+            }
         }
     }
     val readPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
@@ -159,6 +165,13 @@ fun SettingsScreen(vm: AppViewModel) {
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             smsMessage?.let { Text(it, Modifier.padding(top = 6.dp), color = MaterialTheme.colorScheme.secondary) }
+            Spacer(Modifier.height(12.dp))
+            Text("Airtime subscriptions", style = MaterialTheme.typography.titleSmall)
+            Text(
+                "Trivia, caller tunes and other services that take airtime. See them and cancel the ones you don't want.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(onClick = onSubscriptions) { Text("See my subscriptions") }
         }
 
         SectionCard(title = "Currency") {

@@ -93,3 +93,36 @@ object DefaultCategories {
         Category(id = id, name = name, kind = kind, color = palette[i % palette.size], sort = i)
     }
 }
+
+object SubStatus {
+    /** Seen in texts and still taking airtime, as far as we know. */
+    const val ACTIVE = "active"
+    /** The user opened the cancel text or code and we're waiting for the network to confirm. */
+    const val CANCELLING = "cancelling"
+    const val CANCELLED = "cancelled"
+}
+
+/** An airtime (value-added service) subscription spotted in the network's texts. Stays on this phone. */
+@Entity(tableName = "subscriptions", indices = [Index(value = ["nameKey"], unique = true)])
+data class Subscription(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    /** Lower-case name with no spaces, so the same service from different texts is one row. */
+    val nameKey: String,
+    val sender: String,
+    /** Price in minor units (pesewas), 0 if no text gave one. */
+    val priceMinor: Long = 0,
+    /** "daily", "weekly", "monthly" or null. */
+    val period: String? = null,
+    val status: String = SubStatus.ACTIVE,
+    /** How the service's own texts say to cancel, if they do. */
+    val cancelSmsTo: String? = null,
+    val cancelSmsText: String? = null,
+    val cancelUssd: String? = null,
+    /** yyyy-MM-dd */
+    val firstSeen: String,
+    val lastCharged: String? = null,
+    val chargeCount: Int = 0,
+    val paidMinor: Long = 0,
+    val updatedAt: Long = System.currentTimeMillis(),
+)

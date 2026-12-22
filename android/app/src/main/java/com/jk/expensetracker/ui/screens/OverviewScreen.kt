@@ -27,7 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jk.expensetracker.data.SubStatus
 import com.jk.expensetracker.data.TxType
+import com.jk.expensetracker.sms.SubscriptionParser
 import com.jk.expensetracker.ui.AppViewModel
 import com.jk.expensetracker.ui.components.BarChart
 import com.jk.expensetracker.ui.components.BarGroup
@@ -46,12 +48,19 @@ import com.jk.expensetracker.util.Dates
 import com.jk.expensetracker.util.Money
 
 @Composable
-fun OverviewScreen(vm: AppViewModel, onReview: () -> Unit, onOpenTx: (Long) -> Unit, onSeeAll: () -> Unit) {
+fun OverviewScreen(
+    vm: AppViewModel,
+    onReview: () -> Unit,
+    onOpenTx: (Long) -> Unit,
+    onSeeAll: () -> Unit,
+    onSubscriptions: () -> Unit,
+) {
     val month by vm.month.collectAsStateWithLifecycle()
     val txs by vm.monthTx.collectAsStateWithLifecycle()
     val cats by vm.categories.collectAsStateWithLifecycle()
     val cur by vm.currency.collectAsStateWithLifecycle()
     val pendingCount by vm.pendingCount.collectAsStateWithLifecycle()
+    val subs by vm.subscriptions.collectAsStateWithLifecycle()
     val catById = remember(cats) { cats.associateBy { it.id } }
 
     val spent = txs.filter { it.type == TxType.EXPENSE }.sumOf { it.amountMinor }
@@ -74,6 +83,33 @@ fun OverviewScreen(vm: AppViewModel, onReview: () -> Unit, onOpenTx: (Long) -> U
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                     Button(onClick = onReview) { Text("Review") }
+                }
+            }
+        }
+
+        val liveSubs = subs.filter { it.status != SubStatus.CANCELLED }
+        if (liveSubs.isNotEmpty()) {
+            val perMonth = liveSubs.sumOf { SubscriptionParser.monthlyMinor(it.priceMinor, it.period) }
+            Card(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+            ) {
+                Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            if (liveSubs.size == 1) "1 airtime subscription" else "${liveSubs.size} airtime subscriptions",
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        if (perMonth > 0) {
+                            Text(
+                                "About ${Money.format(perMonth, cur)} a month",
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                    }
+                    Button(onClick = onSubscriptions) { Text("See") }
                 }
             }
         }

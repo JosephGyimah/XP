@@ -2,6 +2,7 @@ package com.jk.expensetracker.data
 
 import com.jk.expensetracker.sms.ParsedSms
 import com.jk.expensetracker.sms.SmsParser
+import com.jk.expensetracker.sms.SubscriptionParser
 import com.jk.expensetracker.sync.CloudSync
 import com.jk.expensetracker.util.Dates
 import com.jk.expensetracker.util.Money
@@ -12,6 +13,10 @@ class Repository(private val db: AppDatabase, val prefs: Prefs, val sync: CloudS
     val categories: Flow<List<Category>> = db.categories().observeAll()
     val pending: Flow<List<Tx>> = db.txs().observePending()
     val pendingCount: Flow<Int> = db.txs().observePendingCount()
+    val subscriptions: Flow<List<Subscription>> = db.subscriptions().observeAll()
+
+    /** Called when a text shows a subscription we hadn't seen. Set by ExpenseApp to post a notification. */
+    var onNewSubscription: ((Subscription) -> Unit)? = null
 
     fun month(month: String): Flow<List<Tx>> = db.txs().observeMonth(month)
     fun range(from: String, to: String): Flow<List<Tx>> = db.txs().observeRange(from, to)
@@ -83,6 +88,110 @@ class Repository(private val db: AppDatabase, val prefs: Prefs, val sync: CloudS
         prefs.setCurrency(code)
         sync.pushCurrency(code)
     }
+
+    // ---- texts ----
+
+    /** What one text turned into. Both are null when the text was neither. */
+    data class SmsOutcome(val tx: Tx?, val newSubscription: Subscription?)
+
+    /** Reads one text: an airtime subscription text first, otherwise a Mobile Money or bank transaction. */
+    suspend fun handleSms(sender: String, body: String, timestampMillis: Long): SmsOutcome {
+        val sub = SubscriptionParser.parse(sender, body)
+        if (sub != null) return addSubscriptionText(sender, body, timestampMillis, sub)
+        return SmsOutcome(addSmsTransaction(sender, body, timestampMillis), null)
+    }
+
+    private suspend fun addSubscriptionText(
+        sender: String,
+        body: String,
+        timestampMillis: Long,
+        p: com.jk.expensetracker.sms.ParsedSubscription,
+    ): SmsOutcome {
+        val smsKey = SmsParser.key(sender, body)
+        if (db.txs().getBySmsKey(smsKey) != null) return SmsOutcome(null, null) // this text was read before
+        val dao = db.subscriptions()
+        val key = SubscriptionParser.key(p.service)
+        val date = Dates.fromMillis(timestampMillis).toString()
+        val now = System.currentTimeMillis()
+
+        val old = dao.getByKey(key)
+        var sub = old ?: Subscription(name = p.service, nameKey = key, sender = sender.trim(), firstSeen = date)
+        sub = sub.copy(
+            priceMinor = p.priceMinor ?: sub.priceMinor,
+            period = p.period ?: sub.period,
+            cancelSmsTo = p.cancelSmsTo ?: sub.cancelSmsTo,
+            cancelSmsText = p.cancelSmsText ?: sub.cancelSmsText,
+            cancelUssd = p.cancelUssd ?: sub.cancelUssd,
+            firstSeen = minOf(sub.firstSeen, date),
+            updatedAt = now,
+        )
+        val lastSeen = old?.lastCharged
+        val newStatus = when {
+            p.kind == SubscriptionParser.CANCELLED -> SubStatus.CANCELLED
+            // An older charge (from an inbox scan) doesn't undo a cancel.
+            sub.status == SubStatus.CANCELLED && lastSeen != null && date <= lastSeen -> SubStatus.CANCELLED
+            sub.status == SubStatus.CANCELLING && p.kind == SubscriptionParser.WELCOME -> SubStatus.CANCELLING
+            else -> SubStatus.ACTIVE
+        }
+        sub = sub.copy(status = newStatus)
+
+        // A charge becomes an expense to check in Review, filed under Data & airtime.
+        var tx: Tx? = null
+        val price = p.priceMinor ?: sub.priceMinor
+        if (p.kind == SubscriptionParser.CHARGE && price > 0) {
+            val categoryId = db.categories().all().firstOrNull { it.id == "data" }?.id
+            val entry = Tx(
+                type = TxType.EXPENSE,
+                amountMinor = price,
+                categoryId = categoryId,
+                date = date,
+                month = date.take(7),
+                note = "Airtime subscription",
+                status = TxStatus.PENDING,
+                source = TxSource.SMS,
+                counterparty = sub.name,
+                smsSender = sender,
+                smsKey = smsKey,
+                smsBody = body,
+            )
+            val newId = db.txs().insertIgnore(entry)
+            if (newId != -1L) {
+                sync.pushTx(entry)
+                tx = entry.copy(id = newId)
+                sub = sub.copy(
+                    chargeCount = sub.chargeCount + 1,
+                    paidMinor = sub.paidMinor + price,
+                    lastCharged = maxOf(sub.lastCharged ?: date, date),
+                )
+            }
+        } else {
+            // Remember the text so an inbox scan doesn't count it twice.
+            db.txs().insertIgnore(
+                Tx(
+                    type = TxType.EXPENSE, amountMinor = 0, categoryId = null, date = date, month = date.take(7),
+                    note = "Airtime subscription text", status = TxStatus.DISMISSED, source = TxSource.SMS,
+                    counterparty = sub.name, smsSender = sender, smsKey = smsKey,
+                ),
+            )
+        }
+
+        if (old == null) {
+            val id = dao.insert(sub)
+            sub = sub.copy(id = id)
+        } else {
+            dao.update(sub)
+        }
+        val isNew = old == null && sub.status != SubStatus.CANCELLED
+        if (isNew && now - timestampMillis < 86_400_000L) onNewSubscription?.invoke(sub)
+        return SmsOutcome(tx, if (isNew) sub else null)
+    }
+
+    suspend fun getSubscription(id: Long): Subscription? = db.subscriptions().get(id)
+
+    suspend fun setSubscriptionStatus(s: Subscription, status: String) =
+        db.subscriptions().update(s.copy(status = status, updatedAt = System.currentTimeMillis()))
+
+    suspend fun deleteSubscription(id: Long) = db.subscriptions().delete(id)
 
     // ---- transaction texts ----
 

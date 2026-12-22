@@ -6,6 +6,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.jk.expensetracker.ExpenseApp
 import com.jk.expensetracker.data.Category
+import com.jk.expensetracker.data.SubStatus
+import com.jk.expensetracker.data.Subscription
 import com.jk.expensetracker.data.Tx
 import com.jk.expensetracker.data.TxSource
 import com.jk.expensetracker.data.TxType
@@ -45,6 +47,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val monthTx: StateFlow<List<Tx>> = month.flatMapLatest { repo.month(it) }.state(emptyList())
     val pending: StateFlow<List<Tx>> = repo.pending.state(emptyList())
     val pendingCount: StateFlow<Int> = repo.pendingCount.state(0)
+    val subscriptions: StateFlow<List<Subscription>> = repo.subscriptions.state(emptyList())
 
     /** Entries for the report window, plus the month before it (for comparisons). */
     val reportTx: StateFlow<List<Tx>> = combine(month, reportMonths) { m, n -> m to n }
@@ -71,6 +74,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun confirm(tx: Tx, categoryId: String?, type: String) = viewModelScope.launch { repo.confirm(tx, categoryId, type) }
     fun dismiss(tx: Tx) = viewModelScope.launch { repo.dismiss(tx) }
     fun confirmAll() = viewModelScope.launch { repo.confirmAllPending() }
+
+    // ---- airtime subscriptions ----
+
+    fun markCancelling(s: Subscription) = viewModelScope.launch { repo.setSubscriptionStatus(s, SubStatus.CANCELLING) }
+    fun markCancelled(s: Subscription) = viewModelScope.launch { repo.setSubscriptionStatus(s, SubStatus.CANCELLED) }
+    fun markActive(s: Subscription) = viewModelScope.launch { repo.setSubscriptionStatus(s, SubStatus.ACTIVE) }
+    fun removeSubscription(s: Subscription) = viewModelScope.launch { repo.deleteSubscription(s.id) }
 
     // ---- categories and budgets ----
 

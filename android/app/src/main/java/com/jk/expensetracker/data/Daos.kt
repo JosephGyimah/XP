@@ -95,3 +95,24 @@ interface TxDao {
     @Query("SELECT EXISTS(SELECT 1 FROM transactions WHERE reference = :reference AND amountMinor = :amountMinor)")
     suspend fun existsReference(reference: String, amountMinor: Long): Boolean
 }
+
+@Dao
+interface SubscriptionDao {
+    @Query("SELECT * FROM subscriptions ORDER BY CASE status WHEN 'cancelled' THEN 1 ELSE 0 END, updatedAt DESC")
+    fun observeAll(): Flow<List<Subscription>>
+
+    @Query("SELECT * FROM subscriptions WHERE nameKey = :nameKey LIMIT 1")
+    suspend fun getByKey(nameKey: String): Subscription?
+
+    @Query("SELECT * FROM subscriptions WHERE id = :id")
+    suspend fun get(id: Long): Subscription?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(s: Subscription): Long
+
+    @Update
+    suspend fun update(s: Subscription)
+
+    @Query("DELETE FROM subscriptions WHERE id = :id")
+    suspend fun delete(id: Long)
+}

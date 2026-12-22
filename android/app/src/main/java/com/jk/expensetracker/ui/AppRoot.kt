@@ -43,6 +43,7 @@ import com.jk.expensetracker.ui.screens.OverviewScreen
 import com.jk.expensetracker.ui.screens.ReportsScreen
 import com.jk.expensetracker.ui.screens.ReviewScreen
 import com.jk.expensetracker.ui.screens.SettingsScreen
+import com.jk.expensetracker.ui.screens.SubscriptionsScreen
 import kotlinx.coroutines.launch
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
@@ -62,17 +63,18 @@ private fun NavHostController.openTab(route: String) = navigate(route) {
 }
 
 @Composable
-fun AppRoot(openReview: Boolean, onReviewOpened: () -> Unit, vm: AppViewModel = viewModel()) {
+fun AppRoot(openTarget: String?, onOpened: () -> Unit, vm: AppViewModel = viewModel()) {
     val nav = rememberNavController()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
 
-    LaunchedEffect(openReview) {
-        if (openReview) {
-            nav.navigate("review") { launchSingleTop = true }
-            onReviewOpened()
+    LaunchedEffect(openTarget) {
+        val target = openTarget
+        if (target != null && (target == MainActivity.OPEN_REVIEW || target == MainActivity.OPEN_SUBSCRIPTIONS)) {
+            nav.navigate(target) { launchSingleTop = true }
+            onOpened()
         }
     }
 
@@ -113,12 +115,19 @@ fun AppRoot(openReview: Boolean, onReviewOpened: () -> Unit, vm: AppViewModel = 
     ) { padding ->
         NavHost(nav, startDestination = "overview", modifier = Modifier.padding(padding)) {
             composable("overview") {
-                OverviewScreen(vm, onReview = { nav.navigate("review") }, onOpenTx = openTx, onSeeAll = { nav.openTab("activity") })
+                OverviewScreen(
+                    vm,
+                    onReview = { nav.navigate("review") },
+                    onOpenTx = openTx,
+                    onSeeAll = { nav.openTab("activity") },
+                    onSubscriptions = { nav.navigate("subscriptions") },
+                )
             }
             composable("activity") { ActivityScreen(vm, onOpenTx = openTx) }
             composable("reports") { ReportsScreen(vm) }
             composable("budgets") { BudgetsScreen(vm) }
-            composable("settings") { SettingsScreen(vm) }
+            composable("settings") { SettingsScreen(vm, onSubscriptions = { nav.navigate("subscriptions") }) }
+            composable("subscriptions") { SubscriptionsScreen(vm, onBack = { nav.popBackStack() }) }
             composable("review") { ReviewScreen(vm, onBack = { nav.popBackStack() }) }
             composable(
                 "edit?id={id}",

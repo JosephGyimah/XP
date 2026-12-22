@@ -2,6 +2,10 @@
 
 Kotlin + Jetpack Compose + Room. Same features as the web app, plus reading Mobile Money and bank texts.
 
+**Airtime subscriptions:** XP also spots trivia, caller tunes and other services that take airtime, from the network's
+texts. Open them from the card on Overview or Settings > See my subscriptions. Tap **Cancel it** and XP opens your
+messages or dialler with the stop text or code filled in; nothing is sent until you press Send or Call.
+
 ## Install
 
 Download `expense-tracker.apk` from the [latest release](https://github.com/JosephGyimah/XP/releases/tag/android-latest) on your phone and open it.
@@ -33,6 +37,8 @@ Switching keys means uninstalling the old app first, so export your entries as C
 
 - `data/` database (entries, categories), settings, and `Repository` (all reads and writes)
 - `sms/` reading transaction texts: `SmsParser` (pure Kotlin, tested), receiver, inbox import, notification
+- `sms/SubscriptionParser.kt` spotting airtime subscription texts (pure Kotlin, tested in `SubscriptionParserTest`);
+  the list lives in the `subscriptions` table and `ui/screens/SubscriptionsScreen.kt`
 - `sync/CloudSync.kt` Google sign-in and Firestore sync (on only when the build has `google-services.json`)
 - `ui/` screens, components, `AppViewModel`
 - `util/` money, dates, CSV

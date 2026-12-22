@@ -27,7 +27,8 @@ class SmsReceiver : BroadcastReceiver() {
             try {
                 for ((sender, parts) in bySender) {
                     val body = parts.joinToString("") { it.messageBody.orEmpty() }
-                    val tx = app.repo.addSmsTransaction(sender, body, parts.first().timestampMillis)
+                    // New subscriptions get their own notification from the repository.
+                    val tx = app.repo.handleSms(sender, body, parts.first().timestampMillis).tx
                     if (tx != null) Notifier.notifyNew(context.applicationContext, tx, app.repo.prefs.currency.value)
                 }
             } finally {
