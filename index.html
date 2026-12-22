@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Expense tracker</title>
-<meta name="claude:search" content="A personal expense tracker and budgeting app. Log expenses and income with a category, date and note, set a monthly budget for each category, and see the month's spending on a long gauge, by category and day by day. A reports view compares past months with bar charts, category trends and budget records, and downloads a CSV. Aluminium-grey interface with a black panel and an orange pointer, like a money manager or budget planner app.">
+<meta name="claude:search" content="A personal expense tracker and budgeting app. Log expenses and income with a category, date and note, set a monthly budget for each category, and see the month's spending on a long gauge, by category and day by day. A reports view compares past months with bar charts, category trends and budget records, and downloads a CSV. Liquid glass look: see-through cards over soft orange and blue light, with a floating glass tab bar, like a money manager or budget planner app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
@@ -12,28 +12,20 @@
 </head>
 <body>
 <header class="top band">
-  <div class="bar">
-    <h1>Expense tracker</h1>
-    <div class="month">
-      <button id="prevM" class="icon" aria-label="Previous month">&#8249;</button>
-      <span id="mLabel">This month</span>
-      <button id="nextM" class="icon" aria-label="Next month">&#8250;</button>
-    </div>
+  <h1>Expense tracker</h1>
+  <a href="#settings" id="gear" class="round glass" aria-label="Settings" data-icon="settings"></a>
+  <div class="month glass">
+    <button id="prevM" class="icon" aria-label="Previous month" data-icon="left"></button>
+    <span id="mLabel">This month</span>
+    <button id="nextM" class="icon" aria-label="Next month" data-icon="right"></button>
   </div>
-  <nav id="nav" aria-label="Sections">
-    <a href="#overview">Overview</a>
-    <a href="#activity">Activity</a>
-    <a href="#reports">Reports</a>
-    <a href="#budgets">Budgets</a>
-    <a href="#settings">Settings</a>
-  </nav>
 </header>
 
-<p id="note" class="note band" hidden></p>
+<p id="note" class="note" hidden></p>
 
 <main>
   <section id="v-overview" class="view">
-    <div class="hero band">
+    <div class="band"><div class="hero glass">
       <div class="readout">
         <div>
           <p class="lbl" id="spentLbl">Spent this month</p>
@@ -46,18 +38,22 @@
       </div>
       <div class="scale" id="scale"></div>
       <p class="cap" id="scaleCap">Loading your entries&hellip;</p>
-    </div>
+    </div></div>
     <div class="band figs" id="figs"></div>
     <div class="band grid2">
-      <div>
+      <div class="glass box">
         <h2>By category</h2>
         <div id="cats"></div>
       </div>
-      <div>
-        <h2>Day by day</h2>
-        <div id="days"></div>
-        <div class="h2row"><h2>Latest</h2><a href="#activity" class="more">See all</a></div>
-        <div id="recent"></div>
+      <div class="col">
+        <div class="glass box">
+          <h2>Day by day</h2>
+          <div id="days"></div>
+        </div>
+        <div class="glass box">
+          <div class="h2row"><h2>Latest</h2><a href="#activity" class="more">See all</a></div>
+          <div id="recent"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -77,10 +73,10 @@
   </section>
 
   <section id="v-reports" class="view" hidden>
-    <div class="hero band">
+    <div class="band"><div class="hero glass">
       <div class="rtop">
         <p class="lbl">Compare months</p>
-        <div class="seg dark" id="rangeSeg" role="group" aria-label="How many months">
+        <div class="seg" id="rangeSeg" role="group" aria-label="How many months">
           <button type="button" data-n="1">1 month</button>
           <button type="button" data-n="3">3 months</button>
           <button type="button" data-n="6">6 months</button>
@@ -90,39 +86,48 @@
       <p class="finding" id="rFinding">Loading your months&hellip;</p>
       <div id="rChart"></div>
       <p class="cap" id="rFocus"></p>
-    </div>
+    </div></div>
     <div class="band figs" id="rFigs"></div>
     <div class="band grid2">
-      <div>
-        <h2 id="rChgTitle">Compared with last month</h2>
-        <div id="rChange"></div>
-        <h2>Budget record</h2>
-        <div id="rBudget"></div>
+      <div class="col">
+        <div class="glass box">
+          <h2 id="rChgTitle">Compared with last month</h2>
+          <div id="rChange"></div>
+        </div>
+        <div class="glass box">
+          <h2>Budget record</h2>
+          <div id="rBudget"></div>
+        </div>
       </div>
-      <div>
+      <div class="glass box">
         <h2 id="rTrTitle">Category trends</h2>
         <div id="rTrends"></div>
       </div>
     </div>
-    <div class="band rtable">
+    <div class="band"><div class="glass box">
       <div class="h2row"><h2>Month by month</h2><button type="button" id="rDl">Download as spreadsheet</button></div>
       <p class="sub" id="rDlNote"></p>
       <div class="scroll" id="rTable"></div>
-    </div>
+    </div></div>
   </section>
 
   <section id="v-budgets" class="view band" hidden>
+    <div class="glass box">
     <h2>Monthly budgets</h2>
     <p class="sub">Set how much you plan to spend in each category every month. Leave a box empty for no limit.</p>
     <div id="budList"></div>
     <div class="budTotal" id="budTotal"></div>
+    </div>
   </section>
 
   <section id="v-settings" class="view band" hidden>
     <div class="set">
-      <div id="migrate" class="migrate" hidden></div>
+      <div id="migrate" class="migrate glass box" hidden></div>
+      <div class="glass box">
       <h2>Currency</h2>
       <select id="cur" aria-label="Currency"></select>
+      </div>
+      <div class="glass box">
       <h2>Categories</h2>
       <p class="sub">Tap a colour dot to change it. Removing a category keeps its old entries.</p>
       <div id="catEdit"></div>
@@ -131,22 +136,33 @@
         <select id="newKind" aria-label="Category type"><option value="expense">Expense</option><option value="income">Income</option></select>
         <button class="primary">Add</button>
       </form>
+      </div>
+      <div class="glass box">
       <h2>Your data</h2>
       <p id="storeInfo" class="sub"></p>
       <button id="copyCsv" type="button">Copy all entries as CSV</button>
       <p id="copyNote" class="sub"></p>
       <textarea id="csvBox" rows="6" readonly hidden aria-label="CSV export"></textarea>
+      </div>
     </div>
   </section>
 </main>
 
-<button id="fab" class="fab" type="button">+ Add</button>
+<div class="dock">
+  <nav id="nav" class="glass" aria-label="Sections" data-lens>
+    <a href="#overview" data-icon="home">Overview</a>
+    <a href="#activity" data-icon="activity">Activity</a>
+    <a href="#reports" data-icon="reports">Reports</a>
+    <a href="#budgets" data-icon="budgets">Budgets</a>
+  </nav>
+  <button id="fab" class="fab" type="button" aria-label="Add entry" data-icon="add" data-lens></button>
+</div>
 
 <div id="sheet" class="sheet" hidden>
   <form id="txForm" class="card" novalidate>
     <div class="sheetHead">
       <h2 id="sheetTitle">New entry</h2>
-      <button type="button" id="closeSheet" class="ghost">Close</button>
+      <button type="button" id="closeSheet" class="round" aria-label="Close" data-icon="close"></button>
     </div>
     <div class="seg wide" id="kindSeg" role="group" aria-label="Entry type">
       <button type="button" data-k="expense">Expense</button>
@@ -169,7 +185,9 @@
 
 <div id="toast" class="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastBtn" hidden></button></div>
 
+<script src="js/icons.js"></script>
 <script src="js/store.js"></script>
 <script src="js/app.js"></script>
+<script src="js/glass.js"></script>
 </body>
 </html>

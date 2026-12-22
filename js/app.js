@@ -142,7 +142,7 @@
   /* ---------- views ---------- */
   const txRow = t => {
     const c = catById(t.cat);
-    return `<button type="button" class="tx" data-id="${esc(t.id)}"><span class="dot" style="background:${c.color}"></span>` +
+    return `<button type="button" class="tx" data-id="${esc(t.id)}">${ET.tile(c)}` +
       `<span class="tmain"><b>${esc(t.note || c.name)}</b><small>${esc(c.name)} · ${esc(dayLabel(t.date))}</small></span>` +
       `<span class="tamt ${t.type}">${t.type === 'income' ? '+' : '−'}${esc(money(t.amount))}</span></button>`;
   };
@@ -166,7 +166,7 @@
     } else if (pace > 0) marks += `<div class="mk pace" style="left:${pct(pace)}%"></div>`;
     const over = ref > 0 && T.spent > ref;
     el.innerHTML = `<div class="track"><div class="fill${over ? ' over' : ''}" style="width:${pct(T.spent)}%"></div>${marks}` +
-      `<div class="ptr" style="left:${pct(T.spent)}%"></div>${ticks}</div>`;
+      `${ticks}</div>`;
     let cap;
     if (!S.ready.m) cap = 'Loading your entries…';
     else if (hasB && pace > 0) cap = T.spent <= pace
@@ -202,7 +202,7 @@
     $('#cats').innerHTML = shown.length ? shown.map(({ c, s, b }) => {
       const scale = b ? Math.max(b, s) : top;
       const noteTxt = b ? (s > b ? `Over by ${money(s - b)}` : `${money(b - s)} left`) : 'No budget set';
-      return `<div class="crow"><div class="ctop"><span class="dot" style="background:${c.color}"></span><b>${esc(c.name)}</b>` +
+      return `<div class="crow"><div class="ctop">${ET.tile(c)}<b>${esc(c.name)}</b>` +
         `<span class="camt">${esc(money(s))}${b ? ` <small>of ${esc(money(b))}</small>` : ''}</span></div>` +
         `<div class="cbar"><i style="width:${(s / scale) * 100}%;background:${s > b && b ? 'var(--acc)' : c.color}"></i>${b ? `<em style="left:${(b / scale) * 100}%"></em>` : ''}</div>` +
         `<p class="cnote${b && s > b ? ' over' : ''}">${esc(noteTxt)}</p></div>`;
@@ -235,7 +235,7 @@
     list.forEach(t => { const g = groups[groups.length - 1]; if (g && g.d === t.date) g.items.push(t); else groups.push({ d: t.date, items: [t] }); });
     $('#list').innerHTML = groups.length ? groups.map(g => {
       const net = g.items.reduce((a, t) => a + (t.type === 'income' ? t.amount : -t.amount), 0);
-      return `<div class="dayHead"><span>${esc(dayLabel(g.d, { weekday: 'long', day: 'numeric', month: 'long' }))}</span><span>${esc(signed(net))}</span></div>` + g.items.map(txRow).join('');
+      return `<div class="glass box"><div class="dayHead"><span>${esc(dayLabel(g.d, { weekday: 'long', day: 'numeric', month: 'long' }))}</span><span>${esc(signed(net))}</span></div>` + g.items.map(txRow).join('') + '</div>';
     }).join('') : (S.ready.m ? `<p class="empty">${S.tx.length ? 'Nothing matches that search.' : 'No entries in this month yet.'}</p>` : '');
   };
 
@@ -246,7 +246,7 @@
     const sig = cats.map(c => c.id + c.name + c.color).join('|') + cur()[1];
     if (box.dataset.sig !== sig) {
       box.dataset.sig = sig;
-      box.innerHTML = cats.map(c => `<div class="brow" data-c="${esc(c.id)}"><div class="ctop"><span class="dot" style="background:${c.color}"></span><b>${esc(c.name)}</b></div>` +
+      box.innerHTML = cats.map(c => `<div class="brow" data-c="${esc(c.id)}"><div class="ctop">${ET.tile(c)}<b>${esc(c.name)}</b></div>` +
         `<label class="binp"><span>${esc(cur()[1])}</span><input id="bud-${esc(c.id)}" inputmode="decimal" placeholder="No limit" aria-label="${esc(c.name)} monthly budget" autocomplete="off"></label>` +
         `<div class="cbar"><i></i></div><p class="cnote"></p></div>`).join('');
     }
@@ -293,7 +293,7 @@
   };
 
   const renderNav = () => {
-    document.querySelectorAll('#nav a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + S.route ? 'page' : 'false'));
+    document.querySelectorAll('#nav a,#gear').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + S.route ? 'page' : 'false'));
     VIEWS.forEach(v => { $('#v-' + v).hidden = v !== S.route; });
     $('#mLabel').textContent = monthName(S.ym);
     $('.month').style.visibility = S.route === 'settings' ? 'hidden' : 'visible';
@@ -364,8 +364,8 @@
       `</div><div class="mlab" style="${cols}">` + W.map((w, i) => `<span class="${i === R.wk ? 'sel' : ''}">${w.a}\u2013${w.b} ${esc(mo)}</span>`).join('') + '</div>';
     const w = R.wk !== null ? W[R.wk] : null;
     const sp = w ? w.spent : F.spent, inc = w ? w.income : F.income;
-    $('#rFocus').innerHTML = `${esc(w ? `${w.a}\u2013${w.b} ${mo}` : monthName(F.ym))}: <span class="key" style="background:${w ? '#ff4f00' : '#e9eaec'}"></span>spent ${esc(money(sp))} \u00B7 ` +
-      `<span class="key" style="background:#4fd39b"></span>income ${esc(money(inc))}. ${w ? 'Tap it again to see the whole month.' : 'Tap a week to look at it.'}`;
+    $('#rFocus').innerHTML = `${esc(w ? `${w.a}\u2013${w.b} ${mo}` : monthName(F.ym))}: <span class="key" style="background:${w ? 'var(--acc)' : 'var(--bar)'}"></span>spent ${esc(money(sp))} \u00B7 ` +
+      `<span class="key" style="background:var(--good)"></span>income ${esc(money(inc))}. ${w ? 'Tap it again to see the whole month.' : 'Tap a week to look at it.'}`;
   };
 
   const renderReports = () => {
@@ -406,8 +406,8 @@
       `</div><div class="mlab" style="${cols}">` +
       A.map((a, i) => `<span class="${a.ym === R.focus ? 'sel' : ''}">${R.n > 6 && i % 2 && a.ym !== R.focus ? '' : esc(mShort(a.ym))}</span>`).join('') + '</div>';
     const saved = F.income - F.spent;
-    $('#rFocus').innerHTML = `${esc(monthName(F.ym))}: <span class="key" style="background:#ff4f00"></span>spent ${esc(money(F.spent))} · ` +
-      `<span class="key" style="background:#4fd39b"></span>income ${esc(money(F.income))} · ${saved >= 0 ? 'saved' : 'overspent'} ${esc(money(saved))}. Tap a month to look at it.`;
+    $('#rFocus').innerHTML = `${esc(monthName(F.ym))}: <span class="key" style="background:var(--acc)"></span>spent ${esc(money(F.spent))} · ` +
+      `<span class="key" style="background:var(--good)"></span>income ${esc(money(F.income))} · ${saved >= 0 ? 'saved' : 'overspent'} ${esc(money(saved))}. Tap a month to look at it.`;
     }
 
     // Figures across the active months
@@ -436,7 +436,7 @@
     $('#rChange').innerHTML = chg.length && P ? chg.map(({ c, a, b }) => {
       const pill = !b ? '<span class="pill up">New</span>' : !a ? '<span class="pill down">None</span>'
         : a === b ? '<span class="pill">Same</span>' : `<span class="pill ${a > b ? 'up' : 'down'}">${a > b ? '▲' : '▼'} ${esc(pctTxt(a, b))}</span>`;
-      return `<div class="chg"><div class="ctop"><span class="dot" style="background:${c.color}"></span><b>${esc(c.name)}</b></div>` +
+      return `<div class="chg"><div class="ctop">${ET.tile(c)}<b>${esc(c.name)}</b></div>` +
         `<span class="camt">${esc(money(a))}</span>${pill}<small>${esc(`${mShort(P.ym)}: ${money(b)}`)}</small></div>`;
     }).join('') : `<p class="empty">${R.ready ? 'Nothing to compare yet.' : 'Loading…'}</p>`;
 
@@ -465,7 +465,7 @@
       const sh = Object.entries(F.byCat).sort((x, y) => y[1] - x[1]);
       $('#rTrends').innerHTML = sh.length ? sh.map(([id, v]) => {
         const c = catById(id), p = (v / F.spent) * 100;
-        return `<div class="trend"><div class="ctop"><span class="dot" style="background:${c.color}"></span><b>${esc(c.name)}</b>` +
+        return `<div class="trend"><div class="ctop">${ET.tile(c)}<b>${esc(c.name)}</b>` +
           `<span class="camt">${esc(money(v))} <small>${Math.round(p)}%</small></span></div><div class="cbar"><i style="width:${p}%;background:${c.color}"></i></div></div>`;
       }).join('') : `<p class="empty">${R.ready ? 'No spending in this month yet.' : 'Loading\u2026'}</p>`;
     } else {
@@ -477,7 +477,7 @@
       const c = catById(id);
       const vals = A.map(a => a.byCat[id] || 0);
       const mx = Math.max(1, ...vals);
-      return `<div class="trend"><div class="ctop"><span class="dot" style="background:${c.color}"></span><b>${esc(c.name)}</b>` +
+      return `<div class="trend"><div class="ctop">${ET.tile(c)}<b>${esc(c.name)}</b>` +
         `<span class="camt">${esc(money(tot / act.length, 0))} <small>a month</small></span></div>` +
         `<div class="spark" style="${cols}" role="img" aria-label="${esc(`${c.name} by month: ${A.map(a => `${mShort(a.ym)} ${money(a.byCat[id] || 0, 0)}`).join(', ')}`)}">` +
         vals.map((v, i) => `<i class="${A[i].ym === R.focus ? 'last' : ''}" style="height:${(v / mx) * 100}%" title="${esc(`${mShort(A[i].ym)}: ${money(v)}`)}"></i>`).join('') + '</div></div>';
@@ -509,7 +509,7 @@
   const renderChips = () => {
     const cats = catsOf(sh.kind);
     if (!cats.some(c => c.id === sh.cat)) sh.cat = cats[0] ? cats[0].id : null;
-    $('#fCats').innerHTML = cats.map(c => `<button type="button" data-c="${esc(c.id)}" aria-pressed="${c.id === sh.cat}"><span class="dot" style="background:${c.color}"></span>${esc(c.name)}</button>`).join('');
+    $('#fCats').innerHTML = cats.map(c => `<button type="button" data-c="${esc(c.id)}" aria-pressed="${c.id === sh.cat}">${ET.tile(c, true)}${esc(c.name)}</button>`).join('');
     document.querySelectorAll('#kindSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === sh.kind)));
     $('#curSym').textContent = cur()[1];
   };
