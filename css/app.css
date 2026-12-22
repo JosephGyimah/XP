@@ -116,6 +116,7 @@ nav a[aria-current=page]{color:var(--accInk);font-weight:700}
 .mk.r span{right:0}.mk.l span{left:0}
 .tk{position:absolute;top:100%;padding-top:8px;font-size:13px;color:var(--mute);white-space:nowrap;transform:translateX(-50%);font-variant-numeric:tabular-nums}
 .tk.first{transform:none}.tk.last{transform:translateX(-100%)}
+@media(max-width:600px){.tk:nth-of-type(even):not(.first,.last){display:none}}
 .cap{color:var(--mute);font-size:15px;max-width:70ch}
 
 /* figures */
@@ -181,7 +182,7 @@ nav a[aria-current=page]{color:var(--accInk);font-weight:700}
 .brow .cbar,.brow .cnote{grid-column:1/-1;margin-left:54px}
 .brow .cnote{margin-top:0}
 .binp{display:flex;align-items:center;gap:6px}
-.binp span{color:var(--mute);font-size:14px}
+.binp span{flex:none;color:var(--mute);font-size:14px}
 .binp input{text-align:right;font-variant-numeric:tabular-nums}
 .budTotal{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding-top:16px;margin-top:8px;border-top:1px solid var(--line);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
 
@@ -250,7 +251,7 @@ td.neg{color:var(--accInk)}
 .sheetHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .sheetHead h2{margin:0;font-size:24px;letter-spacing:-.02em}
 .amt{display:flex;align-items:center;gap:10px;margin:14px 0}
-.amt span{font-size:26px;font-weight:600;color:var(--mute)}
+.amt span{flex:none;font-size:26px;font-weight:600;color:var(--mute)}
 .amt input{background:transparent;box-shadow:none;font-size:46px;font-weight:700;letter-spacing:-.03em;padding:4px 0;min-height:68px;font-variant-numeric:tabular-nums;caret-color:var(--acc)}
 .amt input::placeholder{color:var(--ink);opacity:.28}
 .amt input:focus-visible{outline:none}

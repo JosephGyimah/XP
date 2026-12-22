@@ -201,9 +201,9 @@
     const top = Math.max(1, ...shown.map(r => r.s));
     $('#cats').innerHTML = shown.length ? shown.map(({ c, s, b }) => {
       const scale = b ? Math.max(b, s) : top;
-      const noteTxt = b ? (s > b ? `Over by ${money(s - b)}` : `${money(b - s)} left`) : 'No budget set';
+      const noteTxt = b ? (s > b ? `Over by ${money(s - b)}, budget ${money(b)}` : `${money(b - s)} left of ${money(b)}`) : 'No budget set';
       return `<div class="crow"><div class="ctop">${ET.tile(c)}<b>${esc(c.name)}</b>` +
-        `<span class="camt">${esc(money(s))}${b ? ` <small>of ${esc(money(b))}</small>` : ''}</span></div>` +
+        `<span class="camt">${esc(money(s))}</span></div>` +
         `<div class="cbar"><i style="width:${(s / scale) * 100}%;background:${s > b && b ? 'var(--acc)' : c.color}"></i>${b ? `<em style="left:${(b / scale) * 100}%"></em>` : ''}</div>` +
         `<p class="cnote${b && s > b ? ' over' : ''}">${esc(noteTxt)}</p></div>`;
     }).join('') : `<p class="empty">${S.ready.m ? 'No spending yet this month.' : 'Loading…'}</p>`;
