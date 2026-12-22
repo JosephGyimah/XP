@@ -1,0 +1,36 @@
+phone dark CONSOLE Failed to load resource: the server responded with a status of 404 (File not found)
+small light CONSOLE Failed to load resource: the server responded with a status of 404 (File not found)
+wide light CONSOLE Failed to load resource: the server responded with a status of 404 (File not found)
+small light ok   budget saved 
+wide light ok   budget saved 
+phone dark ok   budget saved 
+phone light ok   budget saved 
+small light ok   new budget saved 
+wide light ok   new budget saved 
+phone dark ok   new budget saved 
+phone light ok   new budget saved 
+small light ok   search found 3
+wide light ok   search found 3
+small light ok   closing search shows all 27
+wide light ok   closing search shows all 27
+phone light ok   search found 3
+phone dark ok   search found 3
+phone dark ok   closing search shows all 27
+phone light ok   closing search shows all 27
+small light ok   tapping a month changes the figure 
+wide light ok   tapping a month changes the figure 
+phone dark ok   tapping a month changes the figure 
+phone light ok   tapping a month changes the figure 
+small light ok   entry saved 
+wide light ok   entry saved 
+phone light ok   entry saved 
+phone dark ok   entry saved 
+small light ok   entry deleted 
+small light ok   undo 
+wide light ok   entry deleted 
+wide light ok   undo 
+phone light ok   entry deleted 
+phone dark ok   entry deleted 
+phone light ok   undo 
+phone dark ok   undo 
+done
