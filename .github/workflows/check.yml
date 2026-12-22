@@ -38,16 +38,7 @@ jobs:
           sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
           cd out; for f in shots/*.png; do convert "$f" -resize 540x -quality 88 "${f%.png}.jpg" && rm "$f"; done; ls -R .
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: "android-${{ matrix.mode }}", path: out }
-  save:
-    needs: [android]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { path: got }
-      - run: |
+        run: |
+          mkdir -p got; mv out/* got/
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan liquid-glass-shots; git rm -rfq --cached . ; git add -f got; git commit -qm "Screens"; git push -f origin liquid-glass-shots
+          git checkout --orphan liquid-glass-shots-${{ matrix.mode }}; git rm -rfq --cached . ; git add -f got; git commit -qm "Screens"; git push -f origin liquid-glass-shots-${{ matrix.mode }}
