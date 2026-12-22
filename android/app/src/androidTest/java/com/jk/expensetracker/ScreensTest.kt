@@ -23,7 +23,7 @@ class ScreensTest {
     private val d = UiDevice.getInstance(ins)
     private val dir get() = File(ins.targetContext.getExternalFilesDir(null), "shots").apply { mkdirs() }
 
-    private fun shot(name: String) { Thread.sleep(1300); d.takeScreenshot(File(dir, "$name.png")) }
+    private fun shot(name: String) { Thread.sleep(900); d.takeScreenshot(File(dir, "$name.png")) }
     private fun tap(s: BySelector) { (d.wait(Until.findObject(s), 8000) ?: error("not found: $s")).click(); Thread.sleep(700) }
     private fun swipe(up: Boolean = true) {
         val x = d.displayWidth / 2; val a = d.displayHeight * 3 / 4; val b = d.displayHeight / 4
