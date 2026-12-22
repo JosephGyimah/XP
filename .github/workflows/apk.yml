@@ -1,0 +1,21 @@
+name: Preview APK
+on:
+  push:
+    branches: [liquid-glass-check]
+    paths: [".github/workflows/apk.yml"]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: liquid-glass }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: |
+          cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug && cd ..
+          mkdir -p got && cp android/app/build/outputs/apk/debug/app-debug.apk got/xp-liquid-glass-preview.apk
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan liquid-glass-shots-apk; git rm -rfq --cached . ; git add -f got; git commit -qm "Preview"; git push -f origin liquid-glass-shots-apk
