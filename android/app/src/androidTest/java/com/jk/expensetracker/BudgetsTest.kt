@@ -43,7 +43,7 @@ class BudgetsTest {
     private fun sees(s: BySelector, what: String) { if (d.wait(Until.hasObject(s), 6000) != true) { shot("STOPPED"); error("missing: $what") }; step("ok  $what") }
     private fun sees(t: String) = sees(By.text(t), "\"$t\" on screen")
     private fun eq(what: String, got: Any?, want: Any?) { if (got != want) { shot("STOPPED"); error("$what: got $got, want $want") }; step("ok  $what") }
-    private fun type(t: String) = ins.sendStringSync(t)
+    private fun type(t: String) { Thread.sleep(900); ins.sendStringSync(t); Thread.sleep(300) }
 
     private val month get() = Dates.thisMonth()
     private fun all() = runBlocking { db.txs().all() }
@@ -121,7 +121,7 @@ class BudgetsTest {
         tap(By.desc("Add entry")); type("45.50"); if (!d.hasObject(By.text("Gym"))) tap("More"); tap("Gym")
         tap("Add note"); type("Day pass"); shot("new-entry"); tap("Save"); sees("Gym budget"); shot("budget-first")
         eq("nothing saved yet", listOf(byNote("Day pass").size, budget("gym-x").toInt()), listOf(0, 0))
-        tap(By.desc("Back")); sees("New entry"); sees(By.text("45.50"), "amount still there after going back"); sees(By.text("Day pass"), "note still there"); shot("back-to-entry")
+        tap(By.pkg("com.jk.expensetracker").desc("Back")); sees("New entry"); sees(By.text("45.50"), "amount still there after going back"); sees(By.text("Day pass"), "note still there"); shot("back-to-entry")
         eq("still nothing saved", listOf(byNote("Day pass").size, budget("gym-x").toInt()), listOf(0, 0))
         tap("Save"); sees("Gym budget"); tap("Save"); sees("Enter an amount above zero")
         d.pressBack(); if (d.wait(Until.hasObject(By.text("New entry")), 1500) != true) d.pressBack() // the first press may only close the keyboard
@@ -143,7 +143,7 @@ class BudgetsTest {
         sees("${Money.format(10000 - 4550, "GHS")} left for Shopping"); eq("moved from one budget to the other", listOf(spent("gym-x"), spent("shopping")), listOf(0L, 4550L))
 
         // a text in a category with no budget
-        tap("Home"); tap("1 text to check"); tap("Save"); sees("Health budget"); shot("text-budget"); tap(By.desc("Back")); sees("Check text"); eq("text still waiting", all().count { it.status == "pending" }, 1)
+        tap("Home"); tap("1 text to check"); tap("Save"); sees("Health budget"); shot("text-budget"); tap(By.pkg("com.jk.expensetracker").desc("Back")); sees("Check text"); eq("text still waiting", all().count { it.status == "pending" }, 1)
         tap("Save"); type("80"); tap("Save"); sees("${Money.format(8000 - 3000, "GHS")} left for Health"); eq("text counted", listOf(spent("health"), budget("health")), listOf(3000L, 8000L))
         // money in never asks
         tap(By.desc("Add entry")); type("10"); tap("Money in"); tap("Gifts"); tap("Save"); sees(By.desc("Add entry"), "money in saves straight away"); shot("home-end")
