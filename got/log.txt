@@ -1,0 +1,334 @@
+full small light ok   months total 
+full phone light ok   months total 
+full wide light ok   months total 
+large small light ok   months total 
+full phone dark ok   months total 
+large wide light ok   months total 
+large phone light ok   months total 
+one phone dark ok   months total 
+empty phone light ok   months total 
+one phone light ok   months total 
+over phone light ok   months total 
+over phone dark ok   months total 
+large phone dark ok   months total 
+two phone light ok   months total 
+empty phone dark ok   months total 
+two phone dark ok   months total 
+full small light ok   top category 
+full small light ok   share 
+full phone light ok   top category 
+full small light ok   rows 
+full phone light ok   share 
+full small light ok   tube widths 
+large small light ok   top category 
+full phone light ok   rows 
+large small light ok   share 
+full phone light ok   tube widths 
+large small light ok   rows 
+large small light ok   tube widths 
+full phone dark ok   top category 
+full phone dark ok   share 
+large phone light ok   top category 
+large phone light ok   share 
+full phone dark ok   rows 
+large phone light ok   rows 
+full phone dark ok   tube widths 
+large phone light ok   tube widths 
+empty phone light ok   empty cats 
+one phone light ok   top category 
+empty phone dark ok   empty cats 
+one phone light ok   share 
+full wide light ok   top category 
+full wide light ok   share 
+two phone light ok   top category 
+one phone light ok   rows 
+full wide light ok   rows 
+large phone dark ok   top category 
+two phone light ok   share 
+one phone dark ok   top category 
+over phone dark ok   top category 
+over phone light ok   top category 
+large wide light ok   top category 
+one phone light ok   tube widths 
+large phone dark ok   share 
+full wide light ok   tube widths 
+over phone dark ok   share 
+one phone dark ok   share 
+large wide light ok   share 
+over phone light ok   share 
+two phone dark ok   top category 
+two phone light ok   rows 
+two phone dark ok   share 
+large phone dark ok   rows 
+over phone light ok   rows 
+over phone dark ok   rows 
+large wide light ok   rows 
+two phone light ok   tube widths 
+one phone dark ok   rows 
+over phone dark ok   tube widths 
+over phone light ok   tube widths 
+large phone dark ok   tube widths 
+two phone dark ok   rows 
+large wide light ok   tube widths 
+one phone dark ok   tube widths 
+two phone dark ok   tube widths 
+full small light ok   biggest day 
+full small light ok   no-spend and average 
+full small light ok   every day in the calendar 
+full small light ok   month starts on the right weekday 
+full phone light ok   biggest day 
+full phone light ok   no-spend and average 
+full phone light ok   every day in the calendar 
+full phone light ok   month starts on the right weekday 
+large small light ok   biggest day 
+large small light ok   no-spend and average 
+large small light ok   every day in the calendar 
+large small light ok   month starts on the right weekday 
+large phone light ok   biggest day 
+large phone light ok   no-spend and average 
+large phone light ok   every day in the calendar 
+large phone light ok   month starts on the right weekday 
+empty phone light ok   empty days 
+full phone dark ok   biggest day 
+full phone dark ok   no-spend and average 
+empty phone dark ok   empty days 
+full phone dark ok   every day in the calendar 
+full phone dark ok   month starts on the right weekday 
+one phone light ok   biggest day 
+one phone light ok   no-spend and average 
+one phone light ok   every day in the calendar 
+one phone light ok   month starts on the right weekday 
+one phone dark ok   biggest day 
+full wide light ok   biggest day 
+over phone light ok   biggest day 
+one phone dark ok   no-spend and average 
+two phone light ok   biggest day 
+full wide light ok   no-spend and average 
+over phone light ok   no-spend and average 
+two phone light ok   no-spend and average 
+one phone dark ok   every day in the calendar 
+over phone light ok   every day in the calendar 
+full wide light ok   every day in the calendar 
+two phone light ok   every day in the calendar 
+one phone dark ok   month starts on the right weekday 
+over phone light ok   month starts on the right weekday 
+full wide light ok   month starts on the right weekday 
+two phone dark ok   biggest day 
+over phone dark ok   biggest day 
+large phone dark ok   biggest day 
+two phone light ok   month starts on the right weekday 
+large phone dark ok   no-spend and average 
+over phone dark ok   no-spend and average 
+two phone dark ok   no-spend and average 
+large phone dark ok   every day in the calendar 
+over phone dark ok   every day in the calendar 
+two phone dark ok   every day in the calendar 
+large wide light ok   biggest day 
+large phone dark ok   month starts on the right weekday 
+two phone dark ok   month starts on the right weekday 
+over phone dark ok   month starts on the right weekday 
+large wide light ok   no-spend and average 
+large wide light ok   every day in the calendar 
+large wide light ok   month starts on the right weekday 
+full small light ok   pace total 
+full phone light ok   pace total 
+full small light ok   compared 
+full phone light ok   compared 
+full small light ok   last month by then 
+full phone light ok   last month by then 
+full small light ok   budget 
+large small light ok   pace total 
+full phone light ok   budget 
+large small light ok   compared 
+large small light ok   last month by then 
+large small light ok   budget 
+empty phone dark ok   empty pace 
+empty phone light ok   empty pace 
+large phone light ok   pace total 
+large phone light ok   compared 
+large phone light ok   last month by then 
+full phone dark ok   pace total 
+large phone light ok   budget 
+full phone dark ok   compared 
+full phone dark ok   last month by then 
+full phone dark ok   budget 
+one phone light ok   pace total 
+one phone light ok   budget 
+large small light done
+one phone dark ok   pace total 
+one phone dark ok   budget 
+over phone light ok   pace total 
+over phone light ok   compared 
+over phone light ok   last month by then 
+over phone light ok   budget 
+two phone light ok   pace total 
+empty phone light done
+full phone light ok   tap day 10 
+full small light ok   tap day 10 
+large phone dark ok   pace total 
+large phone dark ok   compared 
+empty phone dark done
+large phone dark ok   last month by then 
+large phone dark ok   budget 
+over phone dark ok   pace total 
+two phone dark ok   pace total 
+full wide light ok   pace total 
+over phone dark ok   compared 
+full wide light ok   compared 
+large phone light done
+full wide light ok   last month by then 
+over phone dark ok   last month by then 
+full wide light ok   budget 
+over phone dark ok   budget 
+large wide light ok   pace total 
+large wide light ok   compared 
+large wide light ok   last month by then 
+large wide light ok   budget 
+one phone light done
+full phone dark ok   tap day 10 
+over phone light done
+one phone dark done
+two phone light done
+two phone dark done
+large phone dark done
+over phone dark done
+large wide light done
+full small light ok   drag to day 4 
+full small light ok   arrow keys 
+full small light ok   End key 
+full phone light ok   drag to day 4 
+full phone light ok   arrow keys 
+full phone light ok   End key 
+full wide light ok   mouse over day 10 
+full wide light ok   arrow keys 
+full wide light ok   End key 
+full small light ok   tap a day 
+full small light ok   says which 
+full phone light ok   tap a day 
+full phone light ok   says which 
+full wide light ok   tap a day 
+full wide light ok   says which 
+full small light ok   tap again 
+full phone light ok   tap again 
+full wide light ok   tap again 
+full phone dark ok   drag to day 4 
+full phone dark ok   arrow keys 
+full phone dark ok   End key 
+full small light ok   tap a row 
+full wide light ok   tap a row 
+full phone light ok   tap a row 
+full phone dark ok   tap a day 
+full phone dark ok   says which 
+full phone dark ok   tap again 
+full phone dark ok   tap a row 
+full small light ok   tap the part again 
+full wide light ok   tap the part again 
+full phone light ok   tap the part again 
+full wide light ok   show more rows 
+full phone light ok   show more rows 
+full small light ok   show more rows 
+full phone dark ok   tap the part again 
+full phone dark ok   show more rows 
+full small light BAD  layout 7-cat-all 0 | Uncategorised cut
+full wide light ok   top category 
+full wide light ok   share 
+full wide light ok   rows 
+full wide light ok   tube widths 
+full phone light ok   top category 
+full phone light ok   share 
+full phone light ok   rows 
+full phone light ok   tube widths 
+full small light ok   top category 
+full small light ok   share 
+full small light ok   rows 
+full small light ok   tube widths 
+full phone dark ok   top category 
+full phone dark ok   share 
+full phone dark ok   rows 
+full phone dark ok   tube widths 
+full small light BAD  layout 8-last-month-cats 0 | Data & airtime cut
+full wide light ok   biggest day 
+full wide light ok   no-spend and average 
+full wide light ok   every day in the calendar 
+full wide light ok   month starts on the right weekday 
+full small light ok   biggest day 
+full small light ok   no-spend and average 
+full phone light ok   biggest day 
+full phone light ok   no-spend and average 
+full small light ok   every day in the calendar 
+full phone light ok   every day in the calendar 
+full small light ok   month starts on the right weekday 
+full phone light ok   month starts on the right weekday 
+full phone dark ok   biggest day 
+full phone dark ok   no-spend and average 
+full phone dark ok   every day in the calendar 
+full phone dark ok   month starts on the right weekday 
+full wide light ok   pace total 
+full wide light ok   compared 
+full wide light ok   last month by then 
+full wide light ok   budget 
+full small light ok   pace total 
+full small light ok   compared 
+full small light ok   last month by then 
+full small light ok   budget 
+full phone light ok   pace total 
+full phone light ok   compared 
+full phone light ok   last month by then 
+full phone light ok   budget 
+full phone dark ok   pace total 
+full phone dark ok   compared 
+full phone dark ok   last month by then 
+full phone dark ok   budget 
+full wide light ok   bars 
+full wide light ok   months total 
+full small light ok   bars 
+full small light ok   months total 
+full phone light ok   bars 
+full phone light ok   months total 
+full phone dark ok   bars 
+full phone dark ok   months total 
+full wide light ok   bars 
+full wide light ok   months total 
+full small light ok   bars 
+full small light ok   months total 
+full phone light ok   bars 
+full phone light ok   months total 
+full phone dark ok   bars 
+full phone dark ok   months total 
+full wide light ok   bars 
+full wide light ok   months total 
+full wide light ok   tap a bar 
+full small light ok   bars 
+full small light ok   months total 
+full phone light ok   bars 
+full phone light ok   months total 
+full wide light ok   details 
+full small light ok   tap a bar 
+full phone light ok   tap a bar 
+full phone dark ok   bars 
+full phone dark ok   months total 
+full phone dark ok   tap a bar 
+full phone light ok   details 
+full phone dark ok   details 
+full small light ok   details 
+full wide light ok   entries untouched 
+full phone light ok   entries untouched 
+full small light ok   entries untouched 
+full phone dark ok   entries untouched 
+full phone light ok   overview opens 
+full wide light ok   overview opens 
+full small light ok   overview opens 
+full phone dark ok   overview opens 
+full wide light ok   activity opens 
+full phone light ok   activity opens 
+full small light ok   activity opens 
+full phone dark ok   activity opens 
+full wide light ok   budgets opens 
+full wide light done
+full phone light ok   budgets opens 
+full phone light done
+full small light ok   budgets opens 
+full small light done
+full phone dark ok   budgets opens 
+full phone dark done
+ALL DONE
