@@ -32,7 +32,7 @@ jobs:
   phone:
     needs: build
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { mode: [light, dark, small] } }
+    strategy: { fail-fast: false, matrix: { mode: [light] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

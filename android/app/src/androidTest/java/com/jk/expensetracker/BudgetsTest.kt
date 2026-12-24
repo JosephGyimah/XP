@@ -147,7 +147,7 @@ class BudgetsTest {
         tap("Gym"); sees("Gym budget"); shot("budget-page"); type("40"); sees("${Money.format(550, "GHS")} over"); tap("Save"); sees(By.text("${Money.whole(550, "GHS")} over"), "going over shows"); eq("budget changed", budget("gym-x"), 4000L); shot("over")
 
         // moving an entry to a category with no budget asks too
-        tap("Activity"); hold("Day pass"); tap("Edit"); showAll("Shopping"); tap("Shopping"); tap("Save"); sees("Shopping budget"); type("100"); tap("Save")
+        tap("Activity"); hold("Day pass"); tap("Edit"); sees(By.desc("Amount"), "edit page is up"); showAll("Shopping"); tap("Shopping"); tap("Save"); sees("Shopping budget"); type("100"); tap("Save")
         sees("${Money.format(10000 - 4550, "GHS")} left for Shopping"); eq("moved from one budget to the other", listOf(spent("gym-x"), spent("shopping")), listOf(0L, 4550L))
 
         // a text in a category with no budget
