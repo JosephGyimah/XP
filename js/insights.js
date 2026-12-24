@@ -32,8 +32,8 @@ window.ET = window.ET || {};
     const seen = v.slice(from - 1, end), total = round2(v.reduce((a, b) => a + b, 0)), top = Math.max(...v);
     return { v, end, from, total, top, best: top > 0 ? v.indexOf(top) + 1 : 0, counted: seen.length, none: seen.filter(x => !x).length, average: round2(total / seen.length) };
   };
-  /** 0 for nothing, then 1 to 4. The square root keeps small days visible next to a day when rent was paid. */
-  ET.level = (v, top) => (v > 0 && top > 0 ? Math.min(4, Math.ceil(4 * Math.sqrt(v / top))) : 0);
+  /** 0 for nothing, then 1 to 4. The curve keeps small days visible next to a day when rent was paid. */
+  ET.level = (v, top) => (v > 0 && top > 0 ? Math.min(4, Math.ceil(4 * (v / top) ** .7)) : 0);
 
   /** Running total through the month, and the same for the month before. Index 0 is the start of day 1. */
   ET.pace = (list, ym, today) => {

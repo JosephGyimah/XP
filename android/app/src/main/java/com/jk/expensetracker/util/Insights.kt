@@ -3,7 +3,7 @@ package com.jk.expensetracker.util
 import com.jk.expensetracker.data.Tx
 import com.jk.expensetracker.data.TxType
 import kotlin.math.ceil
-import kotlin.math.sqrt
+import kotlin.math.pow
 
 /** The sums behind the charts in Reports. No drawing here. The web version has the same ones in js/insights.js. */
 object Insights {
@@ -53,9 +53,9 @@ object Insights {
         return Days(v, upTo(v, month, today), first ?: 1)
     }
 
-    /** 0 for nothing, then 1 to 4. The square root keeps small days visible next to a day when rent was paid. */
+    /** 0 for nothing, then 1 to 4. The curve keeps small days visible next to a day when rent was paid. */
     fun level(value: Long, top: Long): Int =
-        if (value <= 0 || top <= 0) 0 else ceil(4 * sqrt(value.toDouble() / top)).toInt().coerceIn(1, 4)
+        if (value <= 0 || top <= 0) 0 else ceil(4 * (value.toDouble() / top).pow(0.7)).toInt().coerceIn(1, 4)
 
     /** Running totals. Index 0 is the start of day 1, so index d is the total by the end of day d. */
     class Pace(val now: LongArray, val end: Int, val before: LongArray, val beforeMonth: String) {

@@ -99,7 +99,7 @@ internal fun CategoriesChart(txs: List<Tx>, month: String, cats: List<Category>,
                     nameOf(byId[p.id]), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = if (i == chosen) warnColor() else MaterialTheme.colorScheme.onSurface,
                 )
-                Text(Money.whole(p.value, cur), style = MaterialTheme.typography.titleSmall)
+                Text(if (p.value < 100_000_000) Money.whole(p.value, cur) else Money.short(p.value, cur), style = MaterialTheme.typography.titleSmall)
                 Text(
                     Insights.percent(p.value, split.total), Modifier.width(46.dp), textAlign = TextAlign.End,
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,

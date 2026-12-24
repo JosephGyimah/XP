@@ -133,7 +133,7 @@ private fun ColumnScope.MonthsChart(vm: AppViewModel, txs: List<Tx>, month: Stri
 
     ChartCard(
         "Spent in ${Dates.monthTitle(f.month)}", Money.format(f.spent, cur),
-        pct(f.spent, before.spent)?.let { "$it than ${Dates.monthShort(before.month)}" }.orEmpty(),
+        pct(f.spent, before.spent)?.let { "$it than ${if (f.month == Dates.thisMonth()) "all of " else ""}${Dates.monthShort(before.month)}" }.orEmpty(),
         if (f.spent > before.spent) warnColor() else incomeColor(),
     ) {
         BarChart(window.map { Bar(Dates.monthShort(it.month).take(3), it.spent) }, Orange, focus, { focus = it })
