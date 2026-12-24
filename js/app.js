@@ -477,7 +477,7 @@
       if (!list || bf.cat !== cat || bf.entry !== (entry || null)) return;
       bf.spent = spentIn(list, cat, entry && entry.id); renderBudLeft();
     });
-    setTimeout(() => $('#budAmt').focus(), 30);
+    setTimeout(() => { $('#budAmt').focus(); $('#budAmt').select(); }, 30);
   };
   // Back from a budget that an entry was waiting for: the entry is still there, as typed. Nothing was saved.
   const backToEntry = () => { $('#budForm').hidden = true; $('#txForm').hidden = false; $('#fAmt').focus(); };

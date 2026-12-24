@@ -36,7 +36,9 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -57,8 +59,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -281,17 +285,23 @@ fun GlassField(
     )
 }
 
-/** An amount to type, as big as it deserves. */
+/** An amount to type, as big as it deserves. An amount that is there from the start is selected, so typing replaces it. */
 @Composable
 fun AmountCard(amount: String, symbol: String, error: String?, focus: FocusRequester, label: String? = null, onChange: (String) -> Unit) {
+    var typed by remember { mutableStateOf(TextFieldValue(amount, TextRange(0, amount.length))) }
+    if (typed.text != amount) typed = TextFieldValue(amount, TextRange(amount.length))
     SectionCard {
         if (label != null) Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Start) {
             Text(symbol, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(10.dp))
             BasicTextField(
-                value = amount,
-                onValueChange = { new -> onChange(new.filter { it.isDigit() || it == '.' || it == ',' }) },
+                value = typed,
+                onValueChange = { new ->
+                    val clean = new.text.filter { it.isDigit() || it == '.' || it == ',' }
+                    typed = if (clean == new.text) new else TextFieldValue(clean, TextRange(clean.length))
+                    if (clean != amount) onChange(clean)
+                },
                 modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = label ?: "Amount" },
                 textStyle = MaterialTheme.typography.displayMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
