@@ -35,9 +35,10 @@ window.ET = window.ET || {};
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
   ET.icon = name => svg(PATHS[name]);
-  /** Category icon, or the first letter for categories people make themselves. c.color is already checked to be #rrggbb. */
-  ET.tile = (c, small) => `<span class="tile${small ? ' small' : ''}" style="--c:${c.color}" aria-hidden="true">` +
-    (has(CATS, c.id) ? svg(CATS[c.id]) : esc((c.name || '?').slice(0, 1).toUpperCase())) + '</span>';
+  /** Category icon, or the first letter for categories people make themselves. */
+  ET.mark = c => has(CATS, c.id) ? svg(CATS[c.id]) : esc((c.name || '?').slice(0, 1).toUpperCase());
+  /** The same on a tinted tile. c.color is already checked to be #rrggbb. */
+  ET.tile = (c, small) => `<span class="tile${small ? ' small' : ''}" style="--c:${c.color}" aria-hidden="true">${ET.mark(c)}</span>`;
 
   document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', ET.icon(el.dataset.icon)));
 }

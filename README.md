@@ -23,7 +23,11 @@ There are two versions:
   New transactions wait on Home as **texts to check**. Tap Save to keep one, or Skip to ignore it.
 - **Budgets:** the Budgets tab shows what is left in each category. Tap one to change its monthly amount, or press and hold for more.
 - **Search:** the round button at the top right of Activity.
-- **Reports:** tap the title to compare 1, 3, 6 or 12 months. **Show more** has the details and the CSV download.
+- **Reports:** four charts, one at a time. Tap any part of a chart to see its amount.
+  - **Months:** compares 3, 6 or 12 months. **Show more** has the details and the CSV download.
+  - **Categories:** where the money went.
+  - **Days:** a calendar. Stronger orange means you spent more that day.
+  - **Pace:** your running total against last month and your budget.
 - **Move from web to phone:** in the web app, Settings > Your data > Copy all as CSV and save it to a file. On the phone, Settings > Import and export > Import CSV.
 
 Everything is stored on your device. Nothing leaves it unless you turn on sync.
@@ -36,5 +40,5 @@ It needs a Firebase project, set up once by whoever builds the app. See [android
 ## For developers
 
 - The liquid glass look has its colours in one place per version: the top of `css/app.css`, and `ui/glass/GlassColors.kt` on Android.
-- Web app: `index.html`, `css/app.css`, `js/store.js` (storage), `js/app.js` (the app), `js/icons.js`, `js/glass.js` (moving pill and bent glass edges). Serve the folder with any static server, e.g. `npx serve .`
+- Web app: `index.html`, `css/app.css`, `js/store.js` (storage), `js/app.js` (the app), `js/insights.js` (the sums behind the charts), `js/icons.js`, `js/glass.js` (moving pill and bent glass edges). Serve the folder with any static server, e.g. `npx serve .`
 - Android app: in `android/`. Every push to `android/` builds the APK on GitHub Actions and puts it on the release above.

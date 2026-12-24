@@ -243,7 +243,7 @@
     const tab = TABS.includes(S.route), rep = S.route === 'reports', now = ymOf(today());
     $('#back').hidden = tab; $('#title').classList.toggle('sr', tab); $('.dock').hidden = !tab;
     $('#title').textContent = { overview: 'Home', activity: 'Activity', reports: 'Reports', budgets: 'Budgets', settings: 'Settings' }[S.route];
-    $('#mPick').hidden = !tab || rep; $('#rPick').hidden = !rep;
+    $('#mPick').hidden = !tab || (rep && R.view === 'months'); $('#rPick').hidden = !rep || R.view !== 'months';
     $('#gear').hidden = S.route !== 'overview'; $('#find').hidden = S.route !== 'activity';
     $('#find').innerHTML = ET.icon(S.find ? 'close' : 'search');
     $('#find').setAttribute('aria-expanded', String(S.find)); $('#find').setAttribute('aria-label', S.find ? 'Close search' : 'Search');
@@ -254,7 +254,7 @@
     }
     $('#month').value = S.ym; $('#range').value = String(R.n);
     $('#mPick span').textContent = monthTitle(S.ym);
-    $('#rPick span').textContent = R.n === 1 ? monthTitle(S.ym) : S.ym === now ? `Last ${R.n} months` : `${R.n} months to ${mShort(S.ym)}`;
+    $('#rPick span').textContent = S.ym === now ? `Last ${R.n} months` : `${R.n} months to ${mShort(S.ym)}`;
     $('#fab').hidden = S.readOnly;
   };
 
@@ -269,11 +269,9 @@
   };
 
 
-  /* ---------- reports (compare months) ---------- */
-  const R = { n: 6, tx: [], ready: false, key: '', unsub: null, focus: null, wk: null, more: false };
-  // 1 month mode still reads the month before, for comparison.
-  const span = () => (R.n === 1 ? 2 : R.n);
-  const rangeMonths = () => Array.from({ length: span() }, (_, i) => shiftYM(S.ym, i - span() + 1));
+  /* ---------- reports: four charts, one at a time ---------- */
+  const R = { view: 'months', n: 6, tx: [], ready: false, key: '', unsub: null, focus: null, cat: null, day: null, allCats: false, more: false };
+  const rangeMonths = () => Array.from({ length: R.n }, (_, i) => shiftYM(S.ym, i - R.n + 1));
   // Subscribe only when the reports view is open and its range really changes.
   const syncRange = () => {
     if (!S.store || S.route !== 'reports') return;
@@ -281,7 +279,7 @@
     const key = S.store.kind + ms[0] + ms[ms.length - 1];
     if (key === R.key) return;
     R.unsub && R.unsub();
-    R.key = key; R.ready = false; R.tx = []; R.focus = null;
+    R.key = key; R.ready = false; R.tx = []; R.focus = R.cat = R.day = null; R.allCats = false;
     R.unsub = S.store.onRange(ms[0], ms[ms.length - 1], (list, meta) => {
       if (R.key !== key) return;
       R.tx = list.map(normTx).filter(Boolean); R.ready = true; settled(meta);
@@ -300,50 +298,119 @@
   const mLong = ym => monthName(ym, { month: 'long' });
   const pctTxt = (a, b) => Math.round(Math.abs((a - b) / b) * 100) + '%';
 
-  // The chart and the figures around it. One month is split into weeks. Tap a bar and the figures follow it.
-  const drawBars = (bars, picked) => {
-    const top = Math.max(1, ...bars.map(b => b.v)), cols = `grid-template-columns:repeat(${bars.length},minmax(0,1fr))`;
-    $('#rChart').innerHTML = `<div class="plot${picked >= 0 ? ' some' : ''}" style="${cols}">` +
-      bars.map((b, i) => `<button type="button" class="mcol${i === picked ? ' sel' : ''}" data-i="${i}" aria-label="${esc(`${b.name}: spent ${money(b.v)}`)}"><i style="height:${(b.v / top) * 100}%"></i></button>`).join('') +
-      `</div><div class="mlab" style="${cols}">` + bars.map((b, i) => `<span class="${i === picked ? 'sel' : ''}">${bars.length > 6 && i % 2 === 0 && i !== picked ? '' : esc(b.l)}</span>`).join('') + '</div>';
+  const fig = (l, v, c = '', key = '') => `<p><span class="lbl">${key ? `<i class="key ${key}"></i>` : ''}${esc(l)}</span><b class="${c}">${esc(v)}</b></p>`;
+  const vsText = (a, b, than) => b > 0 ? `${pctTxt(a, b)} ${a > b ? 'more' : 'less'} than ${than}` : '';
+
+  // Every chart fills the same card: a line of text, one big figure, one line under it, the chart, and at most two small figures.
+  const card = ({ label, big, line = '', tone = '', chart, pair = '' }) => {
+    $('#rLbl').textContent = label;
+    $('#rBig').textContent = R.ready ? big : '\u2014';
+    $('#rBig').classList.toggle('long', big.length > 14);
+    $('#rVs').textContent = R.ready && line ? line : '\u00a0';
+    $('#rVs').className = 'vs ' + tone;
+    $('#rChart').innerHTML = chart;
+    $('#rPair').innerHTML = pair; $('#rPair').hidden = !pair;
   };
-  const fig = (l, v, c = '') => `<p><span class="lbl">${esc(l)}</span><b class="${c}">${esc(v)}</b></p>`;
 
   const renderReports = () => {
-    const ms = rangeMonths(), A = aggregate(ms), one = R.n === 1;
-    if (one || !R.focus || !ms.includes(R.focus)) R.focus = ms[ms.length - 1];
-    const fi = ms.indexOf(R.focus), F = A[fi], P = fi > 0 ? A[fi - 1] : null;
-    let week = null;
-    if (one) {
-      const n = daysIn(F.ym), W = [1, 8, 15, 22, 29].filter(a => a <= n).map(a => ({ a, b: Math.min(a + 6, n), v: 0 }));
-      R.tx.filter(t => t.month === F.ym && t.type === 'expense').forEach(t => { W[Math.floor((Number(t.date.slice(8)) - 1) / 7)].v += t.amount; });
-      week = W[R.wk] || null;
-      drawBars(W.map(w => ({ v: w.v, l: `${w.a}\u2013${w.b}`, name: `Days ${w.a} to ${w.b}` })), week ? R.wk : -1);
-    } else drawBars(A.map(a => ({ v: a.spent, l: mShort(a.ym), name: monthName(a.ym) })), fi);
+    document.querySelectorAll('#rSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === R.view)));
+    const months = R.view === 'months';
+    $('#rMore').hidden = !months || !R.more; $('#rToggle').hidden = !months;
+    if (months) return renderMonths();
+    const none = R.ready && !R.tx.some(t => t.type === 'expense' && t.month === S.ym);
+    if (none && !(R.view === 'pace' && ET.pace(R.tx, S.ym, today()).hasPrev)) {
+      return card({ label: 'Spent in ' + monthTitle(S.ym), big: money(0), chart: '<p class="empty">Add money out and the chart fills in.</p>' });
+    }
+    ({ cats: renderCats, days: renderDays, pace: renderPace })[R.view]();
+  };
 
-    $('#rLbl').textContent = week ? `Spent, days ${week.a} to ${week.b}` : 'Spent in ' + monthTitle(F.ym);
-    $('#rBig').textContent = R.ready ? money(week ? week.v : F.spent) : '—';
-    const vs = R.ready && !week && P && P.spent;
-    $('#rVs').textContent = vs ? `${pctTxt(F.spent, P.spent)} ${F.spent > P.spent ? 'more' : 'less'} than ${mShort(P.ym)}` : '\u00a0';
-    $('#rVs').classList.toggle('over', !!vs && F.spent > P.spent);
-    const net = F.income - F.spent;
-    $('#rPair').innerHTML = fig('Money in', money(F.income)) + fig(net >= 0 ? 'Saved' : 'Overspent', money(net), net >= 0 ? 'good' : 'over');
-    $('#rPair').style.visibility = week ? 'hidden' : ''; // these are for the whole month
-    $('#rMore').hidden = !R.more;
+  // Months: am I spending more or less than before? Tap a bar and the figures follow it.
+  const renderMonths = () => {
+    const ms = rangeMonths(), A = aggregate(ms);
+    if (!ms.includes(R.focus)) R.focus = ms[ms.length - 1];
+    const fi = ms.indexOf(R.focus), F = A[fi], P = fi > 0 ? A[fi - 1] : null, net = F.income - F.spent;
+    const top = Math.max(1, ...A.map(a => a.spent)), cols = `grid-template-columns:repeat(${A.length},minmax(0,1fr))`;
+    card({
+      label: 'Spent in ' + monthTitle(F.ym), big: money(F.spent),
+      line: P ? vsText(F.spent, P.spent, mShort(P.ym)) : '', tone: P && F.spent > P.spent ? 'over' : 'good',
+      chart: `<div class="plot some" style="${cols}">` +
+        A.map((a, i) => `<button type="button" class="mcol${i === fi ? ' sel' : ''}" data-i="${i}" aria-label="${esc(`${monthName(a.ym)}: spent ${money(a.spent)}`)}"><i style="height:${(a.spent / top) * 100}%"></i></button>`).join('') +
+        `</div><div class="mlab" style="${cols}">` + A.map((a, i) => `<span class="${i === fi ? 'sel' : ''}">${A.length > 6 && i % 2 === 0 && i !== fi ? '' : esc(mShort(a.ym))}</span>`).join('') + '</div>',
+      pair: fig('Money in', money(F.income)) + fig(net >= 0 ? 'Saved' : 'Overspent', money(net), net >= 0 ? 'good' : 'over')
+    });
     $('#rToggle').textContent = R.more ? 'Show less' : 'Show more';
     $('#rToggle').setAttribute('aria-expanded', String(!!R.more));
     if (R.more) renderDetails(ms, A, F, P);
   };
 
+  // Categories: where does the money go? One tube, split by share, and its key as a list. Tap a part or a row.
+  const FEW_PARTS = 5;
+  const pctOf = (v, all) => { const p = (v / all) * 100; return p > 0 && p < 1 ? '<1%' : Math.round(p) + '%'; };
+  const inkOn = hex => { const l = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)); return 1.05 / (l[0] * .2126 + l[1] * .7152 + l[2] * .0722 + .05) >= 3 ? '#fff' : '#101114'; };
+  const renderCats = () => {
+    const D = ET.split(R.tx, S.ym, id => S.settings.cats.some(c => c.id === id));
+    if (!D.parts.length) return card({ label: '\u00a0', big: '', chart: '' });
+    const few = D.parts.length > FEW_PARTS + 1 ? D.parts.slice(0, FEW_PARTS) : D.parts, rest = D.parts.slice(few.length);
+    const picked = D.parts.find(p => p.id === R.cat), F = picked || D.parts[0], shown = R.allCats ? D.parts : few;
+    const seg = p => {
+      const c = catById(p.id), on = picked && picked.id === p.id;
+      return `<button type="button" data-cat="${esc(p.id)}" class="${on ? 'sel' : ''}" style="flex-grow:${p.v / D.total};--c:${c.color};color:${inkOn(c.color)}" aria-label="${esc(`${c.name}: ${money(p.v)}, ${pctOf(p.v, D.total)}`)}">${p.v / D.total >= .11 ? ET.mark(c) : ''}</button>`;
+    };
+    const restV = rest.reduce((a, p) => a + p.v, 0);
+    card({
+      label: picked ? `Spent on ${catById(F.id).name}` : `Most went to ${catById(F.id).name}`, big: money(F.v), line: `${pctOf(F.v, D.total)} of ${monthTitle(S.ym)}`, tone: 'plain',
+      chart: `<div class="split${picked ? ' some' : ''}">${few.map(seg).join('')}` +
+        (rest.length ? `<button type="button" data-rest class="${rest.includes(picked) ? 'sel' : ''}" style="flex-grow:${restV / D.total};--c:#8a8f97" aria-label="${esc(`${rest.length} more: ${money(restV)}, ${pctOf(restV, D.total)}`)}"></button>` : '') + '</div>' +
+        `<div class="parts">${shown.map(p => {
+          const c = catById(p.id);
+          return `<button type="button" class="part" data-cat="${esc(p.id)}" aria-pressed="${!!picked && picked.id === p.id}">${ET.tile(c)}<b>${esc(c.name)}</b><span>${esc(whole(p.v))}</span><small>${pctOf(p.v, D.total)}</small></button>`;
+        }).join('')}</div>` + (rest.length && !R.allCats ? `<button type="button" class="quiet" data-rest>Show ${rest.length} more</button>` : '')
+    });
+  };
+
+  // Days: when do I spend? A calendar where a stronger colour means more money out. Tap a day.
+  const renderDays = () => {
+    const D = ET.days(R.tx, S.ym, today()), f = R.day || D.best || 1, day = d => `${S.ym}-${pad(d)}`;
+    const cats = {}; R.tx.forEach(t => { if (t.type === 'expense' && t.date === day(f)) cats[t.cat] = (cats[t.cat] || 0) + t.amount; });
+    const most = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+    const lead = (parseDay(day(1)).getDay() + 6) % 7, wk = i => new Date(2024, 0, 1 + i).toLocaleDateString(undefined, { weekday: 'narrow' });
+    card({
+      label: (R.day ? '' : 'Biggest day, ') + dayLabel(day(f)), big: money(D.v[f - 1]),
+      line: most.length ? (most.length > 1 ? 'Mostly ' : '') + catById(most[0][0]).name : 'Nothing spent', tone: 'plain',
+      chart: `<div class="cal">${[0, 1, 2, 3, 4, 5, 6].map(i => `<span>${esc(wk(i))}</span>`).join('')}${'<i></i>'.repeat(lead)}` +
+        D.v.map((v, i) => `<button type="button" data-day="${i + 1}" data-l="${ET.level(v, D.top)}" class="${day(i + 1) === today() ? 'now ' : ''}${i + 1 > D.end ? 'later' : ''}" aria-pressed="${f === i + 1}" aria-label="${esc(`${dayLabel(day(i + 1), { day: 'numeric', month: 'long' })}: ${money(v)}`)}">${i + 1}</button>`).join('') +
+        '</div><p class="scale" aria-hidden="true">Less <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More</p>',
+      pair: fig('No-spend days', `${D.none} of ${D.counted}`) + fig('Average day', money(D.average))
+    });
+  };
+
+  // Pace: am I on track? The running total against the month before and the budget. Tap or drag to look at another day.
+  const renderPace = () => {
+    const D = ET.pace(R.tx, S.ym, today()), d = Math.min(R.day || D.end, D.end), v = D.now[d], was = D.prevAt(d);
+    const budget = catsOf('expense').reduce((a, c) => a + (S.budgets[c.id] || 0), 0);
+    const top = Math.max(1, D.now[D.end], D.hasPrev ? D.prev[D.prev.length - 1] : 0, budget) * 1.05;
+    const X = i => (i / D.days) * 100, Y = n => 100 - (n / top) * 100, path = (a, n) => a.slice(0, n + 1).map((n2, i) => `${i ? 'L' : 'M'}${X(i).toFixed(2)} ${Y(n2).toFixed(2)}`).join('');
+    const now = path(D.now, D.end), diff = v - was, then = dayLabel(`${D.prevMonth}-${pad(Math.min(d, D.prev.length - 1))}`, { day: 'numeric', month: 'short' });
+    const label = `${dayLabel(`${S.ym}-${pad(d)}`, { day: 'numeric', month: 'long' })}`;
+    card({
+      label: `Spent by ${label}`, big: money(v),
+      line: !D.hasPrev ? '' : Math.round(diff) ? `${whole(diff)} ${diff > 0 ? 'more' : 'less'} than by ${then}` : `Same as by ${then}`, tone: diff > 0 && Math.round(diff) ? 'over' : 'good',
+      chart: `<div class="pace" role="slider" tabindex="0" aria-label="Day" aria-valuemin="1" aria-valuemax="${D.end}" aria-valuenow="${d}" aria-valuetext="${esc(`${label}: ${money(v)}`)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">` +
+        `<path class="wash" d="${now}L${X(D.end).toFixed(2)} 100L0 100Z"/>` + (budget ? `<path class="lim" d="M0 ${Y(budget).toFixed(2)}H100"/>` : '') +
+        (D.hasPrev ? `<path class="was" d="${path(D.prev, Math.min(D.days, D.prev.length - 1))}"/>` : '') + `<path class="is" d="${now}"/></svg>` +
+        (R.day ? `<i class="hair" style="left:${X(d)}%"></i>` : '') + (D.hasPrev ? `<i class="dot was" style="left:${X(d)}%;top:${Y(was)}%"></i>` : '') + `<i class="dot" style="left:${X(d)}%;top:${Y(v)}%"></i></div>` +
+        `<div class="axis">${[1, 10, 20, D.days].map(i => `<span style="left:${X(i)}%">${i}</span>`).join('')}</div>`,
+      pair: (D.hasPrev ? fig('By ' + then, money(was), '', 'was') : '') + (budget ? fig('Budget', money(budget), '', 'lim') : '')
+    });
+  };
+
   // Everything behind "Show more".
   const renderDetails = (ms, A, F, P) => {
-    const nowYM = ymOf(today()), one = R.n === 1;
-    const first = A.findIndex(a => a.spent || a.income);
-    const act = one ? (F.spent || F.income ? [F] : []) : first < 0 ? [] : A.slice(first);
+    const first = A.findIndex(a => a.spent || a.income), act = first < 0 ? [] : A.slice(first);
 
     // The whole period in four figures
-    $('#rTotals').hidden = one || !act.length;
-    if (!one && act.length) {
+    $('#rTotals').hidden = !act.length;
+    if (act.length) {
       const inn = act.reduce((x, a) => x + a.income, 0), out = act.reduce((x, a) => x + a.spent, 0), net = inn - out;
       const by = [...act].filter(a => a.spent).sort((a, b) => b.spent - a.spent), named = a => a ? `${mShort(a.ym)}, ${whole(a.spent)}` : '—';
       $('#rTotals').innerHTML = `<h2>Over ${act.length} ${act.length === 1 ? 'month' : 'months'}</h2><div class="pair">` + fig('Average spent', whole(out / act.length)) +
@@ -612,13 +679,44 @@
   $('#txForm').addEventListener('submit', e => { e.preventDefault(); saveSheet(); });
   $('#fDel').onclick = deleteFromSheet;
 
-  $('#range').onchange = e => { R.n = Number(e.target.value); R.focus = null; R.wk = null; syncRange(); renderAll(); };
-  $('#rChart').onclick = e => {
-    const b = e.target.closest('.mcol'); if (!b) return;
-    const i = Number(b.dataset.i);
-    if (R.n === 1) R.wk = R.wk === i ? null : i; else R.focus = rangeMonths()[i];
-    renderReports();
+  $('#range').onchange = e => { R.n = Number(e.target.value); R.focus = null; syncRange(); renderAll(); };
+  $('#rSeg').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    R.view = b.dataset.v; R.cat = R.day = null; R.allCats = false; renderAll();
   };
+  $('#rChart').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const again = b.matches('.sel,[aria-pressed=true]'), { i, cat, day, rest } = b.dataset;
+    if (i) R.focus = rangeMonths()[i];
+    else if (cat !== undefined) R.cat = R.cat === cat ? null : cat;
+    else if (day) R.day = R.day && again ? null : Number(day);
+    else if (rest !== undefined) R.allCats = true;
+    renderReports();
+    // The chart was drawn again, so put the keyboard back where it was.
+    const same = [...document.querySelectorAll('#rChart button')].find(x => x.dataset.i === i && x.dataset.cat === cat && x.dataset.day === day && x.matches('.part') === b.matches('.part'));
+    if (same) same.focus({ preventScroll: true });
+  };
+  // Pace: the finger, mouse or arrow keys pick the day.
+  const paceDay = (box, d) => {
+    const end = Number(box.getAttribute('aria-valuemax')); d = Math.max(1, Math.min(end, d));
+    if (d === Number(box.getAttribute('aria-valuenow')) && R.day) return;
+    R.day = d; const had = box === document.activeElement; renderReports();
+    if (had) $('#rChart .pace').focus({ preventScroll: true });
+  };
+  const paceMove = e => {
+    const box = e.target.closest('.pace') || (dragging && $('#rChart .pace')); if (!box) return;
+    const r = box.getBoundingClientRect(), [y, m] = S.ym.split('-').map(Number);
+    paceDay(box, Math.round(((e.clientX - r.left) / r.width) * new Date(y, m, 0).getDate()));
+  };
+  let dragging = false;
+  $('#rChart').addEventListener('pointerdown', e => { dragging = !!e.target.closest('.pace'); if (dragging) paceMove(e); });
+  document.addEventListener('pointermove', e => { if (R.view === 'pace' && S.route === 'reports' && (dragging || (e.pointerType === 'mouse' && e.target.closest && e.target.closest('.pace')))) paceMove(e); });
+  ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { dragging = false; }));
+  $('#rChart').addEventListener('keydown', e => {
+    const box = e.target.closest('.pace'), at = box && Number(box.getAttribute('aria-valuenow'));
+    const to = { ArrowLeft: at - 1, ArrowDown: at - 1, ArrowRight: at + 1, ArrowUp: at + 1, Home: 1, End: 99 }[e.key];
+    if (box && to !== undefined) { e.preventDefault(); paceDay(box, to); }
+  });
   $('#rToggle').onclick = () => { R.more = !R.more; renderReports(); };
   $('#rDl').onclick = () => {
     const out = $('#rDlNote');

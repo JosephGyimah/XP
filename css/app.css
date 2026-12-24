@@ -184,6 +184,50 @@ details[open]{padding-bottom:12px}
 .mlab{display:grid;margin:8px 0 18px}
 .mlab span{text-align:center;font-size:13px;color:var(--mute);white-space:nowrap}
 .mlab span.sel{color:var(--ink);font-weight:700}
+#rSeg button{padding:0 6px}
+.vs.plain{color:var(--mute)}
+.big.long{font-size:clamp(24px,7.2vw,38px)}
+#rPair{margin-top:18px}.mlab+#rPair{margin-top:0}
+/* categories: one tube split by share, then its key */
+.split{display:flex;gap:2px;height:44px;margin:18px 0 12px}
+.split button{flex:1 1 0;min-width:4px;min-height:0;height:100%;padding:0;border-radius:6px;display:grid;place-items:center;font-weight:700;background:linear-gradient(rgba(255,255,255,.26),transparent),var(--c);box-shadow:none}
+.split button:first-child{border-top-left-radius:22px;border-bottom-left-radius:22px}
+.split button:last-child{border-top-right-radius:22px;border-bottom-right-radius:22px}
+.split.some button:not(.sel){opacity:.35}
+.part{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:5px 0;text-align:left;border-radius:16px;background:none;box-shadow:none;font-weight:400}
+.part b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.part[aria-pressed=true] b{color:var(--accInk)}
+.part span{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.part small{width:2.7em;text-align:right;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+#rChart .quiet{display:block;margin:4px auto -10px}
+/* days: a calendar, stronger colour for more money out */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px}
+.cal span{text-align:center;font-size:13px;color:var(--mute)}
+.cal button{min-height:0;height:38px;padding:0;border-radius:12px;box-shadow:none;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+[data-l="0"]{background:var(--well)}
+[data-l="1"]{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+[data-l="2"]{background:color-mix(in srgb,var(--acc) 42%,transparent)}
+[data-l="3"]{background:color-mix(in srgb,var(--acc) 66%,transparent)}
+[data-l="4"]{background:var(--acc);color:#101114}
+.cal .now{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.cal .later{background:none;color:var(--mute);opacity:.6}
+.cal [aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.scale{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:10px;font-size:13px;color:var(--mute)}
+.scale i{width:14px;height:14px;border-radius:5px}.scale i:first-of-type{margin-left:4px}.scale i:last-of-type{margin-right:4px}
+/* pace: this month's running total, last month's, and the budget */
+.pace{position:relative;height:clamp(160px,32vw,200px);margin-top:18px;cursor:pointer;touch-action:pan-y;border-radius:8px}
+.pace svg{display:block;width:100%;height:100%;overflow:visible;border-bottom:1px solid var(--line)}
+.pace path{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.pace .is{stroke:var(--acc);stroke-width:2.5}.pace path.was{stroke:var(--bar)}
+.pace .wash{fill:color-mix(in srgb,var(--acc) 12%,transparent)}
+.pace .lim{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:6 4;stroke-linecap:butt}
+.pace .dot{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--solid)}
+.pace .dot.was{width:9px;height:9px;margin:-4.5px;background:var(--bar)}
+.pace .hair{position:absolute;top:0;bottom:0;width:1px;background:var(--bar)}
+.axis{position:relative;height:20px;margin-top:6px;font-size:13px;color:var(--mute)}
+.axis span{position:absolute;translate:-50%}.axis span:last-child{translate:-100%}
+.key{display:inline-block;width:16px;height:0;margin-right:7px;vertical-align:middle;border-top:2.5px solid var(--bar)}
+.key.lim{border-top:2px dashed var(--mute)}
 .brec{display:grid;grid-template-columns:3em minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:7px 0;font-variant-numeric:tabular-nums}
 .brec .cbar{margin:0}
 .brec b{text-align:right;font-weight:600}

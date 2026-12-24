@@ -192,8 +192,7 @@ private fun onGlass(color: Color): Color = if (LocalGlass.current.dark) lerp(col
 
 /** A category's icon, or its first letter if it's one the user made. */
 @Composable
-fun CategoryMark(c: Category?, size: Int = 22) {
-    val color = onGlass(catColor(c))
+fun CategoryMark(c: Category?, size: Int = 22, color: Color = onGlass(catColor(c))) {
     val icon = if (c == null) XpIcons.byCategory["other"] else XpIcons.byCategory[c.id]
     if (icon != null) Icon(icon, null, Modifier.size(size.dp), tint = color)
     else Text(c?.name?.take(1)?.uppercase().orEmpty(), color = color, fontWeight = FontWeight.Bold, fontSize = (size * 0.78f).sp)
@@ -235,9 +234,12 @@ fun CategoryChips(categories: List<Category>, kind: String, selected: String?, u
 // ---- figures and entries ----
 
 @Composable
-fun Figure(label: String, value: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
+fun Figure(label: String, value: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified, key: @Composable () -> Unit = {}) {
     Column(modifier) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            key()
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Spacer(Modifier.height(2.dp))
         Text(value, style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

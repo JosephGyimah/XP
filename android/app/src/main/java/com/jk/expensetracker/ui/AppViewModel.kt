@@ -41,7 +41,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** The month shown on Home, Activity, Budgets and at the end of Reports. yyyy-MM */
     val month = MutableStateFlow(Dates.thisMonth())
 
-    /** How many months Reports compares: 1, 3, 6 or 12. */
+    /** Which chart Reports shows: "months", "cats", "days" or "pace". */
+    val reportView = MutableStateFlow("months")
+
+    /** How many months Reports compares: 3, 6 or 12. */
     val reportMonths = MutableStateFlow(6)
 
     val currency: StateFlow<String> = repo.prefs.currency
@@ -68,6 +71,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setMonth(m: String) { month.value = m }
+    fun setReportView(v: String) { reportView.value = v }
     fun setReportMonths(n: Int) { reportMonths.value = n }
 
     // ---- entries ----

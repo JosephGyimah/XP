@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Expense tracker</title>
-<meta name="claude:search" content="A personal expense tracker and budgeting app that keeps each screen minimal. Home shows what you spent this month and what is left. Log money in and out with a category, date and note, set a monthly budget for each category and see what is left after every expense, press and hold an entry to edit or delete it, and compare past months on one simple bar chart, with a CSV download. Liquid glass look: see-through cards over soft orange and blue light, with a floating glass tab bar, like a money manager or budget planner app.">
+<meta name="claude:search" content="A personal expense tracker and budgeting app that keeps each screen minimal. Home shows what you spent this month and what is left. Log money in and out with a category, date and note, set a monthly budget for each category and see what is left after every expense, press and hold an entry to edit or delete it, and switch between four simple charts: months compared, where the money went by category, a calendar of spending days, and your pace against last month and your budget. With a CSV download. Liquid glass look: see-through cards over soft orange and blue light, with a floating glass tab bar, like a money manager or budget planner app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
@@ -16,7 +16,7 @@
   <h1 id="title"></h1>
   <label class="pick" id="mPick"><span></span><select id="month" aria-label="Month"></select></label>
   <label class="pick" id="rPick"><span></span><select id="range" aria-label="How many months">
-    <option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option>
+    <option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option>
   </select></label>
   <button type="button" id="find" class="round glass" aria-label="Search" aria-expanded="false" data-icon="search"></button>
   <a href="#settings" id="gear" class="round glass" aria-label="Settings" data-icon="settings"></a>
@@ -51,6 +51,12 @@
   </section>
 
   <section id="v-reports" class="view band" hidden>
+    <div class="seg wide" id="rSeg" role="group" aria-label="Chart">
+      <button type="button" data-v="months">Months</button>
+      <button type="button" data-v="cats">Categories</button>
+      <button type="button" data-v="days">Days</button>
+      <button type="button" data-v="pace">Pace</button>
+    </div>
     <div class="glass box">
       <p class="lbl" id="rLbl">&nbsp;</p>
       <p class="big" id="rBig">&mdash;</p>
@@ -154,6 +160,7 @@
 
 <script src="js/icons.js"></script>
 <script src="js/store.js"></script>
+<script src="js/insights.js"></script>
 <script src="js/app.js"></script>
 <script src="js/glass.js"></script>
 </body>

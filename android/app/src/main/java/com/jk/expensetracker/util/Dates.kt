@@ -12,6 +12,7 @@ object Dates {
     private val fmtMonthOnly = DateTimeFormatter.ofPattern("LLLL", Locale.getDefault())
     private val fmtMonthShort = DateTimeFormatter.ofPattern("MMM", Locale.getDefault())
     private val fmtMonthShortYear = DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault())
+    private val fmtDayMonth = DateTimeFormatter.ofPattern("d MMMM", Locale.getDefault())
     private val fmtDay = DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())
     private val fmtDayYear = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.getDefault())
 
@@ -36,5 +37,7 @@ object Dates {
         today().minusDays(1) -> "Yesterday"
         else -> d.format(if (d.year == today().year) fmtDay else fmtDayYear)
     }
+    /** "24 December" */
+    fun dayMonth(month: String, day: Int): String = YearMonth.parse(month).atDay(day).format(fmtDayMonth)
     fun daysIn(month: String): Int = YearMonth.parse(month).lengthOfMonth()
 }
