@@ -131,7 +131,7 @@ internal fun DaysChart(txs: List<Tx>, month: String, cats: List<Category>, cur: 
     val most = that.maxByOrNull { it.value }?.let { m -> nameOf(cats.firstOrNull { it.id == m.key }) }
 
     ChartCard(
-        (if (pick > 0) "" else "Biggest day, ") + Dates.dayLabel(date(f)), Money.format(days.values[f - 1], cur),
+        if (pick > 0) Dates.dayLabel(date(f)) else "Biggest day: ${Dates.dayLabel(date(f))}", Money.format(days.values[f - 1], cur),
         if (most == null) "Nothing spent" else if (that.size > 1) "Mostly $most" else most, MaterialTheme.colorScheme.onSurfaceVariant,
     ) {
         DayCalendar(
