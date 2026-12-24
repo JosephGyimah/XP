@@ -32,7 +32,7 @@ class BudgetsTest {
     private fun shot(name: String) { Thread.sleep(500); d.takeScreenshot(File(File(files, "shots").apply { mkdirs() }, "$mode-%02d-$name.png".format(++n))) }
     private fun <T> on(s: BySelector, act: (UiObject2) -> T) {
         repeat(5) {
-            val o = d.wait(Until.findObject(s), 8000) ?: run { shot("STOPPED"); error("not found: $s") }
+            val o = d.wait(Until.findObject(s), 5000) ?: run { ins.uiAutomation.clearCache(); step("--  read the screen again for $s"); d.wait(Until.findObject(s), 5000) } ?: run { shot("STOPPED"); error("not found: $s") }
             try { act(o); Thread.sleep(500); return } catch (e: StaleObjectException) { Thread.sleep(300) }
         }
         error("kept changing: $s")
