@@ -1,0 +1,161 @@
+wide light CONSOLE Failed to load resource: the server responded with a status of 404 (File not found)
+small light CONSOLE Failed to load resource: the server responded with a status of 404 (File not found)
+phone light CONSOLE Failed to load resource: the server responded with a status of 404 (File not found)
+small light ok   four tabs 
+wide light ok   four tabs 
+phone light ok   four tabs 
+phone dark ok   four tabs 
+wide light ok   month picker on Budgets 
+small light ok   month picker on Budgets 
+wide light ok   budget page 
+small light ok   budget page 
+phone light ok   month picker on Budgets 
+phone dark ok   month picker on Budgets 
+phone light ok   budget page 
+phone dark ok   budget page 
+small light ok   budget saved 
+wide light ok   budget saved 
+phone dark ok   budget saved 
+phone light ok   budget saved 
+small light ok   budget removed 
+wide light ok   budget removed 
+small light ok   budget gone 
+wide light ok   budget gone 
+phone dark ok   budget removed 
+phone dark ok   budget gone 
+phone light ok   budget removed 
+phone light ok   budget gone 
+wide light ok   undo budget 
+small light ok   undo budget 
+phone dark ok   undo budget 
+phone light ok   undo budget 
+small light ok   menu opens and stays 
+small light ok   hold does not open the entry 
+wide light ok   menu opens and stays 
+wide light ok   hold does not open the entry 
+phone light ok   menu opens and stays 
+phone dark ok   menu opens and stays 
+phone light ok   hold does not open the entry 
+phone dark ok   hold does not open the entry 
+small light ok   edit opens 
+wide light ok   edit opens 
+phone light ok   edit opens 
+phone dark ok   edit opens 
+wide light ok   edit saved 
+wide light ok   no copy made 
+wide light ok   budget follows the edit 
+small light ok   edit saved 
+small light ok   no copy made 
+small light ok   budget follows the edit 
+phone light ok   edit saved 
+phone light ok   no copy made 
+phone light ok   budget follows the edit 
+phone dark ok   edit saved 
+phone dark ok   no copy made 
+phone dark ok   budget follows the edit 
+wide light ok   deleted 
+wide light ok   entry gone 
+wide light ok   budget gets it back 
+small light ok   deleted 
+small light ok   entry gone 
+small light ok   budget gets it back 
+phone light ok   deleted 
+phone light ok   entry gone 
+phone light ok   budget gets it back 
+phone dark ok   deleted 
+phone dark ok   entry gone 
+phone dark ok   budget gets it back 
+wide light ok   undo entry 
+small light ok   undo entry 
+phone light ok   undo entry 
+phone dark ok   undo entry 
+wide light ok   Escape closes the menu 
+small light ok   Escape closes the menu 
+phone light ok   Escape closes the menu 
+phone dark ok   Escape closes the menu 
+wide light ok   tap outside closes the menu 
+wide light ok   a tap still opens it 
+small light ok   tap outside closes the menu 
+small light ok   a tap still opens it 
+wide light ok   right-click works 
+phone light ok   tap outside closes the menu 
+phone light ok   a tap still opens it 
+phone dark ok   tap outside closes the menu 
+phone dark ok   a tap still opens it 
+wide light ok   says what is left 
+wide light ok   entry added 
+small light ok   says what is left 
+small light ok   entry added 
+phone light ok   says what is left 
+phone light ok   entry added 
+phone dark ok   says what is left 
+phone dark ok   entry added 
+wide light ok   asks for the budget 
+small light ok   asks for the budget 
+phone light ok   asks for the budget 
+phone dark ok   asks for the budget 
+wide light ok   nothing saved yet 
+wide light ok   entry still there 
+wide light ok   Escape goes back, not away 
+wide light ok   still nothing saved 
+small light ok   nothing saved yet 
+wide light ok   empty budget is refused 
+wide light ok   shows what would be left 
+small light ok   entry still there 
+small light ok   Escape goes back, not away 
+small light ok   still nothing saved 
+phone light ok   nothing saved yet 
+phone dark ok   nothing saved yet 
+phone light ok   entry still there 
+phone light ok   Escape goes back, not away 
+phone dark ok   entry still there 
+phone light ok   still nothing saved 
+phone dark ok   Escape goes back, not away 
+small light ok   empty budget is refused 
+phone dark ok   still nothing saved 
+small light ok   shows what would be left 
+phone light ok   empty budget is refused 
+phone light ok   shows what would be left 
+phone dark ok   empty budget is refused 
+phone dark ok   shows what would be left 
+wide light ok   left after both 
+wide light ok   entry and budget saved 
+small light ok   left after both 
+small light ok   entry and budget saved 
+wide light ok   entry in last month GH₵ 60.00 left for Health in November 2026
+phone light ok   left after both 
+phone light ok   entry and budget saved 
+phone dark ok   left after both 
+phone dark ok   entry and budget saved 
+small light ok   entry in last month GH₵ 60.00 left for Health in November 2026
+phone light ok   entry in last month GH₵ 60.00 left for Health in November 2026
+phone dark ok   entry in last month GH₵ 60.00 left for Health in November 2026
+wide light ok   moving asks too 
+wide light ok   over 
+small light ok   moving asks too 
+wide light ok   old entry saved, no budget asked 
+phone light ok   moving asks too 
+phone dark ok   moving asks too 
+small light ok   over 
+wide light ok   money in saves straight away 
+phone light ok   over 
+phone dark ok   over 
+small light ok   old entry saved, no budget asked 
+phone light ok   old entry saved, no budget asked 
+phone dark ok   old entry saved, no budget asked 
+small light ok   money in saves straight away 
+phone light ok   money in saves straight away 
+phone dark ok   money in saves straight away 
+wide light ok   Home opens Budgets 
+small light ok   Home opens Budgets 
+phone light ok   Home opens Budgets 
+phone dark ok   Home opens Budgets 
+wide light ok   kept after a reload 
+wide light done
+small light ok   kept after a reload 
+small light done
+phone light ok   kept after a reload 
+phone light done
+phone dark ok   kept after a reload 
+phone dark done
+done
