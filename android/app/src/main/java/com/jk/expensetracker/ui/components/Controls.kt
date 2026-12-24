@@ -285,10 +285,10 @@ fun GlassField(
     )
 }
 
-/** An amount to type, as big as it deserves. An amount that is there from the start is selected, so typing replaces it. */
+/** An amount to type, as big as it deserves. [replace] selects what is there at the start, so typing replaces it. */
 @Composable
-fun AmountCard(amount: String, symbol: String, error: String?, focus: FocusRequester, label: String? = null, onChange: (String) -> Unit) {
-    var typed by remember { mutableStateOf(TextFieldValue(amount, TextRange(0, amount.length))) }
+fun AmountCard(amount: String, symbol: String, error: String?, focus: FocusRequester, label: String? = null, replace: Boolean = false, onChange: (String) -> Unit) {
+    var typed by remember { mutableStateOf(TextFieldValue(amount, TextRange(if (replace) 0 else amount.length, amount.length))) }
     if (typed.text != amount) typed = TextFieldValue(amount, TextRange(amount.length))
     SectionCard {
         if (label != null) Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)

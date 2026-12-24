@@ -62,7 +62,7 @@ fun CategoryBudgetScreen(vm: AppViewModel, categoryId: String, onBack: () -> Uni
             if (entry == null && c.budgetMinor > 0) QuietButton("Remove", { vm.removeBudget(c); onBack() }, color = MaterialTheme.colorScheme.error)
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            AmountCard(amount, Money.symbol(cur), error, focus, label = "Each month") { amount = it; error = null }
+            AmountCard(amount, Money.symbol(cur), error, focus, label = "Each month", replace = true) { amount = it; error = null }
 
             val typed = Money.parse(amount)
             val left = (typed ?: 0L) - spent - (entry?.amountMinor ?: 0L)
