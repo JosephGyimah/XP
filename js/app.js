@@ -375,7 +375,7 @@
     const most = Object.entries(cats).sort((a, b) => b[1] - a[1]);
     const lead = (parseDay(day(1)).getDay() + 6) % 7, wk = i => new Date(2024, 0, 1 + i).toLocaleDateString(undefined, { weekday: 'narrow' });
     card({
-      label: (R.day ? '' : 'Biggest day, ') + dayLabel(day(f)), big: money(D.v[f - 1]),
+      label: (R.day ? '' : 'Biggest day: ') + dayTitle(day(f)), big: money(D.v[f - 1]),
       line: most.length ? (most.length > 1 ? 'Mostly ' : '') + catById(most[0][0]).name : 'Nothing spent', tone: 'plain',
       chart: `<div class="cal">${[0, 1, 2, 3, 4, 5, 6].map(i => `<span>${esc(wk(i))}</span>`).join('')}${'<i></i>'.repeat(lead)}` +
         D.v.map((v, i) => `<button type="button" data-day="${i + 1}" data-l="${ET.level(v, D.top)}" class="${day(i + 1) === today() ? 'now ' : ''}${i + 1 > D.end || i + 1 < D.from ? 'later' : ''}" aria-pressed="${f === i + 1}" aria-label="${esc(`${dayLabel(day(i + 1), { day: 'numeric', month: 'long' })}: ${money(v)}`)}">${i + 1}</button>`).join('') +
