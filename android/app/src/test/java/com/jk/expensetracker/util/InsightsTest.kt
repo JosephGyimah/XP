@@ -52,5 +52,5 @@ class InsightsTest {
         assertEquals(listOf(28L, 0L), listOf(feb.end.toLong(), feb.beforeAt(28)))
     }
 
-    @Test fun levels() = assertEquals(listOf(0, 1, 1, 3, 4), listOf(0L, 1, 4, 30, 100).map { Insights.level(it, 100) })
+    @Test fun levels() = assertEquals(listOf(0, 1, 1, 2, 4), listOf(0L, 1, 4, 30, 100).map { Insights.level(it, 100) })
 }

@@ -199,6 +199,7 @@ details[open]{padding-bottom:12px}
 .part[aria-pressed=true] b{color:var(--accInk)}
 .part span{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .part small{width:2.7em;text-align:right;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+@media(max-width:380px){.part{gap:8px;font-size:15px}.part .tile{width:36px;height:36px}.part small{font-size:14px;width:2.5em}}
 #rChart .quiet{display:block;margin:4px auto -10px}
 /* days: a calendar, stronger colour for more money out */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px}

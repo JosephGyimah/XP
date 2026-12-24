@@ -332,7 +332,7 @@
     const top = Math.max(1, ...A.map(a => a.spent)), cols = `grid-template-columns:repeat(${A.length},minmax(0,1fr))`;
     card({
       label: 'Spent in ' + monthTitle(F.ym), big: money(F.spent),
-      line: P ? vsText(F.spent, P.spent, mShort(P.ym)) : '', tone: P && F.spent > P.spent ? 'over' : 'good',
+      line: P ? vsText(F.spent, P.spent, (F.ym === ymOf(today()) ? 'all of ' : '') + mShort(P.ym)) : '', tone: P && F.spent > P.spent ? 'over' : 'good',
       chart: `<div class="plot some" style="${cols}">` +
         A.map((a, i) => `<button type="button" class="mcol${i === fi ? ' sel' : ''}" data-i="${i}" aria-label="${esc(`${monthName(a.ym)}: spent ${money(a.spent)}`)}"><i style="height:${(a.spent / top) * 100}%"></i></button>`).join('') +
         `</div><div class="mlab" style="${cols}">` + A.map((a, i) => `<span class="${i === fi ? 'sel' : ''}">${A.length > 6 && i % 2 === 0 && i !== fi ? '' : esc(mShort(a.ym))}</span>`).join('') + '</div>',
@@ -363,7 +363,7 @@
         (rest.length ? `<button type="button" data-rest class="${rest.includes(picked) ? 'sel' : ''}" style="flex-grow:${restV / D.total};--c:#8a8f97" aria-label="${esc(`${rest.length} more: ${money(restV)}, ${pctOf(restV, D.total)}`)}"></button>` : '') + '</div>' +
         `<div class="parts">${shown.map(p => {
           const c = catById(p.id);
-          return `<button type="button" class="part" data-cat="${esc(p.id)}" aria-pressed="${!!picked && picked.id === p.id}">${ET.tile(c)}<b>${esc(c.name)}</b><span>${esc(whole(p.v))}</span><small>${pctOf(p.v, D.total)}</small></button>`;
+          return `<button type="button" class="part" data-cat="${esc(p.id)}" aria-pressed="${!!picked && picked.id === p.id}">${ET.tile(c)}<b>${esc(c.name)}</b><span>${esc(p.v < 1e6 ? whole(p.v) : cur()[1] + ' ' + p.v.toLocaleString(undefined, { notation: 'compact', maximumFractionDigits: 1 }))}</span><small>${pctOf(p.v, D.total)}</small></button>`;
         }).join('')}</div>` + (rest.length && !R.allCats ? `<button type="button" class="quiet" data-rest>Show ${rest.length} more</button>` : '')
     });
   };
