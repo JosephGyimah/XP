@@ -17,7 +17,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -72,8 +71,7 @@ fun EditEntryScreen(vm: AppViewModel, id: Long, onDone: () -> Unit) {
     var showText by remember { mutableStateOf(false) }
     val amountFocus = remember { FocusRequester() }
     val noteFocus = remember { FocusRequester() }
-    var amountError by remember { mutableStateOf<String?>(null) }
-    var categoryError by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
     var saved by remember { mutableStateOf(false) }
 
     LaunchedEffect(id) {
@@ -109,9 +107,8 @@ fun EditEntryScreen(vm: AppViewModel, id: Long, onDone: () -> Unit) {
     fun save() {
         val minor = Money.parse(amount)
         val out = type == TxType.EXPENSE
-        amountError = if (minor == null) "Enter an amount above zero" else null
-        categoryError = out && category == null
-        if (minor == null || categoryError) return
+        error = if (minor == null) "Enter an amount above zero" else if (out && category == null) "Pick a category" else null
+        if (minor == null || error != null) return
         // An old entry that stays where it was doesn't ask for a budget.
         val moved = original?.let { it.type != type || it.categoryId != categoryId } ?: true
         if (out && moved && category?.budgetMinor == 0L) budgetStep = true else finish(minor)
@@ -134,13 +131,10 @@ fun EditEntryScreen(vm: AppViewModel, id: Long, onDone: () -> Unit) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             GlassSwitch(
                 listOf(TxType.EXPENSE to "Money out", TxType.INCOME to "Money in"),
-                type, { if (it != type) { type = it; categoryId = null; categoryError = false } }, Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                type, { if (it != type) { type = it; categoryId = null; error = null } }, Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             )
-            AmountCard(amount, Money.symbol(cur), amountError, amountFocus) { amount = it; amountError = null }
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-                CategoryChips(cats, type, categoryId, usual) { categoryId = it; categoryError = false }
-                if (categoryError) Text("Pick a category", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-            }
+            AmountCard(amount, Money.symbol(cur), error, amountFocus) { amount = it; error = null }
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { CategoryChips(cats, type, categoryId, usual) { categoryId = it; error = null } }
             Row(Modifier.padding(horizontal = 10.dp)) {
                 QuietButton(Dates.dayLabel(date), { showDate = true })
                 if (!showNote) QuietButton("Add note", { showNote = true })
