@@ -363,7 +363,7 @@
         (rest.length ? `<button type="button" data-rest class="${rest.includes(picked) ? 'sel' : ''}" style="flex-grow:${restV / D.total};--c:#8a8f97" aria-label="${esc(`${rest.length} more: ${money(restV)}, ${pctOf(restV, D.total)}`)}"></button>` : '') + '</div>' +
         `<div class="parts">${shown.map(p => {
           const c = catById(p.id);
-          return `<button type="button" class="part" data-cat="${esc(p.id)}" aria-pressed="${!!picked && picked.id === p.id}">${ET.tile(c)}<b>${esc(c.name)}</b><span>${esc(p.v < 1e6 ? whole(p.v) : cur()[1] + ' ' + p.v.toLocaleString(undefined, { notation: 'compact', maximumFractionDigits: 1 }))}</span><small>${pctOf(p.v, D.total)}</small></button>`;
+          return `<button type="button" class="part" data-cat="${esc(p.id)}" aria-pressed="${!!picked && picked.id === p.id}">${ET.tile(c)}<b>${esc(c.name)}</b><span>${esc(p.v < 10 ? money(p.v) : p.v < 1e6 ? whole(p.v) : cur()[1] + ' ' + p.v.toLocaleString(undefined, { notation: 'compact', maximumFractionDigits: 1 }))}</span><small>${pctOf(p.v, D.total)}</small></button>`;
         }).join('')}</div>` + (rest.length && !R.allCats ? `<button type="button" class="quiet" data-rest>Show ${rest.length} more</button>` : '')
     });
   };
@@ -378,7 +378,7 @@
       label: (R.day ? '' : 'Biggest day, ') + dayLabel(day(f)), big: money(D.v[f - 1]),
       line: most.length ? (most.length > 1 ? 'Mostly ' : '') + catById(most[0][0]).name : 'Nothing spent', tone: 'plain',
       chart: `<div class="cal">${[0, 1, 2, 3, 4, 5, 6].map(i => `<span>${esc(wk(i))}</span>`).join('')}${'<i></i>'.repeat(lead)}` +
-        D.v.map((v, i) => `<button type="button" data-day="${i + 1}" data-l="${ET.level(v, D.top)}" class="${day(i + 1) === today() ? 'now ' : ''}${i + 1 > D.end ? 'later' : ''}" aria-pressed="${f === i + 1}" aria-label="${esc(`${dayLabel(day(i + 1), { day: 'numeric', month: 'long' })}: ${money(v)}`)}">${i + 1}</button>`).join('') +
+        D.v.map((v, i) => `<button type="button" data-day="${i + 1}" data-l="${ET.level(v, D.top)}" class="${day(i + 1) === today() ? 'now ' : ''}${i + 1 > D.end || i + 1 < D.from ? 'later' : ''}" aria-pressed="${f === i + 1}" aria-label="${esc(`${dayLabel(day(i + 1), { day: 'numeric', month: 'long' })}: ${money(v)}`)}">${i + 1}</button>`).join('') +
         '</div><p class="scale" aria-hidden="true">Less <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More</p>',
       pair: fig('No-spend days', `${D.none} of ${D.counted}`) + fig('Average day', money(D.average))
     });

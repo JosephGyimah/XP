@@ -51,6 +51,13 @@ import kotlin.math.abs
 /** Parts and rows shown before "Show more". */
 private const val FEW = 5
 
+/** No pesewas, unless the amount is so small that they matter. Millions are shortened so the name keeps its room. */
+private fun rowAmount(v: Long, cur: String) = when {
+    v < 1_000 -> Money.format(v, cur)
+    v < 100_000_000 -> Money.whole(v, cur)
+    else -> Money.short(v, cur)
+}
+
 private fun nameOf(c: Category?) = c?.name ?: "Uncategorised"
 
 @Composable
@@ -99,7 +106,7 @@ internal fun CategoriesChart(txs: List<Tx>, month: String, cats: List<Category>,
                     nameOf(byId[p.id]), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = if (i == chosen) warnColor() else MaterialTheme.colorScheme.onSurface,
                 )
-                Text(if (p.value < 100_000_000) Money.whole(p.value, cur) else Money.short(p.value, cur), style = MaterialTheme.typography.titleSmall)
+                Text(rowAmount(p.value, cur), style = MaterialTheme.typography.titleSmall)
                 Text(
                     Insights.percent(p.value, split.total), Modifier.width(46.dp), textAlign = TextAlign.End,
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
