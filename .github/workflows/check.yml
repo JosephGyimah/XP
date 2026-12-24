@@ -1,0 +1,73 @@
+name: Check budgets
+on:
+  push:
+    branches: [budgets-check]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        working-directory: android
+        run: |
+          chmod +x gradlew; mkdir -p ../got
+          ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest testDebugUnitTest > ../got/build-full.txt 2>&1; code=$?
+          grep -E "^e:|^w:|BUILD|FAILED|rror" ../got/build-full.txt > ../got/build.txt; tail -40 ../got/build-full.txt >> ../got/build.txt; rm ../got/build-full.txt
+          cp app/build/outputs/apk/debug/app-debug.apk ../got/xp-budgets-preview.apk; cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk ../got/test.apk; exit $code
+        shell: bash {0}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: apks, path: got }
+      - if: always()
+        run: |
+          rm -f got/test.apk
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan budgets-shots-apk; git rm -rfq --cached . ; git add -f got; git commit -qm "Preview"; git push -f origin budgets-shots-apk
+  phone:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { mode: [light, dark, small] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apks, path: apks }
+      - name: Allow KVM and get the released app
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          mkdir -p out; gh release download android-latest -p expense-tracker.apk -D apks
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash check/run.sh ${{ matrix.mode }}
+      - if: always()
+        run: |
+          sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
+          cd out; for f in shots/*.png; do convert "$f" -resize 540x -quality 88 "${f%.png}.jpg" && rm "$f"; done
+          cd ..; mkdir -p got; mv out/* got/
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan budgets-shots-${{ matrix.mode }}; git rm -rfq --cached . ; git add -f got; git commit -qm "Screens"; git push -f origin budgets-shots-${{ matrix.mode }}
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p got; python3 -m http.server 8123 >/dev/null 2>&1 &
+          npm i --no-save --silent playwright-core@1.49.1
+          node check/web.js 2>&1 | tee got/log.txt
+      - if: always()
+        run: |
+          rm -rf node_modules
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan budgets-shots-web; git rm -rfq --cached . ; git add -f got; git commit -qm "Screens"; git push -f origin budgets-shots-web
