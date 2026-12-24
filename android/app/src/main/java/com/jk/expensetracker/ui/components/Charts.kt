@@ -248,7 +248,7 @@ fun DayCalendar(days: Insights.Days, lead: Int, weekdays: List<String>, today: I
                     val d = week.getOrNull(i) ?: 0
                     if (d < 1) { Spacer(Modifier.weight(1f)); return@repeat }
                     val level = Insights.level(days.values[d - 1], days.top)
-                    val later = d > days.end
+                    val later = d > days.end || d < days.from // not counted
                     val shape = RoundedCornerShape(12.dp)
                     Box(
                         Modifier.weight(1f).height(38.dp).clip(shape)
