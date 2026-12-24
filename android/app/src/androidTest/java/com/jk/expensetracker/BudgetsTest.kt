@@ -45,6 +45,13 @@ class BudgetsTest {
     private fun eq(what: String, got: Any?, want: Any?) { if (got != want) { shot("STOPPED"); error("$what: got $got, want $want") }; step("ok  $what") }
     private fun type(t: String) { Thread.sleep(900); ins.sendStringSync(t); Thread.sleep(300) }
 
+    /** Opens the full category list, closing the keyboard first where it hides "More". */
+    private fun showAll(name: String) {
+        if (d.hasObject(By.text(name))) return
+        if (!d.hasObject(By.text("More"))) { d.pressBack(); Thread.sleep(900) }
+        tap("More")
+    }
+
     private val month get() = Dates.thisMonth()
     private fun all() = runBlocking { db.txs().all() }
     private fun byNote(note: String) = all().filter { it.note == note }
@@ -85,6 +92,7 @@ class BudgetsTest {
 
     @Test fun flows() {
         File(files, "steps.txt").writeText("")
+        androidx.test.uiautomator.Configurator.getInstance().waitForIdleTimeout = 1500 // messages are gone after 4 seconds
         eq("entries and budgets are the same after the update", fingerprint(), File(files, "before.txt").readText())
         ins.targetContext.startActivity(Intent(ins.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         d.wait(Until.hasObject(By.text("Home")), 20000); shot("home")
@@ -113,12 +121,12 @@ class BudgetsTest {
         tap(By.desc("Add entry")); type("45.50"); tap("Save"); sees("Pick a category"); shot("pick-category")
         eq("nothing saved without a category", all().size, count - 1)
         val before = budget("food") - spent("food")
-        tap("Food"); tap("Save"); sees("${Money.format(before - 4550, "GHS")} left for Food"); shot("saved-with-budget")
+        tap("Food"); tap("Save"); shot("just-saved"); sees("${Money.format(before - 4550, "GHS")} left for Food"); shot("saved-with-budget")
         eq("one entry added", all().size, count)
         tap("Budgets"); sees(By.text("${Money.whole(before - 4550, "GHS")} left"), "Food row shows what is left"); shot("budgets-after")
 
         // money out, category has no budget
-        tap(By.desc("Add entry")); type("45.50"); if (!d.hasObject(By.text("Gym"))) tap("More"); tap("Gym")
+        tap(By.desc("Add entry")); type("45.50"); showAll("Gym"); tap("Gym")
         tap("Add note"); type("Day pass"); shot("new-entry"); tap("Save"); sees("Gym budget"); shot("budget-first")
         eq("nothing saved yet", listOf(byNote("Day pass").size, budget("gym-x").toInt()), listOf(0, 0))
         tap(By.pkg("com.jk.expensetracker").desc("Back")); sees("New entry"); sees(By.text("45.50"), "amount still there after going back"); sees(By.text("Day pass"), "note still there"); shot("back-to-entry")
@@ -136,10 +144,10 @@ class BudgetsTest {
         // the budget rows
         on(By.text("Gym")) { it.longClick() }; sees("Edit budget"); shot("hold-budget"); tap("Remove budget"); sees("Gym budget removed"); eq("budget removed, entry kept", listOf(budget("gym-x"), byNote("Day pass").size.toLong()), listOf(0L, 1L))
         tap("Undo"); Thread.sleep(600); eq("Undo brings the budget back", budget("gym-x"), 20000L)
-        tap("Gym"); sees("Gym budget"); shot("budget-page"); on(By.desc("Each month")) { it.text = "40" }; sees("${Money.format(550, "GHS")} over"); tap("Save"); sees(By.text("${Money.whole(550, "GHS")} over"), "going over shows"); eq("budget changed", budget("gym-x"), 4000L); shot("over")
+        tap("Gym"); sees("Gym budget"); shot("budget-page"); type("40"); sees("${Money.format(550, "GHS")} over"); tap("Save"); sees(By.text("${Money.whole(550, "GHS")} over"), "going over shows"); eq("budget changed", budget("gym-x"), 4000L); shot("over")
 
         // moving an entry to a category with no budget asks too
-        tap("Activity"); hold("Day pass"); tap("Edit"); if (!d.hasObject(By.text("Shopping"))) tap("More"); tap("Shopping"); tap("Save"); sees("Shopping budget"); type("100"); tap("Save")
+        tap("Activity"); hold("Day pass"); tap("Edit"); showAll("Shopping"); tap("Shopping"); tap("Save"); sees("Shopping budget"); type("100"); tap("Save")
         sees("${Money.format(10000 - 4550, "GHS")} left for Shopping"); eq("moved from one budget to the other", listOf(spent("gym-x"), spent("shopping")), listOf(0L, 4550L))
 
         // a text in a category with no budget
