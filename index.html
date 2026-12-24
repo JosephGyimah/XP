@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Expense tracker</title>
-<meta name="claude:search" content="A personal expense tracker and budgeting app that keeps each screen minimal. Home shows what you spent this month and what is left. Log money in and out with a category, date and note, set a monthly budget for each category, and compare past months on one simple bar chart, with a CSV download. Liquid glass look: see-through cards over soft orange and blue light, with a floating glass tab bar, like a money manager or budget planner app.">
+<meta name="claude:search" content="A personal expense tracker and budgeting app that keeps each screen minimal. Home shows what you spent this month and what is left. Log money in and out with a category, date and note, set a monthly budget for each category and see what is left after every expense, press and hold an entry to edit or delete it, and compare past months on one simple bar chart, with a CSV download. Liquid glass look: see-through cards over soft orange and blue light, with a floating glass tab bar, like a money manager or budget planner app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
@@ -103,6 +103,7 @@
   <nav id="nav" class="glass" aria-label="Sections" data-lens>
     <a href="#overview" data-icon="home">Home</a>
     <a href="#activity" data-icon="activity">Activity</a>
+    <a href="#budgets" data-icon="budgets">Budgets</a>
     <a href="#reports" data-icon="reports">Reports</a>
   </nav>
   <button id="fab" class="fab" type="button" aria-label="Add entry" data-icon="add" data-lens></button>
@@ -130,7 +131,24 @@
       <button id="fSave" class="primary">Save</button>
     </div>
   </form>
+  <form id="budForm" class="card" novalidate hidden>
+    <div class="sheetHead">
+      <button type="button" id="budBack" class="round" aria-label="Back to the entry" data-icon="back"></button>
+      <h2 id="budTitle"></h2>
+      <button type="button" id="budClose" class="round" aria-label="Close" data-icon="close"></button>
+    </div>
+    <p class="lbl">Each month</p>
+    <label class="amt"><span id="budSym">GH&#8373;</span><input id="budAmt" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Each month"></label>
+    <p class="left" id="budLeft"></p>
+    <p class="err" id="budErr"></p>
+    <div class="actions">
+      <button type="button" id="budDel" class="danger" hidden>Remove</button>
+      <button class="primary">Save</button>
+    </div>
+  </form>
 </div>
+
+<div id="menu" class="menu" hidden><div class="pop" role="menu"></div></div>
 
 <div id="toast" class="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastBtn" hidden></button></div>
 

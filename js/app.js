@@ -189,7 +189,7 @@
     }).join('') : (S.ready.m ? `<p class="empty">${S.tx.length ? 'Nothing matches.' : 'Nothing here yet. Tap + to add an entry.'}</p>` : '');
   };
 
-  // Budgets: tap a category to type its limit. Untouched categories wait behind "Show more".
+  // Budgets: what is left in each category. Tap one to change its limit. Untouched categories wait behind "Show more".
   const renderBudgets = () => {
     const T = totals();
     const left = T.budget - T.spent;
@@ -198,7 +198,6 @@
     $('#budTop').innerHTML = `<p class="lbl">${left >= 0 ? 'Left of' : 'Over'} ${esc(whole(T.budget))}${left < 0 ? ' by' : ''}</p><p class="big${left < 0 ? ' over' : ''}">${esc(money(left))}</p>` +
       (T.current && left > 0 ? `<p class="sub">${esc(money(left / days))} a day until the month ends</p>` : '');
     const box = $('#budList');
-    if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // don't pull the box away while typing
     const cats = catsOf('expense');
     const used = cats.filter(c => S.budgets[c.id] || T.byCat[c.id]).sort((a, b) => (T.byCat[b.id] || 0) - (T.byCat[a.id] || 0));
     const rest = cats.filter(c => !used.includes(c));
@@ -206,31 +205,11 @@
     box.innerHTML = shown.map(c => {
       const b = S.budgets[c.id] || 0, s = T.byCat[c.id] || 0, over = b > 0 && s > b;
       return `<button type="button" class="crow" data-c="${esc(c.id)}"${S.readOnly ? ' disabled' : ''}>${ET.tile(c)}<span><span class="ctop"><b>${esc(c.name)}</b>` +
-        `<span class="${over ? 'over' : ''}">${s || b ? esc(whole(s)) : ''}<small>${b ? ` of ${b.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : s ? '' : 'Set'}</small></span></span>${b ? bar(s, b, c.color, over) : ''}</span></button>`;
+        `<span class="${over ? 'over' : ''}">${b ? esc(whole(b - s)) + (over ? ' over' : ' left') : ''}<small>${b ? `${over ? '' : ' of'} ${b.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : s ? esc(whole(s)) + ' spent' : 'Set'}</small></span></span>${b ? bar(s, b, c.color, over) : ''}</span></button>`;
     }).join('');
     $('#budMore').hidden = shown.length === cats.length;
     $('#budMore').textContent = `Show ${rest.length} more`;
   };
-  const editBudget = row => {
-    const c = catById(row.dataset.c), b = S.budgets[c.id] || 0;
-    const el = document.createElement('label');
-    el.className = 'crow edit'; el.dataset.c = c.id;
-    el.innerHTML = `${ET.tile(c)}<b>${esc(c.name)}</b><span class="sub">${esc(cur()[1])}</span><input inputmode="decimal" autocomplete="off" placeholder="No limit" aria-label="${esc(c.name)} monthly budget" value="${b || ''}">`;
-    row.replaceWith(el);
-    const inp = el.querySelector('input');
-    inp.focus(); inp.select();
-    inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
-    inp.onblur = () => {
-      const raw = inp.value.replace(/[,\s]/g, ''), v = raw === '' ? 0 : round2(Number(raw));
-      if (!isFinite(v) || v < 0) toast('Enter a number, or leave it empty for no limit.');
-      else if (v !== b && S.store) {
-        S.budgets = { ...S.budgets }; if (v > 0) S.budgets[c.id] = v; else delete S.budgets[c.id];
-        write(S.store.saveBudget(c.id, v));
-      }
-      setTimeout(renderBudgets);
-    };
-  };
-
   const renderSettings = () => {
     const curSel = $('#cur');
     if (!curSel.options.length) curSel.innerHTML = CURRENCIES.map(c => `<option value="${c[0]}">${esc(c[1])} ${esc(c[2])}</option>`).join('');
@@ -256,11 +235,11 @@
     $('#storeInfo').textContent = where;
   };
 
-  const TABS = ['overview', 'activity', 'reports'];
+  const TABS = ['overview', 'activity', 'budgets', 'reports'];
   const renderNav = () => {
     document.querySelectorAll('#nav a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + S.route ? 'page' : 'false'));
     VIEWS.forEach(v => { $('#v-' + v).hidden = v !== S.route; });
-    // The title is the page's one choice: the month, or how many months. Budgets and Settings just have a name and a way back.
+    // The title is the page's one choice: the month, or how many months. Settings just has a name and a way back.
     const tab = TABS.includes(S.route), rep = S.route === 'reports', now = ymOf(today());
     $('#back').hidden = tab; $('#title').classList.toggle('sr', tab); $('.dock').hidden = !tab;
     $('#title').textContent = { overview: 'Home', activity: 'Activity', reports: 'Reports', budgets: 'Budgets', settings: 'Settings' }[S.route];
@@ -425,6 +404,7 @@
     $('#fNote').value = t ? t.note : '';
     $('#fDel').hidden = !t;
     $('#fErr').textContent = '';
+    $('#txForm').hidden = false; $('#budForm').hidden = true;
     $('#sheet').hidden = false;
     renderChips();
     setTimeout(() => $('#fAmt').focus(), 30);
@@ -445,19 +425,106 @@
       id: sh.edit ? sh.edit.id : newId('t'), type: sh.kind, amount, cat: sh.cat, date, month: ymOf(date),
       note: $('#fNote').value.trim().slice(0, 80), created: sh.edit ? sh.edit.created || now : now, updated: now
     };
+    // Money out comes off its category's budget, so a category without one gets it first. An old entry that stays put doesn't ask.
+    const moved = !sh.edit || sh.edit.type !== t.type || sh.edit.cat !== t.cat;
+    if (t.type === 'expense' && moved && !S.budgets[t.cat]) {
+      if (!S.ready.b) return err('Still loading your budgets. Try again in a moment.');
+      return openBudget(t.cat, t);
+    }
+    finishEntry(t);
+  };
+
+  const finishEntry = t => {
     const wasEdit = !!sh.edit;
     write(S.store.saveTx(t));
     closeSheet();
-    if (t.month !== S.ym) toast(`Saved in ${monthName(t.month)}`, 'Show', () => { S.ym = t.month; subMonth(); });
-    else toast(wasEdit ? 'Entry updated' : 'Entry saved');
+    const away = t.month !== S.ym, place = away ? ` in ${monthName(t.month)}` : '', b = t.type === 'expense' ? S.budgets[t.cat] || 0 : 0;
+    const say = msg => away ? toast(msg, 'Show', () => { S.ym = t.month; subMonth(); }) : toast(msg);
+    if (!b) return say(away ? 'Saved' + place : wasEdit ? 'Entry updated' : 'Entry saved');
+    monthList(t.month).then(list => {
+      if (!list) return say('Saved' + place);
+      const left = round2(b - spentIn(list, t.cat, t.id) - t.amount), name = catById(t.cat).name;
+      say(left >= 0 ? `${money(left)} left for ${name}${place}` : `${money(left)} over your ${name} budget${place}`);
+    });
+  };
+
+  /* ---------- one category's budget: opened from Budgets, or on the way to saving an entry ---------- */
+  const spentIn = (list, cat, exceptId) => list.reduce((a, t) => a + (t.type === 'expense' && t.cat === cat && t.id !== exceptId ? t.amount : 0), 0);
+  // Every entry of one month, or null if it can't be read in time.
+  const monthList = ym => ym === S.ym && S.ready.m ? Promise.resolve(S.tx) : new Promise(done => {
+    let off = null;
+    const end = list => { done(list && list.map(normTx).filter(Boolean)); setTimeout(() => off && off()); };
+    off = S.store.onMonth(ym, (list, meta) => { if (!meta || meta.fromCache === false) end(list); });
+    setTimeout(() => end(null), 4000);
+  });
+  const bf = { cat: null, entry: null, spent: 0 };
+  const typedBudget = () => { const v = round2(Number($('#budAmt').value.replace(/[,\s]/g, ''))); return isFinite(v) && v > 0 && v < 1e10 ? v : 0; };
+  const renderBudLeft = () => {
+    const v = typedBudget(), e = bf.entry, left = round2(v - bf.spent - (e ? e.amount : 0));
+    $('#budLeft').textContent = e && !v ? `Set a budget first. This ${money(e.amount)} comes off it.`
+      : v && (e || bf.spent) ? `${money(left)} ${left >= 0 ? 'left' : 'over'}${e ? ' after this entry' : ''}` : '';
+    $('#budLeft').classList.toggle('over', !!v && left < 0);
+  };
+  const openBudget = (cat, entry) => {
+    const b = S.budgets[cat] || 0;
+    Object.assign(bf, { cat, entry: entry || null, spent: 0 });
+    $('#txForm').hidden = true; $('#budForm').hidden = false; $('#sheet').hidden = false;
+    $('#budBack').hidden = !entry; $('#budClose').hidden = !!entry; $('#budDel').hidden = !!entry || !b;
+    $('#budTitle').textContent = catById(cat).name + ' budget'; $('#budSym').textContent = cur()[1];
+    $('#budAmt').value = b || ''; $('#budErr').textContent = '';
+    renderBudLeft();
+    monthList(entry ? entry.month : S.ym).then(list => {
+      if (!list || bf.cat !== cat || bf.entry !== (entry || null)) return;
+      bf.spent = spentIn(list, cat, entry && entry.id); renderBudLeft();
+    });
+    setTimeout(() => $('#budAmt').focus(), 30);
+  };
+  // Back from a budget that an entry was waiting for: the entry is still there, as typed. Nothing was saved.
+  const backToEntry = () => { $('#budForm').hidden = true; $('#txForm').hidden = false; $('#fAmt').focus(); };
+  const leaveSheet = () => { if (!$('#budForm').hidden && bf.entry) backToEntry(); else closeSheet(); };
+  const setBudget = (cat, v) => {
+    S.budgets = { ...S.budgets }; if (v > 0) S.budgets[cat] = v; else delete S.budgets[cat];
+    write(S.store.saveBudget(cat, v)); renderAll();
+  };
+  const removeBudget = cat => {
+    const was = S.budgets[cat];
+    setBudget(cat, 0);
+    toast(`${catById(cat).name} budget removed`, 'Undo', () => setBudget(cat, was));
+  };
+  const saveBudgetForm = () => {
+    const v = typedBudget();
+    if (!v) { $('#budErr').textContent = 'Enter an amount above zero.'; return; }
+    setBudget(bf.cat, v);
+    if (bf.entry) finishEntry(bf.entry); else closeSheet();
+  };
+
+  /* ---------- press and hold a row ---------- */
+  const deleteEntry = t => {
+    write(S.store.deleteTx(t));
+    toast('Entry deleted', 'Undo', () => write(S.store.saveTx(t)));
+  };
+  const closeMenu = () => { $('#menu').hidden = true; };
+  const openMenu = row => {
+    if (!$('#menu').hidden || !$('#sheet').hidden) return;
+    const t = row.dataset.id && S.tx.find(x => x.id === row.dataset.id), cat = row.dataset.c;
+    if (!t && !(cat && S.budgets[cat])) return;
+    const items = t ? [['edit', 'Edit', () => openSheet(t)], ['del', 'Delete', () => deleteEntry(t)]]
+      : [['edit', 'Edit budget', () => openBudget(cat)], ['del', 'Remove budget', () => removeBudget(cat)]];
+    const pop = $('#menu .pop'), r = row.getBoundingClientRect();
+    pop.innerHTML = items.map(([i, l]) => `<button type="button" role="menuitem"${i === 'del' ? ' class="over"' : ''}>${ET.icon(i)}${l}</button>`).join('');
+    pop.querySelectorAll('button').forEach((b, i) => { b.onclick = () => { closeMenu(); items[i][2](); }; });
+    $('#menu').hidden = false;
+    pop.style.left = Math.min(r.left + 54, innerWidth - pop.offsetWidth - 12) + 'px';
+    pop.style.top = (r.bottom + pop.offsetHeight + 8 > innerHeight ? Math.max(8, r.top - pop.offsetHeight) : r.bottom) + 'px';
+    pop.querySelector('button').focus({ preventScroll: true });
+    if (navigator.vibrate) navigator.vibrate(12);
   };
 
   const deleteFromSheet = () => {
     const t = sh.edit;
     if (!t) return;
-    write(S.store.deleteTx(t));
     closeSheet();
-    toast('Entry deleted', 'Undo', () => write(S.store.saveTx(t)));
+    deleteEntry(t);
   };
 
   /* ---------- settings actions ---------- */
@@ -496,6 +563,7 @@
     const h = location.hash.slice(1);
     S.route = VIEWS.includes(h) ? h : 'overview';
     S.allBuds = false;
+    closeMenu();
     syncRange();
     if (S.route === 'settings' && noteKind === 'migrate') note('');
     renderAll();
@@ -510,9 +578,35 @@
     if (row) { const t = S.tx.find(x => x.id === row.dataset.id); if (t && !S.readOnly) openSheet(t); }
   });
 
-  $('#closeSheet').onclick = closeSheet;
-  $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+  // Press and hold (or right-click) a row for its options. The tap that ends a hold doesn't count as a tap.
+  const holdRow = e => S.readOnly ? null : e.target.closest('.tx,#budList .crow');
+  let holdT = 0, held = false, from = [0, 0];
+  const stopHold = () => clearTimeout(holdT);
+  document.addEventListener('pointerdown', e => {
+    held = false; stopHold();
+    const row = e.button === 0 && holdRow(e);
+    if (!row) return;
+    from = [e.clientX, e.clientY];
+    holdT = setTimeout(() => { held = true; openMenu(row); }, 450);
+  });
+  document.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 8) stopHold(); });
+  ['pointerup', 'pointercancel', 'scroll'].forEach(n => document.addEventListener(n, stopHold, true));
+  document.addEventListener('click', e => { if (held) { held = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('contextmenu', e => {
+    const row = holdRow(e);
+    if (row) { e.preventDefault(); stopHold(); openMenu(row); } else if (e.target.closest('#menu')) e.preventDefault();
+  });
+  $('#menu').addEventListener('click', e => { if (e.target.id === 'menu') closeMenu(); });
+
+  $('#closeSheet').onclick = closeSheet; $('#budClose').onclick = closeSheet; $('#budBack').onclick = backToEntry;
+  $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') leaveSheet(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!$('#menu').hidden) closeMenu(); else if (!$('#sheet').hidden) leaveSheet();
+  });
+  $('#budForm').addEventListener('submit', e => { e.preventDefault(); saveBudgetForm(); });
+  $('#budAmt').addEventListener('input', () => { $('#budErr').textContent = ''; renderBudLeft(); });
+  $('#budDel').onclick = () => { closeSheet(); removeBudget(bf.cat); };
   $('#kindSeg').onclick = e => { const b = e.target.closest('button'); if (b) { sh.kind = b.dataset.k; sh.all = false; renderChips(); } };
   $('#fCats').onclick = e => { const b = e.target.closest('button'); if (b) { if (b.dataset.more !== undefined) sh.all = true; else sh.cat = b.dataset.c; renderChips(); } };
   $('#txForm').addEventListener('submit', e => { e.preventDefault(); saveSheet(); });
@@ -549,7 +643,7 @@
   $('#q').addEventListener('input', e => { S.f.q = e.target.value; renderActivity(); });
   $('#typeSeg').onclick = e => { const b = e.target.closest('button'); if (b) { S.f.type = b.dataset.t; renderActivity(); } };
 
-  $('#budList').onclick = e => { const row = e.target.closest('button.crow'); if (row && S.store) editBudget(row); };
+  $('#budList').onclick = e => { const row = e.target.closest('button.crow'); if (row && S.store) openBudget(row.dataset.c); };
   $('#budMore').onclick = () => { S.allBuds = true; renderBudgets(); };
 
   $('#cur').onchange = e => saveSettings({ ...S.settings, currency: e.target.value });
