@@ -205,7 +205,7 @@
     box.innerHTML = shown.map(c => {
       const b = S.budgets[c.id] || 0, s = T.byCat[c.id] || 0, over = b > 0 && s > b;
       return `<button type="button" class="crow" data-c="${esc(c.id)}"${S.readOnly ? ' disabled' : ''}>${ET.tile(c)}<span><span class="ctop"><b>${esc(c.name)}</b>` +
-        `<span class="${over ? 'over' : ''}">${b ? esc(whole(b - s)) + (over ? ' over' : ' left') : ''}<small>${b ? `${over ? '' : ' of'} ${b.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : s ? esc(whole(s)) + ' spent' : 'Set'}</small></span></span>${b ? bar(s, b, c.color, over) : ''}</span></button>`;
+        `<span class="${over ? 'over' : ''}">${b ? esc(whole(b - s)) + (over ? ' over' : ' left') : ''}<small${b ? ' class="of"' : ''}>${b ? `${over ? '' : ' of'} ${b.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : s ? esc(whole(s)) + ' spent' : 'Set'}</small></span></span>${b ? bar(s, b, c.color, over) : ''}</span></button>`;
     }).join('');
     $('#budMore').hidden = shown.length === cats.length;
     $('#budMore').textContent = `Show ${rest.length} more`;
@@ -404,7 +404,7 @@
     $('#fNote').value = t ? t.note : '';
     $('#fDel').hidden = !t;
     $('#fErr').textContent = '';
-    $('#txForm').hidden = false; $('#budForm').hidden = true;
+    $('#txForm').hidden = false; $('#budForm').hidden = true; $('#toast').hidden = true;
     $('#sheet').hidden = false;
     renderChips();
     setTimeout(() => $('#fAmt').focus(), 30);
@@ -468,7 +468,7 @@
   const openBudget = (cat, entry) => {
     const b = S.budgets[cat] || 0;
     Object.assign(bf, { cat, entry: entry || null, spent: 0 });
-    $('#txForm').hidden = true; $('#budForm').hidden = false; $('#sheet').hidden = false;
+    $('#txForm').hidden = true; $('#budForm').hidden = false; $('#sheet').hidden = false; $('#toast').hidden = true;
     $('#budBack').hidden = !entry; $('#budClose').hidden = !!entry; $('#budDel').hidden = !!entry || !b;
     $('#budTitle').textContent = catById(cat).name + ' budget'; $('#budSym').textContent = cur()[1];
     $('#budAmt').value = b || ''; $('#budErr').textContent = '';
