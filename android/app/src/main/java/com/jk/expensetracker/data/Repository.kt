@@ -73,6 +73,17 @@ class Repository(private val db: AppDatabase, val prefs: Prefs, val sync: CloudS
         db.categories().upsert(c)
         sync.pushCategory(c)
     }
+
+    suspend fun getCategory(id: String): Category? = db.categories().get(id)
+
+    /** 0 removes the budget. */
+    suspend fun setBudget(categoryId: String, minor: Long) {
+        db.categories().get(categoryId)?.let { saveCategory(it.copy(budgetMinor = minor)) }
+    }
+
+    /** Money out in a category in one month (yyyy-MM). [exceptId] leaves one entry out, e.g. the one being edited. */
+    suspend fun spentIn(categoryId: String, month: String, exceptId: Long = 0): Long = db.txs().spentIn(categoryId, month, exceptId)
+
     suspend fun nextCategorySort(): Int = db.categories().maxSort() + 1
 
     suspend fun deleteCategory(id: String) {

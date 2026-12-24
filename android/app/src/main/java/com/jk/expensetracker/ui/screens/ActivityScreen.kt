@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -37,7 +38,7 @@ import com.jk.expensetracker.ui.components.XpIcons
 import com.jk.expensetracker.util.Dates
 import com.jk.expensetracker.util.Money
 
-/** The month's entries, and nothing else until you tap search. */
+/** The month's entries, and nothing else until you tap search. Hold an entry to edit or delete it. */
 @Composable
 fun ActivityScreen(vm: AppViewModel, onOpenTx: (Long) -> Unit) {
     val month by vm.month.collectAsStateWithLifecycle()
@@ -84,7 +85,7 @@ fun ActivityScreen(vm: AppViewModel, onOpenTx: (Long) -> Unit) {
                     Text(Dates.dayLabel(date), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = dim)
                     if (out > 0 && list.size > 1) Text(Money.format(out, cur), style = MaterialTheme.typography.labelLarge, color = dim)
                 }
-                list.forEach { t -> TxRow(t, catById[t.categoryId], cur) { onOpenTx(t.id) } }
+                list.forEach { t -> key(t.id) { TxRow(t, catById[t.categoryId], cur, onEdit = { onOpenTx(t.id) }, onDelete = { vm.deleteTx(t) }) } }
             }
         }
     }

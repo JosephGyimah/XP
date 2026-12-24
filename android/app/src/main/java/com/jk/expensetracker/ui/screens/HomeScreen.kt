@@ -1,5 +1,6 @@
 package com.jk.expensetracker.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jk.expensetracker.data.Category
@@ -63,7 +66,7 @@ fun HomeScreen(vm: AppViewModel, onReview: () -> Unit, onSubscriptions: () -> Un
 
         SectionCard(pad = 12.dp) {
             LinkRow("Budgets", if (budget > 0 || top.isNotEmpty()) null else "Set one", onClick = onBudgets)
-            top.forEach { (c, spent) -> TopRow(c, spent, top.first().second, cur) }
+            top.forEach { (c, spent) -> TopRow(c, spent, top.first().second, cur, onBudgets) }
         }
     }
 }
@@ -92,10 +95,10 @@ private fun SpentCard(spent: Long, budget: Long, cur: String) {
 }
 
 @Composable
-private fun TopRow(c: Category?, spent: Long, most: Long, cur: String) {
+private fun TopRow(c: Category?, spent: Long, most: Long, cur: String, onClick: () -> Unit) {
     val limit = c?.budgetMinor ?: 0L
     val over = limit in 1L until spent
-    Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = "Budgets", onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         CategoryTile(c)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {

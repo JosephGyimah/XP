@@ -17,16 +17,19 @@ import com.jk.expensetracker.util.Dates
 import com.jk.expensetracker.util.Money
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import kotlin.math.abs
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppViewModel(application: Application) : AndroidViewModel(application) {
@@ -71,13 +74,49 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     suspend fun getTx(id: Long): Tx? = repo.getTx(id)
 
-    fun saveTx(tx: Tx) = viewModelScope.launch { repo.saveTx(tx) }
-    fun deleteTx(tx: Tx) = viewModelScope.launch { repo.deleteTx(tx.id) }
-    fun restoreTx(tx: Tx) = viewModelScope.launch { repo.restoreTx(tx) }
+    /** Saves an entry. [newBudget] is the category's first budget, when the user just set one for this entry. */
+    fun saveTx(tx: Tx, newBudget: Long? = null) = viewModelScope.launch {
+        firstBudget(tx.categoryId, newBudget)
+        repo.saveTx(tx)
+        sayWhatIsLeft(tx)
+    }
+
+    fun deleteTx(tx: Tx) = viewModelScope.launch {
+        repo.deleteTx(tx.id)
+        _notes.send(Note("Entry deleted") { viewModelScope.launch { repo.restoreTx(tx) } })
+    }
+
+    /** Money out in a category in one month, leaving out entry [exceptId]. */
+    suspend fun spentIn(categoryId: String, month: String, exceptId: Long): Long = repo.spentIn(categoryId, month, exceptId)
+
+    private suspend fun firstBudget(categoryId: String?, minor: Long?) {
+        if (categoryId != null && minor != null) repo.setBudget(categoryId, minor)
+    }
+
+    /** After money out: "GH\u20B5154.50 left for Food". */
+    private suspend fun sayWhatIsLeft(tx: Tx) {
+        val c = tx.categoryId?.let { repo.getCategory(it) } ?: return
+        if (tx.type != TxType.EXPENSE || c.budgetMinor <= 0) return
+        val left = c.budgetMinor - repo.spentIn(c.id, tx.month)
+        val amount = Money.format(abs(left), currency.value)
+        val month = if (tx.month == Dates.thisMonth()) "" else " in " + Dates.monthTitle(tx.month)
+        _notes.send(Note(if (left >= 0) "$amount left for ${c.name}$month" else "$amount over your ${c.name} budget$month"))
+    }
+
+    // ---- short messages at the bottom of the screen ----
+
+    class Note(val text: String, val undo: (() -> Unit)? = null)
+
+    private val _notes = Channel<Note>(Channel.BUFFERED)
+    val notes = _notes.receiveAsFlow()
 
     // ---- review ----
 
-    fun confirm(tx: Tx, categoryId: String?, type: String) = viewModelScope.launch { repo.confirm(tx, categoryId, type) }
+    fun confirm(tx: Tx, categoryId: String?, type: String, newBudget: Long? = null) = viewModelScope.launch {
+        firstBudget(categoryId, newBudget)
+        repo.confirm(tx, categoryId, type)
+        sayWhatIsLeft(tx.copy(categoryId = categoryId, type = type))
+    }
     fun dismiss(tx: Tx) = viewModelScope.launch { repo.dismiss(tx) }
     fun confirmAll() = viewModelScope.launch { repo.confirmAllPending() }
 
@@ -97,7 +136,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         repo.saveCategory(Category(id = id, name = name.trim(), kind = kind, color = color, sort = repo.nextCategorySort()))
     }
     fun deleteCategory(id: String) = viewModelScope.launch { repo.deleteCategory(id) }
-    fun setBudget(c: Category, minor: Long) = saveCategory(c.copy(budgetMinor = minor))
+    fun setBudget(c: Category, minor: Long) = viewModelScope.launch { repo.setBudget(c.id, minor) }
+    fun removeBudget(c: Category) = viewModelScope.launch {
+        repo.setBudget(c.id, 0)
+        _notes.send(Note("${c.name} budget removed") { setBudget(c, c.budgetMinor) })
+    }
 
     // ---- settings ----
 

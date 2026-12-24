@@ -1,5 +1,6 @@
 package com.jk.expensetracker.ui
 
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -30,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -45,7 +45,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.jk.expensetracker.data.Tx
 import com.jk.expensetracker.ui.components.AddButton
 import com.jk.expensetracker.ui.components.GlassTabBar
 import com.jk.expensetracker.ui.components.TabBarSpace
@@ -57,6 +56,7 @@ import com.jk.expensetracker.ui.glass.glassSource
 import com.jk.expensetracker.ui.glass.rememberGlassBackdrop
 import com.jk.expensetracker.ui.screens.ActivityScreen
 import com.jk.expensetracker.ui.screens.BudgetsScreen
+import com.jk.expensetracker.ui.screens.CategoryBudgetScreen
 import com.jk.expensetracker.ui.screens.EditEntryScreen
 import com.jk.expensetracker.ui.screens.HomeScreen
 import com.jk.expensetracker.ui.screens.ReportsScreen
@@ -68,6 +68,7 @@ import kotlinx.coroutines.launch
 private val tabs = listOf(
     TabItem("home", "Home", XpIcons.Home),
     TabItem("activity", "Activity", XpIcons.Activity),
+    TabItem("budgets", "Budgets", XpIcons.Budgets),
     TabItem("reports", "Reports", XpIcons.Reports),
 )
 
@@ -85,7 +86,6 @@ private fun NavHostController.openTab(route: String) = navigate(route) {
 fun AppRoot(openTarget: String?, onOpened: () -> Unit, vm: AppViewModel = viewModel()) {
     val nav = rememberNavController()
     val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
     val tab = tabs.indexOfFirst { it.route == route }
@@ -99,17 +99,21 @@ fun AppRoot(openTarget: String?, onOpened: () -> Unit, vm: AppViewModel = viewMo
         }
     }
 
-    val onDeleted: (Tx) -> Unit = { tx ->
-        scope.launch {
-            val r = snackbar.showSnackbar("Entry deleted", actionLabel = "Undo", duration = SnackbarDuration.Short)
-            if (r == SnackbarResult.ActionPerformed) vm.restoreTx(tx)
+    // The newest message replaces the one showing.
+    LaunchedEffect(Unit) {
+        vm.notes.collect { n ->
+            snackbar.currentSnackbarData?.dismiss()
+            launch {
+                val r = snackbar.showSnackbar(n.text, actionLabel = if (n.undo != null) "Undo" else null, duration = SnackbarDuration.Short)
+                if (r == SnackbarResult.ActionPerformed) n.undo?.invoke()
+            }
         }
     }
 
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().glassSource(page)) {
             Wallpaper()
-            Pages(nav, vm, onDeleted)
+            Pages(nav, vm)
         }
 
         // Keeps the clock and battery readable while the page scrolls under them.
@@ -142,7 +146,7 @@ fun AppRoot(openTarget: String?, onOpened: () -> Unit, vm: AppViewModel = viewMo
 }
 
 @Composable
-private fun Pages(nav: NavHostController, vm: AppViewModel, onDeleted: (Tx) -> Unit) {
+private fun Pages(nav: NavHostController, vm: AppViewModel) {
     val openSubscriptions = { nav.navigate("subscriptions") { launchSingleTop = true } }
     val back: () -> Unit = { nav.popBackStack() }
 
@@ -160,13 +164,16 @@ private fun Pages(nav: NavHostController, vm: AppViewModel, onDeleted: (Tx) -> U
                 vm,
                 onReview = { nav.navigate("review") { launchSingleTop = true } },
                 onSubscriptions = openSubscriptions,
-                onBudgets = { nav.navigate("budgets") { launchSingleTop = true } },
+                onBudgets = { nav.openTab("budgets") },
                 onSettings = { nav.navigate("settings") { launchSingleTop = true } },
             )
         }
         composable("activity") { ActivityScreen(vm, onOpenTx = { id -> nav.navigate("edit?id=$id") }) }
         composable("reports") { ReportsScreen(vm) }
-        composable("budgets") { BudgetsScreen(vm, onBack = back) }
+        composable("budgets") { BudgetsScreen(vm, onOpen = { c -> nav.navigate("budget/" + Uri.encode(c.id)) { launchSingleTop = true } }) }
+        composable("budget/{category}") { entry ->
+            CategoryBudgetScreen(vm, entry.arguments?.getString("category").orEmpty(), onBack = back)
+        }
         composable("settings") { SettingsScreen(vm, onBack = back, onSubscriptions = openSubscriptions) }
         composable("subscriptions") { SubscriptionsScreen(vm, onBack = back) }
         composable("review") { ReviewScreen(vm, onBack = back) }
@@ -174,7 +181,7 @@ private fun Pages(nav: NavHostController, vm: AppViewModel, onDeleted: (Tx) -> U
             "edit?id={id}",
             arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L }),
         ) { entry ->
-            EditEntryScreen(vm, id = entry.arguments?.getLong("id") ?: 0L, onDone = back, onDeleted = onDeleted)
+            EditEntryScreen(vm, id = entry.arguments?.getLong("id") ?: 0L, onDone = back)
         }
     }
 }

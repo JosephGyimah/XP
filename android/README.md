@@ -40,7 +40,8 @@ Switching keys means uninstalling the old app first, so export your entries as C
 - `sms/SubscriptionParser.kt` spotting airtime subscription texts (pure Kotlin, tested in `SubscriptionParserTest`);
   the list lives in the `subscriptions` table and `ui/screens/SubscriptionsScreen.kt`
 - `sync/CloudSync.kt` Google sign-in and Firestore sync (on only when the build has `google-services.json`)
-- `ui/screens/` one file per screen, `ui/components/` the buttons, cards, charts and icons they share, `AppViewModel`
+- `ui/screens/` one file per screen, `ui/components/` the buttons, cards, charts and icons they share, `AppViewModel`.
+  Saving money out in a category with no budget goes through `CategoryBudgetScreen` first
 - `ui/glass/` the liquid glass: `GlassColors.kt` (colours and wallpaper) and `Glass.kt` (`frosted()` for cards, `liquidGlass()`
   for floating controls). Bent edges need Android 13, blur needs Android 12; older phones get a plain see-through look
 - `util/` money, dates, CSV

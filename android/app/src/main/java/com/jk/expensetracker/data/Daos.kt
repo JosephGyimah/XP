@@ -16,6 +16,9 @@ interface CategoryDao {
     @Query("SELECT * FROM categories ORDER BY sort, name")
     suspend fun all(): List<Category>
 
+    @Query("SELECT * FROM categories WHERE id = :id")
+    suspend fun get(id: String): Category?
+
     @Query("SELECT COUNT(*) FROM categories")
     suspend fun count(): Int
 
@@ -66,6 +69,13 @@ interface TxDao {
 
     @Query("SELECT * FROM transactions WHERE categoryId = :categoryId")
     suspend fun inCategory(categoryId: String): List<Tx>
+
+    /** Money out in one category in one month, leaving out entry [exceptId]. */
+    @Query(
+        "SELECT COALESCE(SUM(amountMinor), 0) FROM transactions WHERE status = 'confirmed' AND type = 'expense' " +
+            "AND categoryId = :categoryId AND month = :month AND id != :exceptId"
+    )
+    suspend fun spentIn(categoryId: String, month: String, exceptId: Long): Long
 
     @Query("DELETE FROM transactions WHERE uid = :uid")
     suspend fun deleteByUid(uid: String)

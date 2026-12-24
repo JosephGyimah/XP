@@ -15,11 +15,13 @@ There are two versions:
 ## Using it
 
 - **Home:** what you spent and what is left. Tap the month at the top to look at another one.
-- **Add an entry:** tap **+**, type the amount, choose a category, save.
+- **Add an entry:** tap **+**, type the amount, choose a category, save. Money out comes off that category's budget.
+  If it has no budget yet, you set one first and then the amount comes off it.
+- **Edit or delete an entry:** press and hold it in Activity. (On a computer, right-click works too.)
 - **Settings:** the round button at the top right of Home.
 - **Read your texts (Android):** Settings > Transaction texts. Turn on reading new texts, or import past ones.
   New transactions wait on Home as **texts to check**. Tap Save to keep one, or Skip to ignore it.
-- **Budgets:** tap Budgets on Home, then a category, to set its monthly amount.
+- **Budgets:** the Budgets tab shows what is left in each category. Tap one to change its monthly amount, or press and hold for more.
 - **Search:** the round button at the top right of Activity.
 - **Reports:** tap the title to compare 1, 3, 6 or 12 months. **Show more** has the details and the CSV download.
 - **Move from web to phone:** in the web app, Settings > Your data > Copy all as CSV and save it to a file. On the phone, Settings > Import and export > Import CSV.

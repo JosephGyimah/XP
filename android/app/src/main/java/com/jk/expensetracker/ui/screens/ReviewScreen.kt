@@ -1,5 +1,6 @@
 package com.jk.expensetracker.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -46,20 +48,45 @@ fun ReviewScreen(vm: AppViewModel, onBack: () -> Unit) {
     var started by remember { mutableStateOf(false) }
     LaunchedEffect(pending.size) { if (pending.isNotEmpty()) started = true else if (started) onBack() }
 
+    val tx = pending.firstOrNull()
+    // Kept up here so they are still picked after a visit to the budget step.
+    var type by rememberSaveable(tx?.id) { mutableStateOf(tx?.type ?: TxType.EXPENSE) }
+    var categoryId by rememberSaveable(tx?.id) { mutableStateOf(tx?.categoryId) }
+    var budgetStep by rememberSaveable(tx?.id) { mutableStateOf(false) }
+
+    if (tx != null && budgetStep) {
+        BackHandler { budgetStep = false }
+        CategoryBudgetScreen(
+            vm, categoryId.orEmpty(), onBack = { budgetStep = false }, entry = tx.copy(type = type, categoryId = categoryId),
+            onSave = { vm.confirm(tx, categoryId, type, it); budgetStep = false },
+        )
+        return
+    }
+
     Page(tabBar = false) {
         BackTitle(if (pending.size > 1) "${pending.size} texts to check" else "Check text", onBack) {
             if (pending.size > 1) QuietButton("Save all", { vm.confirmAll() })
         }
-        val tx = pending.firstOrNull()
         if (tx == null) Hint("Nothing to check. New Mobile Money and bank texts show up here.", Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
-        else key(tx.id) { ReviewCard(tx, cats, usual, cur, vm) }
+        else key(tx.id) {
+            ReviewCard(
+                tx, cats, usual, cur, type, categoryId,
+                onType = { type = it; categoryId = null }, onCategory = { categoryId = it }, onSkip = { vm.dismiss(tx) },
+                onSave = {
+                    // Money out comes off its category's budget, so a category without one gets it first.
+                    val noBudget = cats.firstOrNull { it.id == categoryId }?.budgetMinor == 0L
+                    if (type == TxType.EXPENSE && noBudget) budgetStep = true else vm.confirm(tx, categoryId, type)
+                },
+            )
+        }
     }
 }
 
 @Composable
-private fun ReviewCard(tx: Tx, cats: List<Category>, usual: List<String>, cur: String, vm: AppViewModel) {
-    var type by remember { mutableStateOf(tx.type) }
-    var categoryId by remember { mutableStateOf(tx.categoryId) }
+private fun ReviewCard(
+    tx: Tx, cats: List<Category>, usual: List<String>, cur: String, type: String, categoryId: String?,
+    onType: (String) -> Unit, onCategory: (String?) -> Unit, onSkip: () -> Unit, onSave: () -> Unit,
+) {
     var details by remember { mutableStateOf(false) }
     val income = type == TxType.INCOME
 
@@ -72,11 +99,11 @@ private fun ReviewCard(tx: Tx, cats: List<Category>, usual: List<String>, cur: S
         )
         Hint(listOfNotNull(tx.counterparty ?: tx.smsSender, Dates.dayLabel(tx.date)).joinToString(" \u00B7 "))
         Spacer(Modifier.height(18.dp))
-        CategoryChips(cats, type, categoryId, usual) { categoryId = it }
+        CategoryChips(cats, type, categoryId, usual, onCategory)
         Spacer(Modifier.height(18.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            GlassButton("Skip", { vm.dismiss(tx) }, Modifier.weight(1f))
-            PrimaryButton("Save", { vm.confirm(tx, categoryId, type) }, Modifier.weight(1f))
+            GlassButton("Skip", onSkip, Modifier.weight(1f))
+            PrimaryButton("Save", onSave, Modifier.weight(1f))
         }
     }
     // The text itself, and a way to put it right if XP read it the wrong way round.
@@ -85,7 +112,7 @@ private fun ReviewCard(tx: Tx, cats: List<Category>, usual: List<String>, cur: S
         Hint(tx.smsBody.orEmpty(), Modifier.padding(horizontal = 30.dp, vertical = 6.dp))
         GlassSwitch(
             listOf(TxType.EXPENSE to "Money out", TxType.INCOME to "Money in"),
-            type, { if (it != type) { type = it; categoryId = null } }, Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            type, { if (it != type) onType(it) }, Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
         )
     }
 }

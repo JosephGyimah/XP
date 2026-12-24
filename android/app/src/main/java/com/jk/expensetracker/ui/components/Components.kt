@@ -1,6 +1,8 @@
 package com.jk.expensetracker.ui.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +40,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -44,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jk.expensetracker.data.Category
@@ -237,14 +243,48 @@ fun Figure(label: String, value: String, modifier: Modifier = Modifier, color: C
     }
 }
 
-/** One entry on one line. Sits inside a [SectionCard]. The icon says which category it's in. */
+class HoldOption(val label: String, val icon: ImageVector, val warn: Boolean = false, val onClick: () -> Unit)
+
+/** A row to tap, with more [options] when you press and hold it. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun TxRow(tx: Tx, category: Category?, currency: String, onClick: () -> Unit) {
+fun HoldRow(onClickLabel: String, onClick: () -> Unit, options: List<HoldOption>, content: @Composable RowScope.() -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
+    Box {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                .combinedClickable(
+                    onClickLabel = onClickLabel,
+                    onLongClickLabel = "More options",
+                    onLongClick = if (options.isEmpty()) null else { { haptic.performHapticFeedback(HapticFeedbackType.LongPress); open = true } },
+                    onClick = onClick,
+                )
+                .heightIn(min = 56.dp).padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+        DropdownMenu(
+            open, { open = false }, offset = DpOffset(54.dp, 0.dp),
+            shape = RoundedCornerShape(22.dp), containerColor = LocalGlass.current.dialog,
+        ) {
+            options.forEach { o ->
+                val color = if (o.warn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                DropdownMenuItem(
+                    text = { Text(o.label, style = MaterialTheme.typography.bodyLarge, color = color) },
+                    leadingIcon = { Icon(o.icon, null, Modifier.size(20.dp), tint = color) },
+                    onClick = { open = false; o.onClick() },
+                )
+            }
+        }
+    }
+}
+
+/** One entry on one line. Sits inside a [SectionCard]. The icon says which category it's in. Hold it to edit or delete. */
+@Composable
+fun TxRow(tx: Tx, category: Category?, currency: String, onEdit: () -> Unit, onDelete: () -> Unit) {
     val name = category?.name ?: "Uncategorised"
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = "Open", onClick = onClick).heightIn(min = 56.dp).padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    HoldRow("Open", onEdit, listOf(HoldOption("Edit", XpIcons.Edit, onClick = onEdit), HoldOption("Delete", XpIcons.Delete, warn = true, onClick = onDelete))) {
         CategoryTile(category, Modifier.semantics { contentDescription = name })
         Spacer(Modifier.width(12.dp))
         Text(
