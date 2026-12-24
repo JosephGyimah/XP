@@ -85,7 +85,7 @@ const data = { settings: { currency: 'GHS', cats, v: 1 }, budgets: { food: 600, 
       await p.evaluate(() => { document.querySelector('#find').click(); });
       // money in never asks
       b0 = await D(); await press('#fab'); await p.fill('#fAmt', '5'); await press('#kindSeg [data-k=income]'); await press('#fSave'); await p.waitForTimeout(150); eq('money in saves straight away', (await D()).n, b0.n + 1);
-      await press('#nav a[href="#budgets"]'); if (await p.isVisible('#budMore')) await press('#budMore'); await shot('budgets-end'); await press('#nav a[href="#overview"]'); await shot('home-end'); await press('.link'); eq('Home opens Budgets', await p.isVisible('#v-budgets'), true); await press('#nav a[href="#reports"]'); await shot('reports');
+      await press('#nav a[href="#budgets"]'); if (await p.isVisible('#budMore')) await press('#budMore'); await shot('budgets-end'); await press('#nav a[href="#overview"]'); await shot('home-end'); await press('.link'); await p.waitForTimeout(150); eq('Home opens Budgets', await p.isVisible('#v-budgets'), true); await press('#nav a[href="#reports"]'); await shot('reports');
       await p.reload(); await p.waitForTimeout(400); const x = await D(); eq('kept after a reload', x.budgets.health + ',' + x.budgets.school, '80,40'); say('done');
     } catch (e) { say('BAD  stopped:', e.message.split('\n').slice(0, 3).join(' ')); await shot('stopped'); }
     await c.close();
