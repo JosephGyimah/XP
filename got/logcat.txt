@@ -1,0 +1,17 @@
+E/.apps.wellbeing( 1563): Failed to open APK '/data/app/~~b9K1ssFx01s08htTodD0Pw==/com.jk.expensetracker-oEPUS_mxMrX0GE00fz5Lqw==/base.apk': I/O error
+E/.apps.wellbeing( 1563): Failed to open APK '/data/app/~~b9K1ssFx01s08htTodD0Pw==/com.jk.expensetracker-oEPUS_mxMrX0GE00fz5Lqw==/base.apk': I/O error
+E/ResourcesManager( 1563): failed to add asset path '/data/app/~~b9K1ssFx01s08htTodD0Pw==/com.jk.expensetracker-oEPUS_mxMrX0GE00fz5Lqw==/base.apk'
+E/ResourcesManager( 1563): java.io.IOException: Failed to load asset path /data/app/~~b9K1ssFx01s08htTodD0Pw==/com.jk.expensetracker-oEPUS_mxMrX0GE00fz5Lqw==/base.apk
+E/FrameTracker( 4633): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
+E/FrameTracker( 4633): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
+E/FrameTracker( 4633): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
+E/FrameTracker( 4633): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.jk.expensetracker>
+E/FrameTracker( 4633): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
+E/FrameTracker( 4633): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
+E/FrameTracker( 4633): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.jk.expensetracker>
+E/FrameTracker( 4633): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
+E/FrameTracker( 4633): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.jk.expensetracker>
+E/FrameTracker( 4633): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
+E/FrameTracker( 4633): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.jk.expensetracker>
+E/FrameTracker( 4633): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
+E/FrameTracker( 4633): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.jk.expensetracker>

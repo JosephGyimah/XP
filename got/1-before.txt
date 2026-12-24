@@ -1,0 +1,8 @@
+
+com.jk.expensetracker.BudgetsTest:.
+
+Time: 1.436
+
+OK (1 test)
+
+

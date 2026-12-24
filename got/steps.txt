@@ -1,0 +1,56 @@
+ok  entries and budgets are the same after the update
+ok  Budgets tab opens
+ok  "Edit" on screen
+ok  "Delete" on screen
+ok  "Edit entry" on screen
+ok  "GH₵328.59 left for Food" on screen
+ok  editing changes that entry only
+ok  budget follows the edit
+ok  "Entry deleted" on screen
+ok  entry is gone
+ok  budget gets it back
+ok  "Pizza" on screen
+ok  Undo brings the same entry back
+ok  deleted for good
+ok  "Edit entry" on screen
+ok  "Old pens" on screen
+ok  old entry saved, no budget asked
+ok  "Pick a category" on screen
+ok  nothing saved without a category
+ok  "GH₵343.09 left for Food" on screen
+ok  one entry added
+ok  Food row shows what is left
+ok  "Gym budget" on screen
+ok  nothing saved yet
+ok  "New entry" on screen
+ok  amount still there after going back
+ok  note still there
+ok  still nothing saved
+ok  "Gym budget" on screen
+ok  "Enter an amount above zero" on screen
+ok  "New entry" on screen
+ok  amount still there after the phone's back button
+ok  "Gym budget" on screen
+ok  "Gym budget" on screen
+ok  "GH₵154.50 left after this entry" on screen
+ok  "GH₵154.50 left for Gym" on screen
+ok  entry and budget saved together
+ok  "Edit budget" on screen
+ok  "Gym budget removed" on screen
+ok  budget removed, entry kept
+ok  Undo brings the budget back
+ok  "Gym budget" on screen
+ok  "GH₵5.50 over" on screen
+ok  going over shows
+ok  budget changed
+ok  edit page is up
+ok  "Shopping budget" on screen
+ok  "GH₵54.50 left for Shopping" on screen
+ok  moved from one budget to the other
+ok  "Health budget" on screen
+ok  "Check text" on screen
+ok  text still waiting
+ok  "GH₵50.00 left for Health" on screen
+ok  text counted
+ok  money in saves straight away
+done
