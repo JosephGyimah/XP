@@ -1,0 +1,8 @@
+
+com.jk.expensetracker.ChartsTest:.
+
+Time: 0.652
+
+OK (1 test)
+
+

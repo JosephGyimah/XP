@@ -1,0 +1,90 @@
+ok  entries and budgets are the same after the update
+ok  "Last 6 months" on screen
+ok  "GH₵538.07" on screen
+ok  "Most went to Food" on screen
+ok  "GH₵261.41" on screen
+ok  "49% of December" on screen
+ok  row food 26141
+ok  row rent 9798
+ok  row data 9001
+ok  row transport 6867
+ok  row school 2000
+ok  "Spent on Transport" on screen
+ok  "GH₵68.67" on screen
+ok  "Spent on Food" on screen
+ok  tap again goes back
+ok  "GH₵70.00" on screen
+ok  "9 of 24" on screen
+ok  average day
+ok  calendar day 1
+ok  calendar day 24
+ok  calendar day 24
+ok  "GH₵8.50" on screen
+ok  tapped day
+ok  "GH₵538.07" on screen
+ok  "GH₵381.83" on screen
+ok  pace compared
+ok  "GH₵1,470.00" on screen
+ok  "Spent by 10 December" on screen
+ok  "GH₵191.87" on screen
+ok  "Spent by 5 December" on screen
+ok  "GH₵78.97" on screen
+ok  "Spent by 24 December" on screen
+ok  "Most went to Food" on screen
+ok  "GH₵253.64" on screen
+ok  "52% of November" on screen
+ok  row food 25364
+ok  row data 10806
+ok  row rent 7875
+ok  row transport 4944
+ok  "GH₵159.00" on screen
+ok  "26 of 30" on screen
+ok  average day
+ok  calendar day 1
+ok  calendar day 4
+ok  calendar day 30
+ok  "GH₵489.89" on screen
+ok  "GH₵511.71" on screen
+ok  pace compared
+ok  "GH₵1,470.00" on screen
+ok  looking at charts changed nothing
+ok  "GH₵538.07" on screen
+ok  "GH₵381.83" on screen
+ok  pace compared
+ok  "GH₵90.00" on screen
+ok  "Most went to Rent & bills" on screen
+ok  "GH₵12,345,776.88" on screen
+ok  "100% of December" on screen
+ok  row rent 1234577688
+ok  row food 26141
+ok  row data 9001
+ok  row transport 6867
+ok  row school 2000
+ok  "GH₵12,345,701.79" on screen
+ok  "9 of 24" on screen
+ok  average day
+ok  calendar day 1
+ok  calendar day 2
+ok  calendar day 24
+ok  "GH₵12,346,216.97" on screen
+ok  "GH₵381.83" on screen
+ok  pace compared
+ok  "GH₵90.00" on screen
+ok  "Most went to Food" on screen
+ok  "GH₵12.50" on screen
+ok  "97% of December" on screen
+ok  row food 1250
+ok  row null 40
+ok  "GH₵12.90" on screen
+ok  "0 of 1" on screen
+ok  average day
+ok  calendar day 1
+ok  calendar day 24
+ok  calendar day 24
+ok  "GH₵12.90" on screen
+ok  "GH₵90.00" on screen
+ok  "Add money out and the chart fills in." on screen
+ok  "Add money out and the chart fills in." on screen
+ok  "Add money out and the chart fills in." on screen
+ok  "Last 6 months" on screen
+done

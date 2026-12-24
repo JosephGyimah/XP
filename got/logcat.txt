@@ -1,0 +1,4 @@
+E/.apps.wellbeing( 1563): Failed to open APK '/data/app/~~6D9z5g8f5D8_WwjGVm7G-A==/com.jk.expensetracker-ZtfEvcP8Wrw5VeKcH3K8NQ==/base.apk': I/O error
+E/.apps.wellbeing( 1563): Failed to open APK '/data/app/~~6D9z5g8f5D8_WwjGVm7G-A==/com.jk.expensetracker-ZtfEvcP8Wrw5VeKcH3K8NQ==/base.apk': I/O error
+E/ResourcesManager( 1563): failed to add asset path '/data/app/~~6D9z5g8f5D8_WwjGVm7G-A==/com.jk.expensetracker-ZtfEvcP8Wrw5VeKcH3K8NQ==/base.apk'
+E/ResourcesManager( 1563): java.io.IOException: Failed to load asset path /data/app/~~6D9z5g8f5D8_WwjGVm7G-A==/com.jk.expensetracker-ZtfEvcP8Wrw5VeKcH3K8NQ==/base.apk
