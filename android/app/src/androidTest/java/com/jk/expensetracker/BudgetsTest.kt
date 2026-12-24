@@ -48,7 +48,7 @@ class BudgetsTest {
     /** Opens the full category list, closing the keyboard first where it hides "More". */
     private fun showAll(name: String) {
         if (d.hasObject(By.text(name))) return
-        if (!d.hasObject(By.text("More"))) { d.pressBack(); Thread.sleep(900) }
+        if (!d.hasObject(By.text("More"))) { d.pressBack(); Thread.sleep(900); if (d.hasObject(By.text(name))) return }
         tap("More")
     }
 
@@ -154,7 +154,7 @@ class BudgetsTest {
         tap("Home"); tap("1 text to check"); tap("Save"); sees("Health budget"); shot("text-budget"); tap(By.pkg("com.jk.expensetracker").desc("Back")); sees("Check text"); eq("text still waiting", all().count { it.status == "pending" }, 1)
         tap("Save"); type("80"); tap("Save"); sees("${Money.format(8000 - 3000, "GHS")} left for Health"); eq("text counted", listOf(spent("health"), budget("health")), listOf(3000L, 8000L))
         // money in never asks
-        tap(By.desc("Add entry")); type("10"); tap("Money in"); tap("Gifts"); tap("Save"); sees(By.desc("Add entry"), "money in saves straight away"); shot("home-end")
+        tap(By.desc("Add entry")); type("10"); tap("Money in"); showAll("Gifts"); tap("Gifts"); tap("Save"); sees(By.desc("Add entry"), "money in saves straight away"); shot("home-end")
         tap("Reports"); shot("reports")
         step("done")
     }
