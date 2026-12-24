@@ -104,7 +104,8 @@ fun AppRoot(openTarget: String?, onOpened: () -> Unit, vm: AppViewModel = viewMo
         vm.notes.collect { n ->
             snackbar.currentSnackbarData?.dismiss()
             launch {
-                val r = snackbar.showSnackbar(n.text, actionLabel = if (n.undo != null) "Undo" else null, duration = SnackbarDuration.Short)
+                val r = if (n.undo == null) snackbar.showSnackbar(n.text, duration = SnackbarDuration.Short)
+                else snackbar.showSnackbar(n.text, actionLabel = "Undo", duration = SnackbarDuration.Long)
                 if (r == SnackbarResult.ActionPerformed) n.undo?.invoke()
             }
         }
