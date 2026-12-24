@@ -40,7 +40,10 @@ class ChartsTest {
     private fun tap(s: BySelector) = on(s) { it.click() }
     private fun tap(t: String) = tap(By.text(t))
     private fun hold(t: String) { d.wait(Until.hasObject(By.text(t)), 6000); Thread.sleep(2000); on(By.text(t)) { it.longClick() } } // let the page settle: this test phone draws slowly
-    private fun sees(s: BySelector, what: String) { if (d.wait(Until.hasObject(s), 6000) != true) { shot("STOPPED"); error("missing: $what") }; step("ok  $what") }
+    /** On a small phone the end of the card is below the fold. */
+    private fun scroll(down: Boolean) { val x = d.displayWidth / 2; val a = d.displayHeight * 6 / 10; val b = d.displayHeight * 3 / 10; if (down) d.swipe(x, a, x, b, 20) else d.swipe(x, b, x, d.displayHeight * 7 / 10, 20); Thread.sleep(500) }
+    private fun open(view: String) { if (mode == "small") scroll(false); tap(view) }
+    private fun sees(s: BySelector, what: String) { if (d.wait(Until.hasObject(s), if (mode == "small") 2500 else 6000) != true && mode == "small") scroll(true); if (d.wait(Until.hasObject(s), 6000) != true) { shot("STOPPED"); error("missing: $what") }; step("ok  $what") }
     private fun sees(t: String) = sees(By.text(t), "\"$t\" on screen")
     private fun eq(what: String, got: Any?, want: Any?) { if (got != want) { shot("STOPPED"); error("$what: got $got, want $want") }; step("ok  $what") }
     private fun type(t: String) { Thread.sleep(900); ins.sendStringSync(t); Thread.sleep(300) }
@@ -98,14 +101,15 @@ class ChartsTest {
         tap("Reports"); sees("Last 6 months"); figures("months", month); shot("months")
         walk("full")
         // the month before, a whole one
+        if (mode == "small") scroll(false)
         d.findObject(By.text(Dates.monthTitle(month))).click(); Thread.sleep(700); val prev = Dates.shift(month, -1); tap(Dates.monthTitle(prev)); Thread.sleep(700)
-        for (v in listOf("Categories", "Days", "Pace")) { tap(v); figures(v, prev); shot("last-month-$v") }
+        for (v in listOf("Categories", "Days", "Pace")) { open(v); figures(v, prev); shot("last-month-$v") }
         eq("looking at charts changed nothing", fingerprint(), File(files, "before.txt").readText())
-        tap(Dates.monthTitle(prev)); tap(Dates.monthTitle(month))
+        if (mode == "small") scroll(false); tap(Dates.monthTitle(prev)); tap(Dates.monthTitle(month))
 
         // over budget
         runBlocking { val c = db.categories().get("food")!!; app.repo.setBudget("food", 5000); app.repo.setBudget("transport", 2000); app.repo.setBudget("data", 1000); app.repo.setBudget("rent", 1000); c }
-        Thread.sleep(600); tap("Pace"); figures("Pace", month); shot("over-Pace")
+        Thread.sleep(600); open("Pace"); figures("Pace", month); shot("over-Pace")
         // very large amounts
         runBlocking { app.repo.saveTx(Tx(type = TxType.EXPENSE, amountMinor = 1234567890L, categoryId = "rent", date = "$month-02", month = month, note = "Big")) }
         Thread.sleep(600); walk("large")
@@ -117,7 +121,7 @@ class ChartsTest {
         // nothing at all
         runBlocking { db.txs().all().forEach { app.repo.deleteTx(it.id) } }
         Thread.sleep(600)
-        for (v in listOf("Categories", "Days", "Pace")) { tap(v); sees("Add money out and the chart fills in."); shot("empty-$v") }
+        for (v in listOf("Categories", "Days", "Pace")) { open(v); sees("Add money out and the chart fills in."); shot("empty-$v") }
         tap("Months"); sees("Last 6 months"); shot("empty-Months")
         step("done")
     }
@@ -126,7 +130,7 @@ class ChartsTest {
     private fun out(m: String) = all().filter { it.status == "confirmed" && it.type == "expense" && it.month == m }
     private fun day(t: Tx) = t.date.substring(8).toInt()
 
-    private fun walk(name: String) { for (v in listOf("Categories", "Days", "Pace")) { tap(v); figures(v, month); shot("$name-$v"); if (name == "full") touch(v) } }
+    private fun walk(name: String) { for (v in listOf("Categories", "Days", "Pace")) { open(v); figures(v, month); shot("$name-$v"); if (name == "full") touch(v) } }
 
     /** Adds the entries up on its own, the slow way, and looks for the same figures on the screen. */
     private fun figures(view: String, m: String) {
