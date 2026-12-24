@@ -31,8 +31,10 @@ const data = { settings: { currency: 'GHS', cats, v: 1 }, budgets: { food: 600, 
       const month = await p.inputValue('#month');
       const prev = await p.evaluate(() => document.querySelector('#month').options[1].value);
       await p.selectOption('#month', prev); await shot('home-last-month'); await p.selectOption('#month', month);
+      const plain = t => t.replace(/\u00a0/g, ' ');
       const D = async () => { const x = await read(); x.sum = c => +Object.values(x.tx).filter(t => t.type === 'expense' && t.cat === c && t.month === month).reduce((s, t) => s + t.amount, 0).toFixed(2); x.n = Object.keys(x.tx).length; return x; };
-      const cedi = v => 'GH₵ ' + Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), toastIs = async (what, want) => { await p.waitForTimeout(250); eq(what, await p.textContent('#toastMsg'), want); };
+      const cedi = v => 'GH₵ ' + Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), toastIs = async (what, want) => { await p.waitForTimeout(250); eq(what, plain(await p.textContent('#toastMsg')), want); };
+      const pick = async c => { if (!await p.locator(`#fCats [data-c=${c}]`).count()) await press('#fCats [data-more]'); await press(`#fCats [data-c=${c}]`); };
       const hold = async sel => { // real touch or mouse, held for 650 ms
         const el = p.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await p.waitForTimeout(100); const r = await el.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
         if (touch) { const cdp = await c.newCDPSession(p); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await p.waitForTimeout(650); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
@@ -62,21 +64,21 @@ const data = { settings: { currency: 'GHS', cats, v: 1 }, budgets: { food: 600, 
       if (!touch) { await p.click('.tx', { button: 'right' }); eq('right-click works', await p.isVisible('.pop'), true); await p.keyboard.press('Escape'); }
       await p.locator('.tx').first().evaluate(() => scrollTo(0, 0));
       // money out with a budget
-      let b0 = await D(); await press('#fab'); await p.fill('#fAmt', '45.50'); await press('#fCats [data-c=food]'); await shot('new-entry'); await press('#fSave');
+      let b0 = await D(); await press('#fab'); await p.fill('#fAmt', '45.50'); await pick('food'); await shot('new-entry'); await press('#fSave');
       { const l = b0.budgets.food - b0.sum('food') - 45.5; await toastIs('says what is left', l >= 0 ? cedi(l) + ' left for Food' : cedi(l) + ' over your Food budget'); } eq('entry added', (await D()).n, b0.n + 1); await shot('saved');
       // money out with no budget, backing out, then finishing
-      b0 = await D(); await press('#fab'); await p.fill('#fAmt', '45.50'); await p.fill('#fNote', 'Vitamins'); if (!await p.locator('#fCats [data-c=health]').count()) await press('#fCats [data-more]'); await press('#fCats [data-c=health]'); await press('#fSave');
+      b0 = await D(); await press('#fab'); await p.fill('#fAmt', '45.50'); await p.fill('#fNote', 'Vitamins'); await pick('health'); await press('#fSave');
       eq('asks for the budget', await p.textContent('#budTitle'), 'Health budget'); await shot('budget-first'); eq('nothing saved yet', (await D()).n, b0.n);
       await press('#budBack'); eq('entry still there', [await p.inputValue('#fAmt'), await p.inputValue('#fNote'), await p.getAttribute('#fCats [aria-pressed=true]', 'data-c')].join(), '45.50,Vitamins,health');
       await press('#fSave'); await p.keyboard.press('Escape'); eq('Escape goes back, not away', await p.inputValue('#fAmt') + await p.isVisible('#txForm'), '45.50true'); eq('still nothing saved', (await D()).n + '' + (await D()).budgets.health, b0.n + 'undefined');
       await press('#fSave'); await p.press('#budAmt', 'Enter'); eq('empty budget is refused', await p.textContent('#budErr'), 'Enter an amount above zero.');
-      await p.fill('#budAmt', '80'); eq('shows what would be left', await p.textContent('#budLeft'), cedi(34.5) + ' left after this entry'); await shot('budget-typed'); await press('#budForm .primary'); await toastIs('left after both', cedi(34.5) + ' left for Health');
+      await p.fill('#budAmt', '80'); eq('shows what would be left', plain(await p.textContent('#budLeft')), cedi(34.5) + ' left after this entry'); await shot('budget-typed'); await press('#budForm .primary'); await toastIs('left after both', cedi(34.5) + ' left for Health');
       { const x = await D(); eq('entry and budget saved', x.n + ',' + x.budgets.health + ',' + x.sum('health'), b0.n + 1 + ',80,45.5'); }
       // another month: the budget of that month
-      const last = prev + '-10'; await press('#fab'); await p.fill('#fAmt', '20'); await press('#fCats [data-c=health]'); await p.fill('#fDate', last); await press('#fSave'); await p.waitForTimeout(400);
-      { const x = await p.textContent('#toastMsg'); say(x.startsWith(cedi(60) + ' left for Health in ') ? 'ok  ' : 'BAD ', 'entry in last month', x); }
+      const last = prev + '-10'; await press('#fab'); await p.fill('#fAmt', '20'); await pick('health'); await p.fill('#fDate', last); await press('#fSave'); await p.waitForTimeout(400);
+      { const x = plain(await p.textContent('#toastMsg')); say(x.startsWith(cedi(60) + ' left for Health in ') ? 'ok  ' : 'BAD ', 'entry in last month', x); }
       // move an entry to a category with no budget
-      await hold('.tx:has-text("Vitamins")'); await press('.pop button >> nth=0'); if (!await p.locator('#fCats [data-c=school]').count()) await press('#fCats [data-more]'); await press('#fCats [data-c=school]'); await press('#fSave'); eq('moving asks too', await p.textContent('#budTitle'), 'School budget'); await p.fill('#budAmt', '40'); await press('#budForm .primary'); await toastIs('over', cedi(5.5) + ' over your School budget');
+      await hold('.tx:has-text("Vitamins")'); await press('.pop button >> nth=0'); await pick('school'); await press('#fSave'); eq('moving asks too', await p.textContent('#budTitle'), 'School budget'); await p.fill('#budAmt', '40'); await press('#budForm .primary'); await toastIs('over', cedi(5.5) + ' over your School budget');
       // correcting an old entry in a category with no budget doesn't ask
       await p.evaluate(() => { document.querySelector('#find').click(); }); await p.fill('#q', 'Day pass'); await p.waitForTimeout(100);
       if (await p.locator('.tx').count()) { await press('.tx'); await p.fill('#fAmt', '9'); await press('#fSave'); await p.waitForTimeout(150); eq('old entry saved, no budget asked', await p.isVisible('#sheet') + '' + (await D()).budgets.cgym, 'falseundefined'); }

@@ -6,6 +6,7 @@ permissions:
   contents: write
 jobs:
   build:
+    if: "!contains(github.event.head_commit.message, 'web only')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,6 +60,7 @@ jobs:
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan budgets-shots-${{ matrix.mode }}; git rm -rfq --cached . ; git add -f got; git commit -qm "Screens"; git push -f origin budgets-shots-${{ matrix.mode }}
   web:
+    if: "!contains(github.event.head_commit.message, 'phone only')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
