@@ -140,7 +140,7 @@ class ChartsTest {
                 val name = runBlocking { top.key?.let { db.categories().get(it)?.name } } ?: "Uncategorised"
                 sees("Most went to $name"); sees(cedi(top.value))
                 sees("${Math.round(top.value * 100.0 / total)}% of ${Dates.monthTitle(m)}")
-                by.entries.sortedByDescending { it.value }.take(5).forEach { sees(By.text(Money.whole(it.value, "GHS")), "row ${it.key} ${it.value}") }
+                by.entries.sortedByDescending { it.value }.take(5).forEach { sees(By.text(if (it.value < 1000) cedi(it.value) else if (it.value < 100_000_000) Money.whole(it.value, "GHS") else Money.short(it.value, "GHS")), "row ${it.key} ${it.value}") }
             }
             "Days" -> {
                 val best = (1..31).maxByOrNull { d -> l.filter { day(it) == d }.sumOf { it.amountMinor } }!!

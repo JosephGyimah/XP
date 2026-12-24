@@ -40,7 +40,7 @@ const cedi = (v, n = 2) => 'GH₵ ' + Math.abs(v).toLocaleString(undefined, { mi
         const key = t => cats.some(c => c.id === t.cat) ? t.cat : '', ids = [...new Set(L.filter(t => t.month === ym).map(key))].map(k => [k, sum(t => t.month === ym && key(t) === k)]).sort((a, b) => b[1] - a[1]);
         eq('top category', await txt('#rBig'), cedi(ids[0][1])); eq('share', await txt('#rVs'), Math.round(ids[0][1] / all * 100) + '% of ' + new Date(+ym.slice(0, 4), +ym.slice(5) - 1).toLocaleDateString(undefined, ym.slice(0, 4) === YM.slice(0, 4) ? { month: 'long' } : { month: 'long', year: 'numeric' }));
         const got = await p.$$eval('.part', r => r.map(x => x.querySelector('span:not(.tile)').textContent)); const n = ids.length > 6 ? 5 : ids.length;
-        eq('rows', got.map(x => x.replace(/\u00a0/g, ' ')).join(), ids.slice(0, n).map(x => x[1] < 1e6 ? cedi(x[1], 0) : 'GH₵ 12.3M').join());
+        eq('rows', got.map(x => x.replace(/\u00a0/g, ' ')).join(), ids.slice(0, n).map(x => x[1] < 10 ? cedi(x[1]) : x[1] < 1e6 ? cedi(x[1], 0) : 'GH₵ 12.3M').join());
         const w2 = await p.$$eval('.split button', r => { const a = r.map(x => x.getBoundingClientRect().width), s = a.reduce((x, y) => x + y); return a.map(x => x / s); });
         eq('tube widths', w2.slice(0, n).every((x, i) => Math.abs(x - ids[i][1] / all) < (set === 'large' ? .1 : .025)), true);
       }
