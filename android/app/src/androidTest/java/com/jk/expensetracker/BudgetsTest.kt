@@ -39,7 +39,7 @@ class BudgetsTest {
     }
     private fun tap(s: BySelector) = on(s) { it.click() }
     private fun tap(t: String) = tap(By.text(t))
-    private fun hold(t: String) = on(By.text(t)) { it.longClick() }
+    private fun hold(t: String) { d.wait(Until.hasObject(By.text(t)), 6000); Thread.sleep(2000); on(By.text(t)) { it.longClick() } } // let the page settle: this test phone draws slowly
     private fun sees(s: BySelector, what: String) { if (d.wait(Until.hasObject(s), 6000) != true) { shot("STOPPED"); error("missing: $what") }; step("ok  $what") }
     private fun sees(t: String) = sees(By.text(t), "\"$t\" on screen")
     private fun eq(what: String, got: Any?, want: Any?) { if (got != want) { shot("STOPPED"); error("$what: got $got, want $want") }; step("ok  $what") }
