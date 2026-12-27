@@ -67,14 +67,14 @@ class BalanceTest {
         eq("every entry and budget is the same after the update", fingerprint(), kept)
         eq("there is something to add up", all().size > 40 && all().any { it.status == "pending" }, true)
         open()
-        balance(addUp(), "not set: same as adding up every entry"); sees("From your entries only. Tap to set what you have."); shot("not-set")
+        balance(addUp(), "not set: same as adding up every entry"); sees("Entries only. Tap to set the real amount."); shot("not-set")
         for (v in listOf("Categories", "Days", "Pace")) { tap(v); balance(addUp(), "same on $v"); shot("not-set-$v") }
         tap(Dates.monthTitle(month)); val prev = Dates.shift(month, -1); tap(Dates.monthTitle(prev)); Thread.sleep(700); balance(addUp(), "same when last month is showing")
         tap(Dates.monthTitle(prev)); tap(Dates.monthTitle(month)); tap("Months")
 
         // set it
         tap("Account balance"); sees("What you have now"); shot("page"); tap("Save"); sees("Enter an amount"); type("500"); shot("typed"); tap("Save")
-        balance(50000, "shows what was typed"); eq("hint is gone", d.hasObject(By.textStartsWith("From your entries")), false); eq("setting it touched no entry or budget", fingerprint(), kept); shot("set")
+        balance(50000, "shows what was typed"); eq("hint is gone", d.hasObject(By.textStartsWith("Entries only")), false); eq("setting it touched no entry or budget", fingerprint(), kept); shot("set")
         for (v in listOf("Categories", "Days", "Pace")) { tap(v); balance(50000, "same on $v"); shot("set-$v") }; tap("Months")
 
         // new entries move it, through the screen first
