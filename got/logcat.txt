@@ -1,0 +1,9 @@
+E/.apps.wellbeing( 1537): Failed to open APK '/data/app/~~em-WJoFmzl4T09s35kDBkw==/com.jk.expensetracker-P2TboglcYJC-uZH7zGotRg==/base.apk': I/O error
+E/.apps.wellbeing( 1537): Failed to open APK '/data/app/~~em-WJoFmzl4T09s35kDBkw==/com.jk.expensetracker-P2TboglcYJC-uZH7zGotRg==/base.apk': I/O error
+E/ResourcesManager( 1537): failed to add asset path '/data/app/~~em-WJoFmzl4T09s35kDBkw==/com.jk.expensetracker-P2TboglcYJC-uZH7zGotRg==/base.apk'
+E/ResourcesManager( 1537): java.io.IOException: Failed to load asset path /data/app/~~em-WJoFmzl4T09s35kDBkw==/com.jk.expensetracker-P2TboglcYJC-uZH7zGotRg==/base.apk
+E/.apps.wellbeing( 1537): Failed to open APK '/data/app/~~em-WJoFmzl4T09s35kDBkw==/com.jk.expensetracker-P2TboglcYJC-uZH7zGotRg==/base.apk': I/O error
+E/.apps.wellbeing( 1537): Failed to open APK '/data/app/~~em-WJoFmzl4T09s35kDBkw==/com.jk.expensetracker-P2TboglcYJC-uZH7zGotRg==/base.apk': I/O error
+E/ResourcesManager( 1537): failed to add asset path '/data/app/~~em-WJoFmzl4T09s35kDBkw==/com.jk.expensetracker-P2TboglcYJC-uZH7zGotRg==/base.apk'
+E/ResourcesManager( 1537): java.io.IOException: Failed to load asset path /data/app/~~em-WJoFmzl4T09s35kDBkw==/com.jk.expensetracker-P2TboglcYJC-uZH7zGotRg==/base.apk
+E/FrameTracker( 4142): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.jk.expensetracker>
