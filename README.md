@@ -17,6 +17,7 @@ There are two versions:
 - **Home:** what you spent and what is left. Tap the month at the top to look at another one.
 - **Dial:** tap the small button in the corner of the top card on Home or Budgets to see how much of your budget is used on a dial.
   Tap it again to go back. It shows once you have a budget.
+- **Category cards:** the small button beside Budgets (on Home) or Categories (on Budgets) turns the list into square cards, each with its own dial.
 - **Add an entry:** tap **+**, type the amount, choose a category, save. Money out comes off that category's budget.
   If it has no budget yet, you set one first and then the amount comes off it.
 - **Edit or delete an entry:** press and hold it in Activity. (On a computer, right-click works too.)

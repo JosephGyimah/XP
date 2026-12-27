@@ -36,10 +36,10 @@
       </div>
       <div class="dial" id="ovDial" hidden></div>
     </div>
-    <a href="#budgets" class="glass box link">
-      <span class="lrow"><b>Budgets</b><span id="budHint"></span><i data-icon="right"></i></span>
-      <span id="cats"></span>
-    </a>
+    <div class="glass box link" id="ovCats">
+      <div class="head"><a href="#budgets"><b>Budgets</b><i data-icon="right"></i><span id="budHint"></span></a><button type="button" class="flip" data-cards="home"></button></div>
+      <a href="#budgets" id="cats" tabindex="-1"></a>
+    </div>
   </section>
 
   <section id="v-activity" class="view band" hidden>
@@ -90,7 +90,10 @@
       <div class="dial" id="budDial" hidden></div>
       <p class="sub" id="budDay"></p>
     </div>
-    <div class="glass box" id="budList"></div>
+    <div class="glass box link" id="budCats">
+      <div class="head"><b>Categories</b><button type="button" class="flip" data-cards="budgets"></button></div>
+      <div id="budList"></div>
+    </div>
     <button type="button" id="budMore" class="quiet"></button>
   </section>
 

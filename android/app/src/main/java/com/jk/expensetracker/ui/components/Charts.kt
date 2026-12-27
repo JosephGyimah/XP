@@ -69,6 +69,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import com.jk.expensetracker.data.Category
@@ -150,27 +152,26 @@ fun LiquidTube(value: Long, max: Long, modifier: Modifier = Modifier) {
     }
 }
 
+/** What is left, or how much over: short enough for the space inside the arc. */
+private fun leftText(left: Long, currency: String): String {
+    val v = abs(left)
+    return when { v < 1_000_000 -> Money.format(v, currency); v < 100_000_000 -> Money.whole(v, currency); else -> Money.short(v, currency) } + if (left < 0) " over" else " left"
+}
+
 /**
- * The other way to see the budget: 21 bars in a half circle that fill as the money goes, with the percentage used in the middle.
- * Sizes are in 200ths of the width, the same drawing as the web version.
+ * Bars in a half circle that fill as the money goes, and a pointer. Sizes are in 200ths of the width, the same drawing as the web version.
+ * [mini] is the one on a category's card: fewer, wider bars and no arc.
  */
 @Composable
-fun BudgetDial(spent: Long, budget: Long, currency: String, modifier: Modifier = Modifier) {
-    val u = Insights.used(spent, budget)
+private fun DialFace(u: Insights.Used, count: Int, color: Color, mini: Boolean, hand: Boolean) {
     val turn = rising(u.turn)
-    val bars = if (abs(turn - u.turn) < 0.002f) u.bars else if (turn <= 0f) 0 else (turn * (Insights.DIAL - 1)).toInt() + 1
+    val bars = if (abs(turn - u.turn) < 0.002f) u.bars else if (turn <= 0f) 0 else (turn * (count - 1)).toInt() + 1
     val ink = MaterialTheme.colorScheme.onSurface
     val dim = ink.copy(alpha = if (LocalGlass.current.dark) 0.14f else 0.10f)
-    // Short enough for the space inside the arc.
-    val left = abs(u.left)
-    val amount = when { left < 1_000_000 -> Money.format(left, currency); left < 100_000_000 -> Money.whole(left, currency); else -> Money.short(left, currency) } + if (u.over) " over" else " left"
-    BoxWithConstraints(
-        modifier.widthIn(max = 330.dp).fillMaxWidth().aspectRatio(200f / 106f)
-            .clearAndSetSemantics { contentDescription = "${u.text} of the budget used, $amount" },
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val s = size.width / 200f
-            val centre = Offset(100f * s, 100f * s)
+    Canvas(Modifier.fillMaxSize()) {
+        val s = size.width / 200f
+        val centre = Offset(100f * s, 100f * s)
+        if (!mini) {
             val r = 61f * s
             val arc = Path().apply {
                 moveTo(centre.x - r, centre.y + 4f * s)
@@ -178,34 +179,93 @@ fun BudgetDial(spent: Long, budget: Long, currency: String, modifier: Modifier =
                 lineTo(centre.x + r, centre.y + 4f * s)
             }
             drawPath(arc, dim, style = Stroke(1.6f * s, cap = StrokeCap.Round))
-            // One bar lying on the left, a little wider at the outside. The others are the same one, turned.
-            val bar = Path().apply {
-                moveTo(28f * s, 97.1f * s)
-                arcTo(Rect(Offset(28f * s, centre.y), 2.9f * s), -90f, 180f, false)
-                lineTo(7f * s, 104.2f * s)
-                arcTo(Rect(Offset(7f * s, centre.y), 4.2f * s), 90f, 180f, false)
-                close()
-            }
-            repeat(Insights.DIAL) { i ->
-                val color = if (i >= bars) dim else if (u.over) Orange else Orange.copy(alpha = 1f - 0.62f * i / max(u.bars - 1, 8))
-                rotate(i * 180f / (Insights.DIAL - 1), centre) { drawPath(bar, color) }
-            }
-            rotate(turn * 180f, centre) {
-                drawPath(Path().apply { moveTo(33.4f * s, centre.y); lineTo(37.8f * s, 96.9f * s); lineTo(37.8f * s, 103.1f * s); close() }, ink)
-            }
         }
+        // One bar lying on the left, a little wider at the outside. The others are the same one, turned.
+        val (inner, innerR, outer, outerR) = if (mini) listOf(34f, 5f, 8f, 7f) else listOf(28f, 2.9f, 7f, 4.2f)
+        val bar = Path().apply {
+            moveTo(inner * s, (100f - innerR) * s)
+            arcTo(Rect(Offset(inner * s, centre.y), innerR * s), -90f, 180f, false)
+            lineTo(outer * s, (100f + outerR) * s)
+            arcTo(Rect(Offset(outer * s, centre.y), outerR * s), 90f, 180f, false)
+            close()
+        }
+        repeat(count) { i ->
+            val c = if (i >= bars) dim else if (u.over) color else color.copy(alpha = 1f - 0.62f * i / max(u.bars - 1, 8))
+            rotate(i * 180f / (count - 1), centre) { drawPath(bar, c) }
+        }
+        if (hand) rotate(turn * 180f, centre) {
+            val (tip, base, half) = if (mini) listOf(42f, 51f, 6.5f) else listOf(33.4f, 37.8f, 3.1f)
+            drawPath(Path().apply { moveTo(tip * s, centre.y); lineTo(base * s, (100f - half) * s); lineTo(base * s, (100f + half) * s); close() }, ink)
+        }
+    }
+}
+
+/** The other way to see the budget: a dial with the percentage used in the middle. */
+@Composable
+fun BudgetDial(spent: Long, budget: Long, currency: String, modifier: Modifier = Modifier) {
+    val u = Insights.used(spent, budget)
+    val left = leftText(u.left, currency)
+    BoxWithConstraints(
+        modifier.widthIn(max = 330.dp).fillMaxWidth().aspectRatio(200f / 106f)
+            .clearAndSetSemantics { contentDescription = "${u.text} of the budget used, $left" },
+    ) {
+        DialFace(u, Insights.DIAL, Orange, mini = false, hand = true)
         // Sized by the dial and not by the phone's text size, so it always fits inside it.
         val big = with(LocalDensity.current) { (maxWidth * if (u.text.length > 4) 0.135f else 0.16f).toSp() }
         val small = with(LocalDensity.current) { (maxWidth * 0.047f).coerceIn(12.5.dp, 15.dp).toSp() }
         Column(Modifier.align(Alignment.BottomCenter), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(u.text, style = MaterialTheme.typography.displayMedium.copy(fontSize = big, lineHeight = big), color = if (u.over) warnColor() else ink, maxLines = 1)
+            Text(u.text, style = MaterialTheme.typography.displayMedium.copy(fontSize = big, lineHeight = big), color = if (u.over) warnColor() else MaterialTheme.colorScheme.onSurface, maxLines = 1)
             Text(
-                amount, style = MaterialTheme.typography.bodyMedium.copy(fontSize = small, lineHeight = small * 1.25f), fontWeight = FontWeight.Medium,
+                left, style = MaterialTheme.typography.bodyMedium.copy(fontSize = small, lineHeight = small * 1.25f), fontWeight = FontWeight.Medium,
                 color = if (u.over) warnColor() else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
             )
         }
     }
 }
+
+/** What goes on a category's square card: a small dial in its colour, its name and what is left. Grey until it has a budget. */
+@Composable
+fun CategoryDial(c: Category?, spent: Long, currency: String, modifier: Modifier = Modifier) {
+    val budget = c?.budgetMinor ?: 0L
+    val u = Insights.used(spent, budget, MINI)
+    val name = c?.name ?: "Uncategorised"
+    val text = if (budget > 0) u.text else if (c != null) "Set" else "\u2013"
+    val line = when {
+        budget > 0 && abs(u.left) < 100_000_000 -> Money.whole(abs(u.left), currency) + if (u.over) " over" else " left"
+        budget > 0 -> leftText(u.left, currency)
+        spent > 0 -> Money.whole(spent, currency) + " spent"
+        else -> "No budget"
+    }
+    // All of it follows the size of the card, so nothing falls off it when the phone's text is set large.
+    BoxWithConstraints(
+        modifier.fillMaxSize().padding(6.dp).clearAndSetSemantics { contentDescription = if (budget > 0) "$name: ${u.text} used, $line" else "$name: $line" },
+        contentAlignment = Alignment.Center,
+    ) {
+        val w = maxWidth
+        val dial = (w * 0.84f).coerceAtMost(120.dp)
+        fun size(part: Float, least: Float, most: Float) = (w * part).coerceIn(least.dp, most.dp)
+        val density = LocalDensity.current
+        val title = with(density) { size(0.135f, 11.5f, 14.5f).toSp() }
+        val small = with(density) { size(0.12f, 10.5f, 13f).toSp() }
+        val inside = with(density) { (dial * if (text.length > 4) 0.19f else 0.23f).toSp() }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.width(dial).aspectRatio(200f / 108f)) {
+                DialFace(u, MINI, if (u.over) Orange else catColor(c), mini = true, hand = budget > 0)
+                Text(
+                    text, Modifier.align(Alignment.BottomCenter), style = MaterialTheme.typography.titleSmall.copy(fontSize = inside, lineHeight = inside), maxLines = 1,
+                    fontWeight = FontWeight.Bold, color = if (u.over) warnColor() else if (budget > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(w * 0.06f))
+            Text(name, style = MaterialTheme.typography.titleSmall.copy(fontSize = title, lineHeight = title * 1.3f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                line, style = MaterialTheme.typography.bodySmall.copy(fontSize = small, lineHeight = small * 1.3f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                color = if (u.over) warnColor() else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+private const val MINI = 11
 
 data class Bar(val label: String, val value: Long)
 

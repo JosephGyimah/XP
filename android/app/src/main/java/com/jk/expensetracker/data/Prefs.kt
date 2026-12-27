@@ -36,14 +36,14 @@ class Prefs(context: Context) {
         _balance.value = b
     }
 
-    private val _dial = MutableStateFlow(sp.getStringSet(KEY_DIAL, null).orEmpty().toSet())
-    /** The pages that show the budget as a dial: "home", "budgets". */
-    val dial: StateFlow<Set<String>> = _dial.asStateFlow()
+    private val _views = MutableStateFlow(sp.getStringSet(KEY_VIEWS, null).orEmpty().toSet())
+    /** The other views that are switched on: "home-dial", "home-cards", "budgets-dial", "budgets-cards". */
+    val views: StateFlow<Set<String>> = _views.asStateFlow()
 
-    fun setDial(page: String, on: Boolean) {
-        val next = if (on) _dial.value + page else _dial.value - page
-        sp.edit().putStringSet(KEY_DIAL, next).apply()
-        _dial.value = next
+    fun setView(view: String, on: Boolean) {
+        val next = if (on) _views.value + view else _views.value - view
+        sp.edit().putStringSet(KEY_VIEWS, next).apply()
+        _views.value = next
     }
 
     fun setCurrency(code: String) {
@@ -62,7 +62,7 @@ class Prefs(context: Context) {
 
     private companion object {
         const val KEY_CURRENCY = "currency"
-        const val KEY_DIAL = "dial"
+        const val KEY_VIEWS = "views"
         const val KEY_SMS_AUTO = "smsAuto"
         const val KEY_BALANCE = "balanceMinor"
         const val KEY_BALANCE_DAY = "balanceDay"

@@ -62,6 +62,7 @@ class InsightsTest {
         assertEquals("100% 21 0", d(1000, 1000))
         assertEquals("101% 21 -1", d(100001, 100000))
         assertEquals(">999% 21 -99000", d(100000, 1000))
+        assertEquals(listOf(0, 1, 4, 8, 10, 11, 11), listOf(0L, 1, 350, 760, 999, 1000, 1200).map { Insights.used(it, 1000, 11).bars })
         assertEquals(1f, Insights.used(5000, 1000).turn, 0f)
     }
 

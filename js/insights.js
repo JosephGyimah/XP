@@ -18,15 +18,15 @@ window.ET = window.ET || {};
     return { total: round2(parts.reduce((s, p) => s + p.v, 0)), parts };
   };
 
-  /** The dial: how much of the budget is used. [bars] of its 21 are filled, [turn] is where the pointer stands, 0 to 1.
+  /** The dial: how much of the budget is used. [bars] of its [count] are filled, [turn] is where the pointer stands, 0 to 1.
    *  It never says 100% while some is left, and never 100% or less once it's over. */
   ET.DIAL = 21;
-  ET.used = (spent, budget) => {
+  ET.used = (spent, budget, count = ET.DIAL) => {
     const s = Math.round(spent * 100), b = Math.round(budget * 100), p = b > 0 ? (s / b) * 100 : 0, over = b > 0 && s > b;
     const n = over ? Math.max(101, Math.round(p)) : s === b ? 100 : Math.min(99, Math.round(p));
     return {
       over, left: (b - s) / 100, turn: Math.min(1, p / 100),
-      bars: s <= 0 || b <= 0 ? 0 : Math.min(ET.DIAL, Math.floor((s * (ET.DIAL - 1)) / b) + 1),
+      bars: s <= 0 || b <= 0 ? 0 : Math.min(count, Math.floor((s * (count - 1)) / b) + 1),
       text: s <= 0 || b <= 0 ? '0%' : n > 999 ? '>999%' : p < 1 ? '<1%' : n + '%'
     };
   };
