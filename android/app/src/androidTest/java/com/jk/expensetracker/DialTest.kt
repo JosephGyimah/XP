@@ -61,7 +61,7 @@ class DialTest {
         val s = spent(m); val b = budget(); val left = b - s; val p = s * 100.0 / b
         val text = when { s == 0L -> "0%"; p < 1 -> "<1%"; p > 999.5 -> ">999%"; left > 0 && p >= 99.5 -> "99%"; left < 0 && p < 100.5 -> "101%"; else -> "${Math.round(p)}%" }
         val a = Math.abs(left)
-        val line = (if (a < 1_000_000) money(a) else Money.whole(a, "GHS")) + if (left < 0) " over" else " left"
+        val line = (if (a < 1_000_000) money(a) else if (a < 100_000_000) Money.whole(a, "GHS") else Money.short(a, "GHS")) + if (left < 0) " over" else " left"
         sees(By.desc("$text of the budget used, $line"), "$why: $text, $line")
     }
     private fun gone(s: BySelector, what: String) { ins.uiAutomation.clearCache(); if (d.wait(Until.gone(s), 6000) != true) { shot("STOPPED"); error("still there: $what") }; step("ok  $what") }
