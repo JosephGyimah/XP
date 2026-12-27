@@ -3,7 +3,7 @@
  * The tab bar can be swiped too: the pill follows the finger and the screens follow the pill. A tap glides there.
  *   ET.Pages({ strip, bar, onMove(at), onPage(i) }) -> { go(i, jump) }
  * onMove gets every position on the way (1.5 is halfway between the second and third screen), onPage the screen it stops on
- * (it may say the same one again).
+ * (and may say the same one again).
  */
 window.ET = window.ET || {};
 {

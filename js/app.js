@@ -758,21 +758,31 @@
     renderNav();
   };
   // One tab bar entry lights up as the pill reaches it. The pill's front edge runs ahead and its back edge catches up, like a drop.
-  let lit = -1, stood = -1, moving = false;
+  let lit = -1, open = false, tidyT = 0, fingers = 0;
   const onMove = at => {
     const i = Math.floor(at), t = at - i, near = Math.round(at), nav = $('#nav');
     nav.style.setProperty('--from', (i + t ** 1.7).toFixed(4)); nav.style.setProperty('--to', (i + 2 - (1 - t) ** 1.7).toFixed(4));
     if (near !== lit) { lit = near; nav.querySelectorAll('a').forEach((a, j) => a.setAttribute('aria-current', j === near ? 'page' : 'false')); }
-    if (!moving && t > .002 && t < .998) { moving = true; closeMenu(); if (late) drawRest(); TABS.forEach(v => { $('#p-' + v).inert = false; }); }
     if (at > 1.1) nearReports();
+    if (!open && t > .01 && t < .99) { open = true; closeMenu(); if (late) drawRest(); TABS.forEach(v => { $('#p-' + v).inert = false; }); }
+    clearTimeout(tidyT); tidyT = setTimeout(tidy, 180);
   };
   const onPage = i => {
-    if (!moving && stood === i) return;
-    moving = false; stood = i;
-    TABS.forEach((v, j) => { $('#p-' + v).inert = j !== i; });
-    if (S.route !== TABS[i] && S.route !== 'settings') { show(TABS[i]); try { location.replace('#' + TABS[i]); } catch (e) { /* the address is only for reloads */ } }
-    if (document.activeElement === document.body) $('#p-' + TABS[i]).focus({ preventScroll: true }); // so the arrow keys scroll it
+    if (S.route === TABS[i] || S.route === 'settings') return;
+    show(TABS[i]);
+    try { location.replace('#' + TABS[i]); } catch (e) { /* the address is only for reloads */ }
   };
+  // Once nothing moves and no finger is down (either could lose the next swipe): only the section on screen can be reached
+  // with the keyboard or a screen reader, and the arrow keys scroll it.
+  const tidy = () => {
+    if (fingers) { tidyT = setTimeout(tidy, 180); return; }
+    if (S.route === 'settings') return;
+    const page = $('#p-' + S.route), there = document.activeElement;
+    open = false;
+    TABS.forEach(v => { $('#p-' + v).inert = v !== S.route; });
+    if (there === document.body || (there.closest('.page') && !page.contains(there))) { there.blur(); page.focus({ preventScroll: true }); }
+  };
+  ['touchstart', 'touchend', 'touchcancel'].forEach(t => $('#pages').addEventListener(t, e => { fingers = e.touches.length; }, { passive: true }));
   const swipe = ET.Pages({ strip: $('#pages'), bar: $('#nav'), onMove, onPage });
   const route = first => {
     const h = location.hash.slice(1), r = VIEWS.includes(h) ? h : 'overview', was = S.route;
