@@ -758,7 +758,7 @@
     renderNav();
   };
   // One tab bar entry lights up as the pill reaches it. The pill's front edge runs ahead and its back edge catches up, like a drop.
-  let lit = -1, open = false, tidyT = 0, fingers = 0;
+  let lit = -1, open = false, tidyT = 0, fingers = 0, touched = 0;
   const onMove = at => {
     const i = Math.floor(at), t = at - i, near = Math.round(at), nav = $('#nav');
     nav.style.setProperty('--from', (i + t ** 1.7).toFixed(4)); nav.style.setProperty('--to', (i + 2 - (1 - t) ** 1.7).toFixed(4));
@@ -775,14 +775,15 @@
   // Once nothing moves and no finger is down (either could lose the next swipe): only the section on screen can be reached
   // with the keyboard or a screen reader, and the arrow keys scroll it.
   const tidy = () => {
-    if (fingers) { tidyT = setTimeout(tidy, 180); return; }
+    // The time limit is for Pace: it's redrawn under the finger, and then nobody hears the finger lift.
+    if (fingers && Date.now() - touched < 3000) { tidyT = setTimeout(tidy, 180); return; }
     if (S.route === 'settings') return;
     const page = $('#p-' + S.route), there = document.activeElement;
     open = false;
     TABS.forEach(v => { $('#p-' + v).inert = v !== S.route; });
     if (there === document.body || (there.closest('.page') && !page.contains(there))) { there.blur(); page.focus({ preventScroll: true }); }
   };
-  ['touchstart', 'touchend', 'touchcancel'].forEach(t => $('#pages').addEventListener(t, e => { fingers = e.touches.length; }, { passive: true }));
+  ['touchstart', 'touchend', 'touchcancel'].forEach(t => $('#pages').addEventListener(t, e => { fingers = e.touches.length; touched = Date.now(); }, { passive: true }));
   const swipe = ET.Pages({ strip: $('#pages'), bar: $('#nav'), onMove, onPage });
   const route = first => {
     const h = location.hash.slice(1), r = VIEWS.includes(h) ? h : 'overview', was = S.route;
