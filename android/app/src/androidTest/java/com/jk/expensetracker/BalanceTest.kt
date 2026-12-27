@@ -52,7 +52,7 @@ class BalanceTest {
         db.categories().all().joinToString("|") { "${it.id},${it.name},${it.budgetMinor}" } + "\n" + db.txs().all().sortedBy { it.id }.joinToString("|") { "${it.uid},${it.amountMinor},${it.categoryId},${it.date},${it.status},${it.note}" }
     }
     /** Every saved entry, added up here one by one, without the app's own sum. */
-    private fun addUp(): Long { var s = 0L; for (t in all()) if (t.status == "confirmed") { if (t.type == "income") s += t.amountMinor else s -= t.amountMinor }; return s }
+    private fun addUp(): Long { var s = 0L; for (t in all()) if (t.status == "confirmed" && t.date <= today) { if (t.type == "income") s += t.amountMinor else s -= t.amountMinor }; return s }
     private fun balance(want: Long, why: String) { sees(By.text(money(want)), "$why: ${money(want)}") }
     private fun save(minor: Long, type: String = "expense", date: String = today, cat: String? = "food", note: String = "") =
         runBlocking { repo.saveTx(Tx(type = type, amountMinor = minor, categoryId = cat, date = date, month = date.take(7), note = note)) }
@@ -81,19 +81,19 @@ class BalanceTest {
         tap(By.desc("Add entry")); type("45.50"); if (!d.hasObject(By.text("Food"))) d.pressBack(); tap("Food"); tap("Save"); balance(45450, "money out comes off"); shot("after-entry")
         save(10000, "income", cat = "allowance"); balance(55450, "money in goes on")
         val old = Dates.today().minusDays(1).toString()
-        val oldId = save(700, date = old, note = "forgot"); save(900, date = Dates.today().plusDays(1).toString()); balance(54550, "an entry from before it was set doesn't move it, a later one does")
+        val oldId = save(700, date = old, note = "forgot"); save(900, date = Dates.today().plusDays(1).toString()); Thread.sleep(500); balance(55450, "not moved by an entry from before it was set, or one for tomorrow")
         // texts
         val was = System.currentTimeMillis()
-        val early = text("20.00", "41234567890", was - 3600_000); val late = text("30.00", "41234567891", was); Thread.sleep(500); balance(54550, "texts to check don't count yet")
-        runBlocking { repo.confirm(early, "food"); repo.confirm(late, "food") }; balance(51550, "a text from before it was set doesn't move it, a later one does")
-        runBlocking { val p = db.txs().allPending(); eq("the text from before the update is still waiting", p.size, 1); repo.confirm(p.single(), "food") }; balance(51550, "nor does that one")
+        val early = text("20.00", "41234567890", was - 3600_000); val late = text("30.00", "41234567891", was); Thread.sleep(500); balance(55450, "texts to check don't count yet")
+        runBlocking { repo.confirm(early, "food"); repo.confirm(late, "food") }; balance(52450, "a text from before it was set doesn't move it, a later one does")
+        runBlocking { val p = db.txs().allPending(); eq("the text from before the update is still waiting", p.size, 1); repo.confirm(p.single(), "food") }; balance(52450, "nor does that one")
         // edit, delete, undo
-        val x = save(1000, note = "snack"); balance(50550, "one more"); runBlocking { repo.saveTx(repo.getTx(x)!!.copy(amountMinor = 1550)) }; balance(50000, "editing it moves the balance")
-        val gone = runBlocking { repo.getTx(x)!! }; runBlocking { repo.deleteTx(x) }; balance(51550, "deleting it gives the money back"); runBlocking { repo.restoreTx(gone) }; balance(50000, "undo takes it off again")
-        runBlocking { repo.deleteTx(oldId) }; Thread.sleep(500); balance(50000, "deleting an older one changes nothing")
+        val x = save(1000, note = "snack"); balance(51450, "one more"); runBlocking { repo.saveTx(repo.getTx(x)!!.copy(amountMinor = 1550)) }; balance(50900, "editing it moves the balance")
+        val gone = runBlocking { repo.getTx(x)!! }; runBlocking { repo.deleteTx(x) }; balance(52450, "deleting it gives the money back"); runBlocking { repo.restoreTx(gone) }; balance(50900, "undo takes it off again")
+        runBlocking { repo.deleteTx(oldId) }; Thread.sleep(500); balance(50900, "deleting an older one changes nothing")
 
         // correct it, remove it, undo
-        tap("Account balance"); sees("What you have now"); sees(By.text("500"), "page opens with the balance now"); type("1234567.89"); shot("typed-over"); tap("Save"); balance(123456789, "typed again"); shot("large")
+        tap("Account balance"); sees("What you have now"); sees(By.text("509"), "page opens with the balance now"); type("1234567.89"); shot("typed-over"); tap("Save"); balance(123456789, "typed again"); shot("large")
         save(100); balance(123456689, "counts on from the new amount")
         tap("Account balance"); tap("Remove"); balance(addUp(), "removed: back to every entry"); tap("Undo"); balance(123456689, "undo brings it back")
         save(200); balance(123456489, "and still counts")

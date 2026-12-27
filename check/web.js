@@ -7,7 +7,7 @@ const tx = {}; for (let i = 0; i < 120; i++) tx['t' + i] = row('t' + i, (850 + (
 for (let i = 0; i < 16; i++) tx['in' + i] = row('in' + i, 500 + i * 3.35, day(-i * 30), 'income');
 const saved = { settings: { currency: 'GHS', cats, v: 1 }, budgets: { food: 600, transport: 300 }, tx };
 const cedi = v => (v < 0 ? '−' : '') + 'GH₵ ' + Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const addUp = T => Object.values(T).reduce((a, t) => a + (t.type === 'income' ? 1 : -1) * Math.round(t.amount * 100), 0) / 100;
+const addUp = T => Object.values(T).filter(t => t.date <= day(0)).reduce((a, t) => a + (t.type === 'income' ? 1 : -1) * Math.round(t.amount * 100), 0) / 100;
 // A stand-in for the claude.ai account store: same calls, kept in the page's localStorage, answers a little late, refuses undefined like the real one.
 const fakeCloud = seed => {
   const K = 'cloud'; if (!localStorage[K]) localStorage[K] = JSON.stringify(seed);
@@ -48,20 +48,22 @@ const fakeCloud = seed => {
       await press('#budForm .primary'); eq('empty refused', await txt('#budErr'), 'Enter an amount.'); await p.fill('#budAmt', 'abc'); await press('#budForm .primary'); eq('words refused', await txt('#budErr'), 'Enter an amount.'); await press('#budClose'); await is('closing changes nothing', addUp(tx));
       await type('500'); await is('shows what was typed', 500); eq('hint gone', await p.isVisible('#balHint'), false); await same('setting it touched no entry or budget'); await shot('set');
       await add(45.5); await is('money out comes off', 454.5); await shot('after-entry'); await add(100, 'income'); await is('money in goes on', 554.5);
-      await add(7, 'expense', day(-1), 'forgot'); await is('dated before it was set: no change', 554.5); await add(9, 'expense', day(1), 'planned'); await is('dated later: comes off', 545.5);
+      await add(7, 'expense', day(-1), 'forgot'); await is('dated before it was set: no change', 554.5); await add(9, 'expense', day(1), 'planned'); await is('dated tomorrow: waits for its day', 554.5);
       // edit, delete, undo in Activity
       await p.evaluate(() => { location.hash = '#activity'; }); await p.selectOption('#month', day(0).slice(0, 7)); await wait(); const id = Object.values((await read()).tx).find(t => t.amount === 45.5).id;
-      await press(`.tx[data-id="${id}"]`); await p.fill('#fAmt', '50'); await press('#fSave'); await press('#nav a[href="#reports"]'); await is('editing moves it', 541);
-      await press('#nav a[href="#activity"]'); await press(`.tx[data-id="${id}"]`); await press('#fDel'); await press('#nav a[href="#reports"]'); await is('deleting gives it back', 591); await press('#toastBtn'); await is('undo takes it off', 541);
+      await press(`.tx[data-id="${id}"]`); await p.fill('#fAmt', '50'); await press('#fSave'); await press('#nav a[href="#reports"]'); await is('editing moves it', 550);
+      await press('#nav a[href="#activity"]'); await press(`.tx[data-id="${id}"]`); await press('#fDel'); await press('#nav a[href="#reports"]'); await is('deleting gives it back', 600); await press('#toastBtn'); await is('undo takes it off', 550);
       { const d = await read(), mine = Object.values(d.tx).filter(t => !tx[t.id] && t.date >= day(0)); eq('same as adding up the new entries by hand', await txt('#balNow'), cedi(500 + addUp(mine))); eq('sync and CSV: nothing else in the entries', Object.keys(Object.values(d.tx).pop()).sort().join(), Object.keys(tx.t0).sort().join()); }
-      await p.reload(); await p.waitForTimeout(700); await is('still there after opening again', 541);
-      await press('#rBal'); eq('opens with the balance now', await p.inputValue('#budAmt'), '541'); eq('can be removed', await p.isVisible('#budDel'), true); await shot('sheet-set'); await press('#budDel'); await is('removed: back to every entry', addUp((await read()).tx)); eq('hint back', await p.isVisible('#balHint'), true); await press('#toastBtn'); await is('undo', 541);
+      await p.reload(); await p.waitForTimeout(700); await is('still there after opening again', 550);
+      await press('#rBal'); eq('opens with the balance now', await p.inputValue('#budAmt'), '550'); eq('can be removed', await p.isVisible('#budDel'), true); await shot('sheet-set'); await press('#budDel'); await is('removed: back to every entry', addUp((await read()).tx)); eq('hint back', await p.isVisible('#balHint'), true); await press('#toastBtn'); await is('undo', 550);
       // the other sheets still work, and don't touch the balance setting
       await p.evaluate(() => { location.hash = '#budgets'; }); await wait(); await press('#budList [data-c=food]'); eq('budget sheet is itself again', [await txt('#budTitle'), await txt('#budLbl'), await p.inputValue('#budAmt')].join('|'), 'Food budget|Each month|600'); await p.fill('#budAmt', '650'); await press('#budForm .primary'); await wait(); eq('budget saved', (await read()).budgets.food, 650);
-      await p.evaluate(() => { location.hash = '#settings'; }); await wait(); await p.selectOption('#cur', 'USD'); await wait(); await p.evaluate(() => { location.hash = '#reports'; }); await wait(); eq('other settings keep the balance', await txt('#balNow'), '$ 541.00'); await p.evaluate(() => { location.hash = '#settings'; }); await p.selectOption('#cur', 'GHS'); await p.evaluate(() => { location.hash = '#reports'; });
+      await p.evaluate(() => { location.hash = '#settings'; }); await wait(); await p.selectOption('#cur', 'USD'); await wait(); await p.evaluate(() => { location.hash = '#reports'; }); await wait(); eq('other settings keep the balance', await txt('#balNow'), '$ 550.00'); await p.evaluate(() => { location.hash = '#settings'; }); await p.selectOption('#cur', 'GHS'); await p.evaluate(() => { location.hash = '#reports'; });
       await type('1,234,567.89', true); await is('large, with commas and Enter', 1234567.89); await shot('large'); await add(.1); await is('to the pesewa', 1234567.79);
       await type('0'); await is('zero is allowed', 0); await add(25); await is('below zero', -25); eq('shown as a warning', await p.evaluate(() => document.querySelector('#balNow').classList.contains('over')), true); await shot('below-zero');
       await press('#rBal'); eq('below zero opens empty', await p.inputValue('#budAmt'), ''); await press('#budClose');
+      // tomorrow comes: the planned entry now counts, on top of a balance typed today
+      await type('100'); await is('typed again shows exactly that', 100); await p.clock.setFixedTime(new Date(Date.now() + 864e5)); await p.reload(); await p.waitForTimeout(700); await is('the planned entry comes off on its day', 91);
       eq('nothing broken was saved', await p.evaluate(() => document.title), 'Expense tracker');
       { const d = await read(); eq('every old entry is still the same', Object.keys(tx).every(k => JSON.stringify(d.tx[k]) === JSON.stringify(tx[k])), true); }
       say('done');
