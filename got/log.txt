@@ -1,0 +1,76 @@
+chrome phone light ok   opens: on overview 
+chrome phone light ok   the next screens are drawn already 
+chrome phone light ok   the screen follows the finger 
+chrome phone light ok   and the pill follows the screen 
+chrome phone light ok   both screens can be seen 
+chrome phone light ok   swipe left: on activity 
+chrome phone light ok   again: on budgets 
+chrome phone light ok   again: on reports 
+chrome phone light ok   Reports has its figures 
+chrome phone light ok   nothing past the last: on reports 
+chrome phone light ok   swipe right: on budgets 
+chrome phone light ok   again: on activity 
+chrome phone light ok   again: on overview 
+chrome phone light ok   nothing before the first: on overview 
+chrome phone light ok   a small slow swipe goes back: on overview 
+chrome phone light ok   two quick swipes: on budgets 
+chrome phone light ok   and back: on overview 
+chrome phone light ok   swipe: on activity 
+chrome phone light ok   up and down scrolls the list 
+chrome phone light ok   and only the list: on activity 
+chrome phone light ok   a swipe that starts on an entry opens nothing 
+chrome phone light ok   it changes the screen: on budgets 
+chrome phone light ok   back: on activity 
+chrome phone light ok   the list kept its place 
+chrome phone light ok   press and hold still works 
+chrome phone light ok   and a tap opens the entry 
+chrome phone light ok   a sheet stays put 
+chrome phone light zoom after opening 1
+chrome phone light zoom after typing 1
+chrome phone light ok   swipe from search: on budgets 
+chrome phone light ok   keyboard is let go 
+chrome phone light ok   back: on activity 
+chrome phone light ok   search is still there 
+chrome phone light ok   tap Reports: on reports 
+chrome phone light ok   dragging on Pace picks the day 
+chrome phone light ok   both ways 
+chrome phone light ok   and the screen stays: on reports 
+chrome phone light ok   a swipe beside the chart moves on: on budgets 
+chrome phone light ok   back to Reports: on reports 
+chrome phone light ok   with the same chart 
+chrome phone light ok   tap Home from Reports: on overview 
+chrome phone light ok   the pill follows the finger on the bar 
+chrome phone light ok   and the screens follow the pill 
+chrome phone light ok   let go near Budgets: on budgets 
+chrome phone light ok   started away from the pill: it comes to the finger 
+chrome phone light ok   and stops there: on activity 
+chrome phone light ok   a flick on the bar goes one further: on budgets 
+chrome phone light ok   far past the end: on reports 
+chrome phone light ok   all the way back: on overview 
+chrome phone light ok   tap: on reports 
+chrome phone light ok   tap: on activity 
+chrome phone light ok   tap: on budgets 
+chrome phone light ok   tap: on overview 
+chrome phone light ok   two taps in a hurry: on activity 
+chrome phone light ok   the back button: on reports 
+chrome phone light ok   and forward: on activity 
+chrome phone light ok   from the keyboard: on budgets 
+chrome phone light ok   the month is the same on every screen 
+chrome phone light ok   Home: on overview 
+chrome phone light ok   Settings opens on its own 
+chrome phone light ok   a swipe does nothing there 
+chrome phone light ok   back: on overview 
+chrome phone light ok   Budgets: on budgets 
+chrome phone light ok   opens again where it was, without gliding 
+chrome phone light ok   reloaded: on budgets 
+chrome phone light ok   turned: on budgets 
+chrome phone light ok   turned back: on budgets 
+chrome phone light ok   with less motion a tap goes straight there 
+chrome phone light TIME swiping the screens frames 310, middle 16.7 ms, 95% under 16.8, longest 33.2, over 34 ms: 0
+chrome phone light TIME tapping tabs frames 297, middle 16.7 ms, 95% under 16.8, longest 16.8, over 34 ms: 0
+chrome phone light TIME along the bar frames 279, middle 16.7 ms, 95% under 16.7, longest 16.8, over 34 ms: 0
+chrome phone light TIME for comparison, scrolling the list frames 120, middle 16.7 ms, 95% under 16.7, longest 16.8, over 34 ms: 0
+chrome phone light ok   no sideways overflow in any screen 
+chrome phone light ok   entries and budgets untouched 
+chrome phone light done
+ALL DONE
