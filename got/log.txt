@@ -1,0 +1,221 @@
+small light ok   old entries and budgets untouched on opening 
+phone light ok   old entries and budgets untouched on opening 
+phone dark ok   old entries and budgets untouched on opening 
+wide light ok   old entries and budgets untouched on opening 
+account light ok   old entries and budgets untouched on opening 
+small light ok   not set: same as adding up every entry 
+small light ok   hint 
+phone light ok   not set: same as adding up every entry 
+phone light ok   hint 
+phone dark ok   not set: same as adding up every entry 
+wide light ok   not set: same as adding up every entry 
+phone dark ok   hint 
+wide light ok   hint 
+account light ok   not set: same as adding up every entry 
+account light ok   hint 
+small light ok   same on cats 
+phone dark ok   same on cats 
+phone light ok   same on cats 
+account light ok   same on cats 
+wide light ok   same on cats 
+small light ok   same on days 
+phone light ok   same on days 
+small light ok   same on pace 
+phone dark ok   same on days 
+wide light ok   same on days 
+account light ok   same on days 
+small light ok   same when last month shows 
+phone light ok   same on pace 
+phone dark ok   same on pace 
+account light ok   same on pace 
+small light ok   sheet 
+small light ok   nothing to remove yet 
+wide light ok   same on pace 
+phone light ok   same when last month shows 
+phone dark ok   same when last month shows 
+small light ok   empty refused 
+account light ok   same when last month shows 
+small light ok   words refused 
+phone light ok   sheet 
+phone light ok   nothing to remove yet 
+wide light ok   same when last month shows 
+phone dark ok   sheet 
+phone dark ok   nothing to remove yet 
+small light ok   closing changes nothing 
+wide light ok   sheet 
+wide light ok   nothing to remove yet 
+account light ok   sheet 
+account light ok   nothing to remove yet 
+small light ok   shows what was typed 
+small light ok   hint gone 
+small light ok   setting it touched no entry or budget 
+phone dark ok   empty refused 
+phone light ok   empty refused 
+wide light ok   empty refused 
+account light ok   empty refused 
+wide light ok   words refused 
+phone light ok   words refused 
+phone dark ok   words refused 
+account light ok   words refused 
+wide light ok   closing changes nothing 
+phone dark ok   closing changes nothing 
+phone light ok   closing changes nothing 
+account light ok   closing changes nothing 
+small light ok   money out comes off 
+wide light ok   shows what was typed 
+wide light ok   hint gone 
+wide light ok   setting it touched no entry or budget 
+phone dark ok   shows what was typed 
+phone dark ok   hint gone 
+phone dark ok   setting it touched no entry or budget 
+phone light ok   shows what was typed 
+phone light ok   hint gone 
+phone light ok   setting it touched no entry or budget 
+account light ok   shows what was typed 
+account light ok   hint gone 
+account light ok   setting it touched no entry or budget 
+small light ok   money in goes on 
+wide light ok   money out comes off 
+phone light ok   money out comes off 
+phone dark ok   money out comes off 
+small light ok   dated before it was set: no change 
+account light ok   money out comes off 
+small light ok   dated tomorrow: waits for its day 
+wide light ok   money in goes on 
+phone light ok   money in goes on 
+wide light ok   dated before it was set: no change 
+phone dark ok   money in goes on 
+account light ok   money in goes on 
+wide light ok   dated tomorrow: waits for its day 
+small light ok   editing moves it 
+phone light ok   dated before it was set: no change 
+phone dark ok   dated before it was set: no change 
+account light ok   dated before it was set: no change 
+wide light ok   editing moves it 
+phone light ok   dated tomorrow: waits for its day 
+phone dark ok   dated tomorrow: waits for its day 
+small light ok   deleting gives it back 
+account light ok   dated tomorrow: waits for its day 
+small light ok   undo takes it off 
+small light ok   same as adding up the new entries by hand 
+small light ok   sync and CSV: nothing else in the entries 
+wide light ok   deleting gives it back 
+phone light ok   editing moves it 
+phone dark ok   editing moves it 
+wide light ok   undo takes it off 
+wide light ok   same as adding up the new entries by hand 
+wide light ok   sync and CSV: nothing else in the entries 
+account light ok   editing moves it 
+small light ok   still there after opening again 
+small light ok   opens with the balance now 
+small light ok   can be removed 
+phone light ok   deleting gives it back 
+phone dark ok   deleting gives it back 
+wide light ok   still there after opening again 
+wide light ok   opens with the balance now 
+wide light ok   can be removed 
+small light ok   removed: back to every entry 
+small light ok   hint back 
+phone light ok   undo takes it off 
+phone light ok   same as adding up the new entries by hand 
+phone light ok   sync and CSV: nothing else in the entries 
+phone dark ok   undo takes it off 
+phone dark ok   same as adding up the new entries by hand 
+phone dark ok   sync and CSV: nothing else in the entries 
+account light ok   deleting gives it back 
+small light ok   undo 
+account light ok   undo takes it off 
+account light ok   same as adding up the new entries by hand 
+account light ok   sync and CSV: nothing else in the entries 
+small light ok   budget sheet is itself again 
+wide light ok   removed: back to every entry 
+wide light ok   hint back 
+phone light ok   still there after opening again 
+phone light ok   opens with the balance now 
+phone light ok   can be removed 
+phone dark ok   still there after opening again 
+phone dark ok   opens with the balance now 
+phone dark ok   can be removed 
+small light ok   budget saved 
+wide light ok   undo 
+account light ok   still there after opening again 
+wide light ok   budget sheet is itself again 
+account light ok   opens with the balance now 
+account light ok   can be removed 
+phone light ok   removed: back to every entry 
+phone light ok   hint back 
+phone dark ok   removed: back to every entry 
+phone dark ok   hint back 
+wide light ok   budget saved 
+phone light ok   undo 
+phone dark ok   undo 
+small light ok   other settings keep the balance 
+account light ok   removed: back to every entry 
+account light ok   hint back 
+phone light ok   budget sheet is itself again 
+phone dark ok   budget sheet is itself again 
+small light ok   large, with commas and Enter 
+phone light ok   budget saved 
+account light ok   undo 
+phone dark ok   budget saved 
+wide light ok   other settings keep the balance 
+account light ok   budget sheet is itself again 
+small light ok   to the pesewa 
+wide light ok   large, with commas and Enter 
+account light ok   budget saved 
+phone light ok   other settings keep the balance 
+small light ok   zero is allowed 
+phone dark ok   other settings keep the balance 
+wide light ok   to the pesewa 
+phone light ok   large, with commas and Enter 
+phone dark ok   large, with commas and Enter 
+small light ok   below zero 
+small light ok   shown as a warning 
+wide light ok   zero is allowed 
+account light ok   other settings keep the balance 
+small light ok   below zero opens empty 
+phone light ok   to the pesewa 
+account light ok   large, with commas and Enter 
+wide light ok   below zero 
+wide light ok   shown as a warning 
+phone dark ok   to the pesewa 
+small light ok   typed again shows exactly that 
+phone light ok   zero is allowed 
+wide light ok   below zero opens empty 
+phone dark ok   zero is allowed 
+phone light ok   below zero 
+phone light ok   shown as a warning 
+small light ok   the planned entry comes off on its day 
+small light ok   nothing broken was saved 
+small light ok   every old entry is still the same 
+small light done
+account light ok   to the pesewa 
+wide light ok   typed again shows exactly that 
+phone dark ok   below zero 
+phone dark ok   shown as a warning 
+phone light ok   below zero opens empty 
+phone dark ok   below zero opens empty 
+account light ok   zero is allowed 
+phone light ok   typed again shows exactly that 
+wide light ok   the planned entry comes off on its day 
+wide light ok   nothing broken was saved 
+wide light ok   every old entry is still the same 
+wide light done
+phone dark ok   typed again shows exactly that 
+account light ok   below zero 
+account light ok   shown as a warning 
+account light ok   below zero opens empty 
+phone light ok   the planned entry comes off on its day 
+phone light ok   nothing broken was saved 
+phone light ok   every old entry is still the same 
+phone light done
+phone dark ok   the planned entry comes off on its day 
+phone dark ok   nothing broken was saved 
+phone dark ok   every old entry is still the same 
+phone dark done
+account light ok   typed again shows exactly that 
+account light ok   the planned entry comes off on its day 
+account light ok   nothing broken was saved 
+account light ok   every old entry is still the same 
+account light done
+ALL DONE

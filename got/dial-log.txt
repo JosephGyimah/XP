@@ -1,0 +1,1307 @@
+over phone light ok   starts on the view people know 
+over small light ok   starts on the view people know 
+over phone dark ok   starts on the view people know 
+some small light ok   starts on the view people know 
+justover phone light ok   starts on the view people know 
+some phone light ok   starts on the view people know 
+some phone dark ok   starts on the view people know 
+some wide light ok   starts on the view people know 
+over small light ok   button says 
+over phone light ok   button says 
+over phone dark ok   button says 
+some small light ok   button says 
+justover phone light ok   button says 
+some phone dark ok   button says 
+some phone light ok   button says 
+some wide light ok   button says 
+over small light ok   home percent 
+over small light ok   home line 
+over small light ok   home bars filled 
+over small light ok   home spoken 
+over small light ok   home top line 
+over small light ok   home pointer 
+over small light ok   home in the screen 
+over small light ok   old view hidden 
+justover phone light ok   home percent 
+justover phone light ok   home line 
+justover phone light ok   home bars filled 
+justover phone light ok   home spoken 
+justover phone light ok   home top line 
+justover phone light ok   home pointer 
+justover phone light ok   home in the screen 
+over phone light ok   home percent 
+over phone light ok   home line 
+over phone light ok   home bars filled 
+some phone light ok   home percent 
+some phone light ok   home line 
+over phone light ok   home spoken 
+some phone light ok   home bars filled 
+over phone light ok   home top line 
+some phone light ok   home spoken 
+over phone light ok   home pointer 
+over phone light ok   home in the screen 
+some phone light ok   home top line 
+some phone light ok   home pointer 
+some phone light ok   home in the screen 
+some small light ok   home percent 
+some small light ok   home line 
+some small light ok   home bars filled 
+some small light ok   home spoken 
+some small light ok   home top line 
+some small light ok   home pointer 
+some small light ok   home in the screen 
+over small light ok   each page has its own choice 
+some phone dark ok   home percent 
+some phone dark ok   home line 
+some phone dark ok   home bars filled 
+some phone dark ok   home spoken 
+over phone dark ok   home percent 
+some phone dark ok   home top line 
+over phone dark ok   home line 
+some phone dark ok   home pointer 
+some phone dark ok   home in the screen 
+over phone dark ok   home bars filled 
+over phone dark ok   home spoken 
+over phone dark ok   home top line 
+justover phone light ok   old view hidden 
+over phone dark ok   home pointer 
+over phone dark ok   home in the screen 
+some wide light ok   home percent 
+some wide light ok   home line 
+some wide light ok   home bars filled 
+some wide light ok   home spoken 
+some wide light ok   home top line 
+some wide light ok   home pointer 
+some wide light ok   home in the screen 
+over phone light ok   old view hidden 
+some phone light ok   old view hidden 
+some small light ok   old view hidden 
+justover phone light ok   each page has its own choice 
+some phone dark ok   old view hidden 
+over phone light ok   each page has its own choice 
+over phone dark ok   old view hidden 
+some phone light ok   each page has its own choice 
+some wide light ok   old view hidden 
+some small light ok   each page has its own choice 
+over small light ok   budgets percent 
+over small light ok   budgets line 
+over small light ok   budgets bars filled 
+over small light ok   budgets spoken 
+over small light ok   budgets top line 
+over small light ok   budgets pointer 
+over small light ok   budgets in the screen 
+some phone dark ok   each page has its own choice 
+over phone dark ok   each page has its own choice 
+some small light ok   daily figure lines up as before 
+some wide light ok   each page has its own choice 
+some phone light ok   daily figure lines up as before 
+over small light ok   list unchanged 
+over small light ok   a day 
+some phone dark ok   daily figure lines up as before 
+over phone light ok   budgets percent 
+justover phone light ok   budgets percent 
+over phone light ok   budgets line 
+justover phone light ok   budgets line 
+over phone light ok   budgets bars filled 
+justover phone light ok   budgets bars filled 
+over phone light ok   budgets spoken 
+justover phone light ok   budgets spoken 
+over phone light ok   budgets top line 
+justover phone light ok   budgets top line 
+justover phone light ok   budgets pointer 
+justover phone light ok   budgets in the screen 
+over phone light ok   budgets pointer 
+over phone light ok   budgets in the screen 
+some small light ok   budgets percent 
+some small light ok   budgets line 
+some small light ok   budgets bars filled 
+some small light ok   budgets spoken 
+some small light ok   budgets top line 
+some small light ok   budgets pointer 
+some small light ok   budgets in the screen 
+some phone light ok   budgets percent 
+some phone light ok   budgets line 
+some phone light ok   budgets bars filled 
+some phone light ok   budgets spoken 
+some phone light ok   budgets top line 
+some phone light ok   budgets pointer 
+some phone light ok   budgets in the screen 
+some wide light ok   daily figure lines up as before 
+over small light ok   cards button 
+some small light ok   list unchanged 
+justover phone light ok   list unchanged 
+justover phone light ok   a day 
+some small light ok   a day 
+some phone dark ok   budgets percent 
+some phone dark ok   budgets line 
+some phone dark ok   budgets bars filled 
+some phone dark ok   budgets spoken 
+some phone dark ok   budgets top line 
+over phone light ok   list unchanged 
+some phone dark ok   budgets pointer 
+some phone dark ok   budgets in the screen 
+over phone light ok   a day 
+some phone light ok   list unchanged 
+some phone light ok   a day 
+over small light ok   home cards figures 
+over small light ok   dial stays as it was 
+over phone dark ok   budgets percent 
+over phone dark ok   budgets line 
+over phone dark ok   budgets bars filled 
+over phone dark ok   budgets spoken 
+over phone dark ok   budgets top line 
+over phone dark ok   budgets pointer 
+over phone dark ok   budgets in the screen 
+some wide light ok   budgets percent 
+some wide light ok   budgets line 
+some wide light ok   budgets bars filled 
+some wide light ok   budgets spoken 
+some wide light ok   budgets top line 
+some wide light ok   budgets pointer 
+some wide light ok   budgets in the screen 
+justover phone light ok   cards button 
+over phone light ok   cards button 
+some small light ok   cards button 
+some phone dark ok   list unchanged 
+some phone light ok   cards button 
+some phone dark ok   a day 
+over phone dark ok   list unchanged 
+over phone dark ok   a day 
+over small light ok   cards are chosen per page 
+some phone dark ok   cards button 
+over phone light ok   home cards figures 
+some small light ok   home cards figures 
+justover phone light ok   home cards figures 
+over phone light ok   dial stays as it was 
+some small light ok   dial stays as it was 
+justover phone light ok   dial stays as it was 
+some wide light ok   list unchanged 
+some phone light ok   home cards figures 
+some wide light ok   a day 
+some phone light ok   dial stays as it was 
+over phone dark ok   cards button 
+some wide light ok   cards button 
+over small light ok   budgets cards figures 
+some phone dark ok   home cards figures 
+some phone dark ok   dial stays as it was 
+over phone dark ok   home cards figures 
+over phone dark ok   dial stays as it was 
+some small light ok   cards are chosen per page 
+justover phone light ok   cards are chosen per page 
+some phone light ok   cards are chosen per page 
+over phone light ok   cards are chosen per page 
+some wide light ok   home cards figures 
+some wide light ok   dial stays as it was 
+some small light ok   budgets cards figures 
+some phone dark ok   cards are chosen per page 
+justover phone light ok   budgets cards figures 
+over phone light ok   budgets cards figures 
+some phone light ok   budgets cards figures 
+over phone dark ok   cards are chosen per page 
+over small light ok   home list back 
+some wide light ok   cards are chosen per page 
+some phone dark ok   budgets cards figures 
+over phone dark ok   budgets cards figures 
+some wide light ok   budgets cards figures 
+some small light ok   home list back 
+over small light ok   home cards without the big dial figures 
+over phone light ok   home list back 
+justover phone light ok   home list back 
+some phone light ok   home list back 
+over phone dark ok   home list back 
+some phone dark ok   home list back 
+some small light ok   home cards without the big dial figures 
+over small light ok   entries and budgets untouched 
+over small light done
+over phone light ok   home cards without the big dial figures 
+justover phone light ok   home cards without the big dial figures 
+some phone light ok   home cards without the big dial figures 
+some wide light ok   home list back 
+some phone dark ok   home cards without the big dial figures 
+over phone dark ok   home cards without the big dial figures 
+justover phone dark ok   starts on the view people know 
+some small light ok   entries and budgets untouched 
+justover phone light ok   entries and budgets untouched 
+justover phone light done
+over phone light ok   entries and budgets untouched 
+over phone light done
+some wide light ok   home cards without the big dial figures 
+some phone light ok   entries and budgets untouched 
+justover phone dark ok   button says 
+some small light ok   still chosen after opening again 
+some small light ok   budgets reopened percent 
+some small light ok   budgets reopened line 
+some small light ok   budgets reopened bars filled 
+some small light ok   budgets reopened spoken 
+some small light ok   budgets reopened top line 
+some small light ok   budgets reopened pointer 
+some small light ok   budgets reopened in the screen 
+some phone dark ok   entries and budgets untouched 
+some phone light ok   still chosen after opening again 
+over phone dark ok   entries and budgets untouched 
+over phone dark done
+some phone dark ok   still chosen after opening again 
+almost phone light ok   starts on the view people know 
+justover small light ok   starts on the view people know 
+some phone light ok   budgets reopened percent 
+some phone light ok   budgets reopened line 
+some phone light ok   budgets reopened bars filled 
+some phone light ok   budgets reopened spoken 
+some phone light ok   budgets reopened top line 
+some phone light ok   budgets reopened pointer 
+some phone light ok   budgets reopened in the screen 
+justover small light ok   button says 
+almost phone light ok   button says 
+justover phone dark ok   home percent 
+justover phone dark ok   home line 
+justover phone dark ok   home bars filled 
+some phone dark ok   budgets reopened percent 
+some phone dark ok   budgets reopened line 
+justover phone dark ok   home spoken 
+some phone dark ok   budgets reopened bars filled 
+justover phone dark ok   home top line 
+some phone dark ok   budgets reopened spoken 
+justover phone dark ok   home pointer 
+justover phone dark ok   home in the screen 
+some phone dark ok   budgets reopened top line 
+some wide light ok   entries and budgets untouched 
+some phone dark ok   budgets reopened pointer 
+some phone dark ok   budgets reopened in the screen 
+almost phone dark ok   starts on the view people know 
+some small light ok   home reopened percent 
+some small light ok   home reopened line 
+some small light ok   home reopened bars filled 
+some small light ok   home reopened spoken 
+some small light ok   home reopened top line 
+some small light ok   home reopened pointer 
+some small light ok   home reopened in the screen 
+justover phone dark ok   old view hidden 
+some phone light ok   home reopened percent 
+some phone light ok   home reopened line 
+some phone light ok   home reopened bars filled 
+some phone light ok   home reopened spoken 
+some phone light ok   home reopened top line 
+some phone light ok   home reopened pointer 
+some phone light ok   home reopened in the screen 
+almost phone dark ok   button says 
+some wide light ok   still chosen after opening again 
+justover phone dark ok   each page has its own choice 
+some phone dark ok   home reopened percent 
+some phone dark ok   home reopened line 
+some phone dark ok   home reopened bars filled 
+justover small light ok   home percent 
+almost phone light ok   home percent 
+justover small light ok   home line 
+some phone dark ok   home reopened spoken 
+justover small light ok   home bars filled 
+almost phone light ok   home line 
+some phone dark ok   home reopened top line 
+some small light ok   home last month percent 
+justover small light ok   home spoken 
+almost phone light ok   home bars filled 
+some phone dark ok   home reopened pointer 
+some phone dark ok   home reopened in the screen 
+justover small light ok   home top line 
+some small light ok   home last month line 
+justover small light ok   home pointer 
+justover small light ok   home in the screen 
+almost phone light ok   home spoken 
+some small light ok   home last month bars filled 
+some small light ok   home last month spoken 
+almost phone light ok   home top line 
+almost phone light ok   home pointer 
+almost phone light ok   home in the screen 
+some phone light ok   home last month percent 
+some small light ok   home last month top line 
+some phone light ok   home last month line 
+some small light ok   home last month pointer 
+some small light ok   home last month in the screen 
+some phone light ok   home last month bars filled 
+some phone light ok   home last month spoken 
+some phone light ok   home last month top line 
+some phone light ok   home last month pointer 
+some phone light ok   home last month in the screen 
+almost phone light ok   old view hidden 
+some wide light ok   budgets reopened percent 
+some wide light ok   budgets reopened line 
+some wide light ok   budgets reopened bars filled 
+some wide light ok   budgets reopened spoken 
+some wide light ok   budgets reopened top line 
+some wide light ok   budgets reopened pointer 
+some wide light ok   budgets reopened in the screen 
+justover small light ok   old view hidden 
+almost phone dark ok   home percent 
+almost phone dark ok   home line 
+almost phone dark ok   home bars filled 
+almost phone dark ok   home spoken 
+almost phone dark ok   home top line 
+almost phone dark ok   home pointer 
+almost phone dark ok   home in the screen 
+some phone dark ok   home last month percent 
+some phone dark ok   home last month line 
+some phone dark ok   home last month bars filled 
+some phone dark ok   home last month spoken 
+some phone dark ok   home last month top line 
+almost phone dark ok   old view hidden 
+some phone dark ok   home last month pointer 
+some phone dark ok   home last month in the screen 
+justover phone dark ok   budgets percent 
+justover phone dark ok   budgets line 
+justover phone dark ok   budgets bars filled 
+justover phone dark ok   budgets spoken 
+justover phone dark ok   budgets top line 
+justover phone dark ok   budgets pointer 
+justover phone dark ok   budgets in the screen 
+almost phone light ok   each page has its own choice 
+justover small light ok   each page has its own choice 
+justover phone dark ok   list unchanged 
+justover phone dark ok   a day 
+almost phone light ok   daily figure lines up as before 
+some small light ok   budgets last month percent 
+some small light ok   budgets last month line 
+some small light ok   budgets last month bars filled 
+some small light ok   budgets last month spoken 
+some phone light ok   budgets last month percent 
+some small light ok   budgets last month top line 
+some phone light ok   budgets last month line 
+some small light ok   budgets last month pointer 
+some small light ok   budgets last month in the screen 
+some phone light ok   budgets last month bars filled 
+almost phone dark ok   each page has its own choice 
+some phone light ok   budgets last month spoken 
+some phone light ok   budgets last month top line 
+some small light ok   no daily figure for a past month 
+some phone light ok   budgets last month pointer 
+some phone light ok   budgets last month in the screen 
+some phone light ok   no daily figure for a past month 
+almost phone dark ok   daily figure lines up as before 
+justover phone dark ok   cards button 
+some wide light ok   home reopened percent 
+some wide light ok   home reopened line 
+some wide light ok   home reopened bars filled 
+some wide light ok   home reopened spoken 
+some wide light ok   home reopened top line 
+some wide light ok   home reopened pointer 
+some wide light ok   home reopened in the screen 
+justover small light ok   budgets percent 
+justover small light ok   budgets line 
+justover small light ok   budgets bars filled 
+justover small light ok   budgets spoken 
+justover small light ok   budgets top line 
+justover small light ok   budgets pointer 
+justover small light ok   budgets in the screen 
+almost phone light ok   budgets percent 
+almost phone light ok   budgets line 
+almost phone light ok   budgets bars filled 
+almost phone light ok   budgets spoken 
+almost phone light ok   budgets top line 
+almost phone light ok   budgets pointer 
+almost phone light ok   budgets in the screen 
+some phone dark ok   budgets last month percent 
+some phone dark ok   budgets last month line 
+some phone dark ok   budgets last month bars filled 
+some phone dark ok   budgets last month spoken 
+some phone dark ok   budgets last month top line 
+some phone dark ok   budgets last month pointer 
+some phone dark ok   budgets last month in the screen 
+some phone dark ok   no daily figure for a past month 
+justover phone dark ok   home cards figures 
+justover phone dark ok   dial stays as it was 
+justover small light ok   list unchanged 
+justover small light ok   a day 
+almost phone light ok   list unchanged 
+almost phone light ok   a day 
+almost phone dark ok   budgets percent 
+almost phone dark ok   budgets line 
+almost phone dark ok   budgets bars filled 
+almost phone dark ok   budgets spoken 
+almost phone dark ok   budgets top line 
+almost phone dark ok   budgets pointer 
+almost phone dark ok   budgets in the screen 
+some wide light ok   home last month percent 
+some wide light ok   home last month line 
+some wide light ok   home last month bars filled 
+some wide light ok   home last month spoken 
+some wide light ok   home last month top line 
+some wide light ok   home last month pointer 
+some wide light ok   home last month in the screen 
+almost phone dark ok   list unchanged 
+almost phone dark ok   a day 
+justover small light ok   cards button 
+almost phone light ok   cards button 
+justover phone dark ok   cards are chosen per page 
+some small light ok   home after an entry percent 
+some small light ok   home after an entry line 
+some small light ok   home after an entry bars filled 
+some small light ok   home after an entry spoken 
+some small light ok   home after an entry top line 
+some small light ok   home after an entry pointer 
+some small light ok   home after an entry in the screen 
+some phone light ok   home after an entry percent 
+some phone light ok   home after an entry line 
+some phone light ok   home after an entry bars filled 
+some phone light ok   home after an entry spoken 
+some phone light ok   home after an entry top line 
+some phone light ok   home after an entry pointer 
+some phone light ok   home after an entry in the screen 
+almost phone dark ok   cards button 
+justover small light ok   home cards figures 
+justover small light ok   dial stays as it was 
+almost phone light ok   home cards figures 
+almost phone light ok   dial stays as it was 
+justover phone dark ok   budgets cards figures 
+some phone dark ok   home after an entry percent 
+some phone dark ok   home after an entry line 
+some phone dark ok   home after an entry bars filled 
+some phone dark ok   home after an entry spoken 
+some phone dark ok   home after an entry top line 
+some phone dark ok   home after an entry pointer 
+some phone dark ok   home after an entry in the screen 
+some wide light ok   budgets last month percent 
+some wide light ok   budgets last month line 
+almost phone dark ok   home cards figures 
+some wide light ok   budgets last month bars filled 
+almost phone dark ok   dial stays as it was 
+some wide light ok   budgets last month spoken 
+some wide light ok   budgets last month top line 
+some wide light ok   budgets last month pointer 
+some wide light ok   budgets last month in the screen 
+some wide light ok   no daily figure for a past month 
+justover small light ok   cards are chosen per page 
+almost phone light ok   cards are chosen per page 
+almost phone dark ok   cards are chosen per page 
+justover small light ok   budgets cards figures 
+almost phone light ok   budgets cards figures 
+justover phone dark ok   home list back 
+almost phone dark ok   budgets cards figures 
+some phone light ok   budgets smaller budget percent 
+some phone light ok   budgets smaller budget line 
+some phone light ok   budgets smaller budget bars filled 
+some phone light ok   budgets smaller budget spoken 
+some phone light ok   budgets smaller budget top line 
+some phone light ok   budgets smaller budget pointer 
+some phone light ok   budgets smaller budget in the screen 
+some wide light ok   home after an entry percent 
+some wide light ok   home after an entry line 
+some wide light ok   home after an entry bars filled 
+some wide light ok   home after an entry spoken 
+some wide light ok   home after an entry top line 
+some wide light ok   home after an entry pointer 
+some wide light ok   home after an entry in the screen 
+some small light ok   budgets smaller budget percent 
+some small light ok   budgets smaller budget line 
+some small light ok   budgets smaller budget bars filled 
+some small light ok   budgets smaller budget spoken 
+some small light ok   budgets smaller budget top line 
+some small light ok   budgets smaller budget pointer 
+some small light ok   budgets smaller budget in the screen 
+justover phone dark ok   home cards without the big dial figures 
+justover small light ok   home list back 
+some phone dark ok   budgets smaller budget percent 
+some phone dark ok   budgets smaller budget line 
+some phone dark ok   budgets smaller budget bars filled 
+some phone dark ok   budgets smaller budget spoken 
+some phone dark ok   budgets smaller budget top line 
+some phone dark ok   budgets smaller budget pointer 
+some phone dark ok   budgets smaller budget in the screen 
+almost phone light ok   home list back 
+some phone light ok   other settings keep the choice 
+almost phone dark ok   home list back 
+some small light ok   other settings keep the choice 
+justover phone dark ok   entries and budgets untouched 
+justover phone dark done
+justover small light ok   home cards without the big dial figures 
+some phone dark ok   other settings keep the choice 
+almost phone light ok   home cards without the big dial figures 
+almost phone dark ok   home cards without the big dial figures 
+almost small light ok   starts on the view people know 
+almost small light ok   button says 
+some wide light ok   budgets smaller budget percent 
+some wide light ok   budgets smaller budget line 
+some wide light ok   budgets smaller budget bars filled 
+some wide light ok   budgets smaller budget spoken 
+some wide light ok   budgets smaller budget top line 
+some wide light ok   budgets smaller budget pointer 
+some wide light ok   budgets smaller budget in the screen 
+justover small light ok   entries and budgets untouched 
+justover small light done
+almost phone light ok   entries and budgets untouched 
+almost phone light done
+some phone light ok   last budget removed: card goes 
+almost phone dark ok   entries and budgets untouched 
+almost phone dark done
+some small light ok   last budget removed: card goes 
+exact phone light ok   starts on the view people know 
+some phone light ok   and Home shows the amount 
+some phone light ok   no leftover in the label 
+exact phone dark ok   starts on the view people know 
+almost small light ok   home percent 
+almost small light ok   home line 
+almost small light ok   home bars filled 
+almost small light ok   home spoken 
+almost small light ok   home top line 
+almost small light ok   home pointer 
+almost small light ok   home in the screen 
+exact phone light ok   button says 
+some phone dark ok   last budget removed: card goes 
+some small light ok   and Home shows the amount 
+exact phone dark ok   button says 
+some small light ok   no leftover in the label 
+some wide light ok   other settings keep the choice 
+almost small light ok   old view hidden 
+some phone light ok   budget back: dial back 
+exact small light ok   starts on the view people know 
+some small light ok   budget back: dial back 
+some phone dark ok   and Home shows the amount 
+some phone dark ok   no leftover in the label 
+exact small light ok   button says 
+almost small light ok   each page has its own choice 
+some phone light ok   activity opens 
+some phone dark ok   budget back: dial back 
+almost small light ok   daily figure lines up as before 
+some small light ok   activity opens 
+some phone light ok   reports opens 
+exact phone light ok   home percent 
+exact phone light ok   home line 
+exact phone light ok   home bars filled 
+exact phone light ok   home spoken 
+exact phone light ok   home top line 
+exact phone light ok   home pointer 
+exact phone light ok   home in the screen 
+exact phone dark ok   home percent 
+exact phone dark ok   home line 
+exact phone dark ok   home bars filled 
+exact phone dark ok   home spoken 
+exact phone dark ok   home top line 
+exact phone dark ok   home pointer 
+exact phone dark ok   home in the screen 
+some phone dark ok   activity opens 
+some small light ok   reports opens 
+exact phone light ok   old view hidden 
+exact phone dark ok   old view hidden 
+some phone light ok   budgets opens 
+exact small light ok   home percent 
+exact small light ok   home line 
+almost small light ok   budgets percent 
+exact small light ok   home bars filled 
+almost small light ok   budgets line 
+almost small light ok   budgets bars filled 
+exact small light ok   home spoken 
+almost small light ok   budgets spoken 
+exact small light ok   home top line 
+almost small light ok   budgets top line 
+exact small light ok   home pointer 
+exact small light ok   home in the screen 
+almost small light ok   budgets pointer 
+almost small light ok   budgets in the screen 
+exact small light ok   old view hidden 
+some small light ok   budgets opens 
+some phone dark ok   reports opens 
+almost small light ok   list unchanged 
+almost small light ok   a day 
+some wide light ok   last budget removed: card goes 
+exact phone light ok   each page has its own choice 
+exact phone dark ok   each page has its own choice 
+exact small light ok   each page has its own choice 
+some phone dark ok   budgets opens 
+almost small light ok   cards button 
+some wide light ok   and Home shows the amount 
+some wide light ok   no leftover in the label 
+some phone light ok   back to the amount, from the keyboard 
+some wide light ok   budget back: dial back 
+some small light ok   back to the amount, from the keyboard 
+almost small light ok   home cards figures 
+almost small light ok   dial stays as it was 
+exact phone light ok   budgets percent 
+exact phone light ok   budgets line 
+exact phone light ok   budgets bars filled 
+exact phone light ok   budgets spoken 
+exact phone light ok   budgets top line 
+exact phone light ok   budgets pointer 
+exact phone light ok   budgets in the screen 
+exact phone dark ok   budgets percent 
+exact phone dark ok   budgets line 
+exact phone dark ok   budgets bars filled 
+some wide light ok   activity opens 
+exact phone dark ok   budgets spoken 
+exact phone dark ok   budgets top line 
+exact phone dark ok   budgets pointer 
+exact phone dark ok   budgets in the screen 
+some phone dark ok   back to the amount, from the keyboard 
+exact phone light ok   list unchanged 
+exact phone light ok   a day 
+exact small light ok   budgets percent 
+exact small light ok   budgets line 
+exact small light ok   budgets bars filled 
+exact small light ok   budgets spoken 
+exact small light ok   budgets top line 
+exact small light ok   budgets pointer 
+exact small light ok   budgets in the screen 
+exact phone dark ok   list unchanged 
+exact phone dark ok   a day 
+almost small light ok   cards are chosen per page 
+exact small light ok   list unchanged 
+exact small light ok   a day 
+some phone light ok   budgets back too 
+some wide light ok   reports opens 
+exact phone light ok   cards button 
+exact phone dark ok   cards button 
+some small light ok   budgets back too 
+almost small light ok   budgets cards figures 
+exact small light ok   cards button 
+some wide light ok   budgets opens 
+some phone light ok   and it stays so 
+some phone light done
+exact phone light ok   home cards figures 
+exact phone light ok   dial stays as it was 
+exact phone dark ok   home cards figures 
+exact phone dark ok   dial stays as it was 
+some phone dark ok   budgets back too 
+some small light ok   and it stays so 
+some small light done
+exact small light ok   home cards figures 
+exact small light ok   dial stays as it was 
+tiny phone light ok   starts on the view people know 
+some phone dark ok   and it stays so 
+some phone dark done
+some wide light ok   back to the amount, from the keyboard 
+exact phone dark ok   cards are chosen per page 
+exact phone light ok   cards are chosen per page 
+almost small light ok   home list back 
+tiny phone light ok   button says 
+exact small light ok   cards are chosen per page 
+tiny phone dark ok   starts on the view people know 
+tiny phone dark ok   button says 
+exact phone dark ok   budgets cards figures 
+exact phone light ok   budgets cards figures 
+exact small light ok   budgets cards figures 
+tiny small light ok   starts on the view people know 
+tiny small light ok   button says 
+almost small light ok   home cards without the big dial figures 
+tiny phone light ok   home percent 
+tiny phone light ok   home line 
+tiny phone light ok   home bars filled 
+tiny phone light ok   home spoken 
+tiny phone light ok   home top line 
+tiny phone light ok   home pointer 
+tiny phone light ok   home in the screen 
+some wide light ok   budgets back too 
+tiny phone light ok   old view hidden 
+tiny phone dark ok   home percent 
+tiny phone dark ok   home line 
+tiny phone dark ok   home bars filled 
+tiny phone dark ok   home spoken 
+tiny phone dark ok   home top line 
+tiny phone dark ok   home pointer 
+tiny phone dark ok   home in the screen 
+almost small light ok   entries and budgets untouched 
+almost small light done
+exact phone dark ok   home list back 
+tiny phone dark ok   old view hidden 
+exact phone light ok   home list back 
+exact small light ok   home list back 
+some wide light ok   and it stays so 
+some wide light done
+tiny phone light ok   each page has its own choice 
+tiny small light ok   home percent 
+tiny small light ok   home line 
+tiny small light ok   home bars filled 
+tiny small light ok   home spoken 
+tiny small light ok   home top line 
+tiny small light ok   home pointer 
+tiny small light ok   home in the screen 
+tiny phone light ok   daily figure lines up as before 
+tiny phone dark ok   each page has its own choice 
+tiny small light ok   old view hidden 
+tiny phone dark ok   daily figure lines up as before 
+zero phone light ok   starts on the view people know 
+zero phone light ok   button says 
+zero phone dark ok   starts on the view people know 
+exact phone dark ok   home cards without the big dial figures 
+exact phone light ok   home cards without the big dial figures 
+tiny small light ok   each page has its own choice 
+exact small light ok   home cards without the big dial figures 
+zero phone dark ok   button says 
+tiny small light ok   daily figure lines up as before 
+tiny phone light ok   budgets percent 
+tiny phone light ok   budgets line 
+tiny phone light ok   budgets bars filled 
+tiny phone light ok   budgets spoken 
+tiny phone light ok   budgets top line 
+tiny phone light ok   budgets pointer 
+tiny phone light ok   budgets in the screen 
+tiny phone dark ok   budgets percent 
+tiny phone dark ok   budgets line 
+tiny phone dark ok   budgets bars filled 
+tiny phone dark ok   budgets spoken 
+tiny phone dark ok   budgets top line 
+tiny phone dark ok   budgets pointer 
+tiny phone dark ok   budgets in the screen 
+tiny phone light ok   list unchanged 
+tiny phone light ok   a day 
+tiny phone dark ok   list unchanged 
+tiny phone dark ok   a day 
+exact phone dark ok   entries and budgets untouched 
+exact phone dark done
+exact phone light ok   entries and budgets untouched 
+exact phone light done
+exact small light ok   entries and budgets untouched 
+exact small light done
+tiny phone light ok   cards button 
+tiny small light ok   budgets percent 
+zero phone light ok   home percent 
+tiny small light ok   budgets line 
+zero phone light ok   home line 
+tiny phone dark ok   cards button 
+tiny small light ok   budgets bars filled 
+zero phone light ok   home bars filled 
+tiny small light ok   budgets spoken 
+zero phone light ok   home spoken 
+tiny small light ok   budgets top line 
+zero phone light ok   home top line 
+tiny small light ok   budgets pointer 
+tiny small light ok   budgets in the screen 
+zero phone light ok   home pointer 
+zero phone light ok   home in the screen 
+zero phone dark ok   home percent 
+zero phone dark ok   home line 
+zero phone dark ok   home bars filled 
+zero phone dark ok   home spoken 
+zero phone dark ok   home top line 
+zero phone dark ok   home pointer 
+zero phone dark ok   home in the screen 
+zero phone light ok   old view hidden 
+tiny small light ok   list unchanged 
+tiny small light ok   a day 
+zero phone dark ok   old view hidden 
+zero small light ok   starts on the view people know 
+tiny phone light ok   home cards figures 
+tiny phone light ok   dial stays as it was 
+tiny phone dark ok   home cards figures 
+tiny phone dark ok   dial stays as it was 
+zero small light ok   button says 
+large phone light ok   starts on the view people know 
+large phone dark ok   starts on the view people know 
+tiny small light ok   cards button 
+zero phone light ok   each page has its own choice 
+zero phone dark ok   each page has its own choice 
+large phone light ok   button says 
+large phone dark ok   button says 
+zero phone light ok   daily figure lines up as before 
+zero phone dark ok   daily figure lines up as before 
+tiny phone light ok   cards are chosen per page 
+tiny phone dark ok   cards are chosen per page 
+tiny small light ok   home cards figures 
+tiny small light ok   dial stays as it was 
+tiny phone light ok   budgets cards figures 
+tiny phone dark ok   budgets cards figures 
+zero small light ok   home percent 
+zero small light ok   home line 
+zero small light ok   home bars filled 
+zero small light ok   home spoken 
+zero small light ok   home top line 
+zero small light ok   home pointer 
+zero small light ok   home in the screen 
+zero phone light ok   budgets percent 
+zero phone light ok   budgets line 
+zero phone light ok   budgets bars filled 
+zero phone light ok   budgets spoken 
+zero phone light ok   budgets top line 
+zero phone light ok   budgets pointer 
+zero phone light ok   budgets in the screen 
+zero phone dark ok   budgets percent 
+zero phone dark ok   budgets line 
+zero phone dark ok   budgets bars filled 
+zero phone dark ok   budgets spoken 
+zero phone dark ok   budgets top line 
+zero phone dark ok   budgets pointer 
+zero phone dark ok   budgets in the screen 
+tiny small light ok   cards are chosen per page 
+zero small light ok   old view hidden 
+large phone light ok   home percent 
+large phone light ok   home line 
+large phone light ok   home bars filled 
+large phone light ok   home spoken 
+large phone light ok   home top line 
+large phone light ok   home pointer 
+large phone light ok   home in the screen 
+zero phone light ok   list unchanged 
+zero phone light ok   a day 
+zero phone light ok   entries and budgets untouched 
+zero phone light done
+large phone dark ok   home percent 
+large phone dark ok   home line 
+zero phone dark ok   list unchanged 
+large phone dark ok   home bars filled 
+large phone dark ok   home spoken 
+large phone dark ok   home top line 
+zero phone dark ok   a day 
+large phone dark ok   home pointer 
+large phone dark ok   home in the screen 
+zero phone dark ok   entries and budgets untouched 
+zero phone dark done
+large phone light ok   old view hidden 
+tiny small light ok   budgets cards figures 
+zero small light ok   each page has its own choice 
+large phone dark ok   old view hidden 
+zero small light ok   daily figure lines up as before 
+tiny phone light ok   home list back 
+tiny phone dark ok   home list back 
+large phone light ok   each page has its own choice 
+large small light ok   starts on the view people know 
+large phone light ok   daily figure lines up as before 
+large phone dark ok   each page has its own choice 
+hugeover phone light ok   starts on the view people know 
+large small light ok   button says 
+large phone dark ok   daily figure lines up as before 
+hugeover phone light ok   button says 
+zero small light ok   budgets percent 
+zero small light ok   budgets line 
+zero small light ok   budgets bars filled 
+zero small light ok   budgets spoken 
+zero small light ok   budgets top line 
+zero small light ok   budgets pointer 
+zero small light ok   budgets in the screen 
+tiny small light ok   home list back 
+zero small light ok   list unchanged 
+zero small light ok   a day 
+zero small light ok   entries and budgets untouched 
+zero small light done
+tiny phone light ok   home cards without the big dial figures 
+tiny phone dark ok   home cards without the big dial figures 
+large phone light ok   budgets percent 
+large phone light ok   budgets line 
+large phone light ok   budgets bars filled 
+large phone light ok   budgets spoken 
+large phone light ok   budgets top line 
+large phone light ok   budgets pointer 
+large phone light ok   budgets in the screen 
+large phone dark ok   budgets percent 
+large phone dark ok   budgets line 
+large phone light ok   list unchanged 
+large phone dark ok   budgets bars filled 
+large phone dark ok   budgets spoken 
+large phone light ok   a day 
+large phone dark ok   budgets top line 
+large phone dark ok   budgets pointer 
+large phone dark ok   budgets in the screen 
+large small light ok   home percent 
+large small light ok   home line 
+large small light ok   home bars filled 
+large small light ok   home spoken 
+large small light ok   home top line 
+large small light ok   home pointer 
+large small light ok   home in the screen 
+large phone dark ok   list unchanged 
+large phone dark ok   a day 
+hugeover phone light ok   home percent 
+hugeover phone light ok   home line 
+hugeover phone light ok   home bars filled 
+hugeover phone light ok   home spoken 
+hugeover phone light ok   home top line 
+hugeover phone dark ok   starts on the view people know 
+hugeover phone light ok   home pointer 
+hugeover phone light ok   home in the screen 
+large small light ok   old view hidden 
+tiny phone light ok   entries and budgets untouched 
+tiny phone light done
+tiny phone dark ok   entries and budgets untouched 
+tiny phone dark done
+large phone light ok   cards button 
+tiny small light ok   home cards without the big dial figures 
+hugeover phone light ok   old view hidden 
+large phone dark ok   cards button 
+hugeover phone dark ok   button says 
+large small light ok   each page has its own choice 
+large small light BAD  sideways scroll 4-budgets-before
+large small light ok   daily figure lines up as before 
+hugeover phone light ok   each page has its own choice 
+large phone light ok   home cards figures 
+large phone light ok   dial stays as it was 
+large phone dark ok   home cards figures 
+large phone dark ok   dial stays as it was 
+hugeover small light ok   starts on the view people know 
+tiny small light ok   entries and budgets untouched 
+tiny small light done
+many phone light ok   starts on the view people know 
+hugeover small light ok   button says 
+large small light ok   budgets percent 
+large small light ok   budgets line 
+large small light ok   budgets bars filled 
+large small light ok   budgets spoken 
+large small light ok   budgets top line 
+large small light ok   budgets pointer 
+large small light ok   budgets in the screen 
+many phone light ok   button says 
+large phone light ok   cards are chosen per page 
+hugeover phone dark ok   home percent 
+hugeover phone dark ok   home line 
+large phone dark ok   cards are chosen per page 
+hugeover phone dark ok   home bars filled 
+hugeover phone dark ok   home spoken 
+hugeover phone dark ok   home top line 
+hugeover phone dark ok   home pointer 
+hugeover phone dark ok   home in the screen 
+large small light BAD  sideways scroll 5-budgets-dial
+large small light ok   list unchanged 
+large small light ok   a day 
+hugeover phone dark ok   old view hidden 
+hugeover phone light ok   budgets percent 
+hugeover phone light ok   budgets line 
+hugeover phone light ok   budgets bars filled 
+hugeover phone light ok   budgets spoken 
+hugeover phone light ok   budgets top line 
+hugeover phone light ok   budgets pointer 
+hugeover phone light ok   budgets in the screen 
+many phone dark ok   starts on the view people know 
+large phone light ok   budgets cards figures 
+hugeover phone light ok   list unchanged 
+hugeover phone light ok   a day 
+large phone dark ok   budgets cards figures 
+many phone dark ok   button says 
+large small light ok   cards button 
+hugeover phone dark ok   each page has its own choice 
+hugeover small light ok   home percent 
+hugeover small light ok   home line 
+hugeover small light ok   home bars filled 
+hugeover small light ok   home spoken 
+hugeover small light ok   home top line 
+hugeover small light ok   home pointer 
+hugeover small light ok   home in the screen 
+hugeover phone light ok   cards button 
+many phone light ok   home percent 
+many phone light ok   home line 
+many phone light ok   home bars filled 
+many phone light ok   home spoken 
+many phone light ok   home top line 
+many phone light ok   home pointer 
+many phone light ok   home in the screen 
+hugeover small light ok   old view hidden 
+large small light ok   home cards figures 
+large small light ok   dial stays as it was 
+many phone light ok   old view hidden 
+large small light BAD  sideways scroll 9-home-cards
+hugeover phone light ok   home cards figures 
+hugeover phone light ok   dial stays as it was 
+hugeover small light ok   each page has its own choice 
+large phone light ok   home list back 
+hugeover phone dark ok   budgets percent 
+hugeover phone dark ok   budgets line 
+hugeover phone dark ok   budgets bars filled 
+hugeover phone dark ok   budgets spoken 
+hugeover phone dark ok   budgets top line 
+hugeover phone dark ok   budgets pointer 
+hugeover phone dark ok   budgets in the screen 
+large phone dark ok   home list back 
+many phone light ok   each page has its own choice 
+hugeover small light BAD  sideways scroll 4-budgets-before
+many phone dark ok   home percent 
+many phone dark ok   home line 
+many phone dark ok   home bars filled 
+many phone dark ok   home spoken 
+many phone dark ok   home top line 
+many phone dark ok   home pointer 
+many phone dark ok   home in the screen 
+large small light ok   cards are chosen per page 
+hugeover phone dark ok   list unchanged 
+hugeover phone dark ok   a day 
+many phone dark ok   old view hidden 
+many phone light ok   daily figure lines up as before 
+hugeover phone light ok   cards are chosen per page 
+large small light ok   budgets cards figures 
+hugeover phone dark ok   cards button 
+large small light BAD  sideways scroll 10-budgets-cards
+many phone dark ok   each page has its own choice 
+hugeover small light ok   budgets percent 
+hugeover small light ok   budgets line 
+hugeover small light ok   budgets bars filled 
+hugeover small light ok   budgets spoken 
+hugeover small light ok   budgets top line 
+hugeover small light ok   budgets pointer 
+hugeover small light ok   budgets in the screen 
+large phone light ok   home cards without the big dial figures 
+hugeover phone light ok   budgets cards figures 
+many phone dark ok   daily figure lines up as before 
+large phone dark ok   home cards without the big dial figures 
+hugeover small light BAD  sideways scroll 5-budgets-dial
+hugeover small light ok   list unchanged 
+hugeover small light ok   a day 
+many phone light ok   budgets percent 
+many phone light ok   budgets line 
+many phone light ok   budgets bars filled 
+many phone light ok   budgets spoken 
+many phone light ok   budgets top line 
+many phone light ok   budgets pointer 
+many phone light ok   budgets in the screen 
+hugeover phone dark ok   home cards figures 
+hugeover phone dark ok   dial stays as it was 
+many phone light ok   list unchanged 
+many phone light ok   a day 
+hugeover small light ok   cards button 
+large phone light ok   entries and budgets untouched 
+large phone light done
+large phone dark ok   entries and budgets untouched 
+large phone dark done
+many phone dark ok   budgets percent 
+large small light ok   home list back 
+many phone dark ok   budgets line 
+many phone dark ok   budgets bars filled 
+many phone dark ok   budgets spoken 
+many phone light ok   cards button 
+many phone dark ok   budgets top line 
+hugeover phone dark ok   cards are chosen per page 
+many phone dark ok   budgets pointer 
+many phone dark ok   budgets in the screen 
+hugeover small light ok   home cards figures 
+hugeover small light ok   dial stays as it was 
+hugeover phone light ok   home list back 
+many phone dark ok   list unchanged 
+many phone dark ok   a day 
+hugeover small light BAD  sideways scroll 9-home-cards
+hugeover phone dark ok   budgets cards figures 
+many phone light ok   home cards figures 
+many phone light ok   dial stays as it was 
+many wide light ok   starts on the view people know 
+many small light ok   starts on the view people know 
+many phone dark ok   cards button 
+hugeover small light ok   cards are chosen per page 
+large small light ok   home cards without the big dial figures 
+many small light ok   button says 
+many wide light ok   button says 
+large small light BAD  sideways scroll 11-cards-only
+hugeover phone light ok   home cards without the big dial figures 
+many phone light ok   cards are chosen per page 
+many phone dark ok   home cards figures 
+many phone dark ok   dial stays as it was 
+hugeover small light ok   budgets cards figures 
+hugeover small light BAD  sideways scroll 10-budgets-cards
+large small light ok   entries and budgets untouched 
+large small light done
+hugeover phone dark ok   home list back 
+many phone light ok   budgets cards figures 
+hugeover phone light ok   entries and budgets untouched 
+hugeover phone light done
+many phone dark ok   cards are chosen per page 
+many small light ok   home percent 
+many small light ok   home line 
+many small light ok   home bars filled 
+many small light ok   home spoken 
+many small light ok   home top line 
+many small light ok   home pointer 
+many small light ok   home in the screen 
+many wide light ok   home percent 
+many wide light ok   home line 
+many wide light ok   home bars filled 
+many wide light ok   home spoken 
+many wide light ok   home top line 
+many wide light ok   home pointer 
+many wide light ok   home in the screen 
+many small light ok   old view hidden 
+nobudget phone light ok   starts on the view people know 
+many wide light ok   old view hidden 
+hugeover small light ok   home list back 
+many phone dark ok   budgets cards figures 
+nobudget phone light ok   no budget: no button 
+hugeover phone dark ok   home cards without the big dial figures 
+nobudget phone dark ok   starts on the view people know 
+many small light ok   each page has its own choice 
+nobudget phone dark ok   no budget: no button 
+many wide light ok   each page has its own choice 
+many phone light ok   home list back 
+many small light ok   daily figure lines up as before 
+nobudget phone light ok   no budget: no card 
+nobudget phone light done
+many wide light ok   daily figure lines up as before 
+hugeover phone dark ok   entries and budgets untouched 
+hugeover phone dark done
+nobudget phone dark ok   no budget: no card 
+nobudget phone dark done
+hugeover small light ok   home cards without the big dial figures 
+hugeover small light BAD  sideways scroll 11-cards-only
+many small light ok   budgets percent 
+many small light ok   budgets line 
+many small light ok   budgets bars filled 
+many small light ok   budgets spoken 
+many small light ok   budgets top line 
+many small light ok   budgets pointer 
+many small light ok   budgets in the screen 
+many phone dark ok   home list back 
+many small light ok   list unchanged 
+many small light ok   a day 
+nobudget small light ok   starts on the view people know 
+many phone light ok   home cards without the big dial figures 
+nobudget small light ok   no budget: no button 
+some account light ok   starts on the view people know 
+hugeover small light ok   entries and budgets untouched 
+hugeover small light done
+many wide light ok   budgets percent 
+many wide light ok   budgets line 
+many wide light ok   budgets bars filled 
+many wide light ok   budgets spoken 
+many wide light ok   budgets top line 
+many wide light ok   budgets pointer 
+many wide light ok   budgets in the screen 
+some account light ok   button says 
+many small light ok   cards button 
+many wide light ok   list unchanged 
+nobudget small light ok   no budget: no card 
+nobudget small light done
+many wide light ok   a day 
+many phone light ok   entries and budgets untouched 
+many phone dark ok   home cards without the big dial figures 
+many small light ok   home cards figures 
+many small light ok   dial stays as it was 
+many wide light ok   cards button 
+many phone light ok   budgets cards reopened figures 
+some account light ok   home percent 
+some account light ok   home line 
+some account light ok   home bars filled 
+some account light ok   home spoken 
+some account light ok   home top line 
+some account light ok   home pointer 
+some account light ok   home in the screen 
+many phone dark ok   entries and budgets untouched 
+many small light ok   cards are chosen per page 
+many wide light ok   home cards figures 
+many wide light ok   dial stays as it was 
+some account light ok   old view hidden 
+many phone light ok   show more adds the rest 
+many phone light ok   unused one says so 
+many phone light ok   and one without a budget 
+many small light ok   budgets cards figures 
+many phone light ok   tap opens its budget 
+some account light ok   each page has its own choice 
+many phone dark ok   budgets cards reopened figures 
+many wide light ok   cards are chosen per page 
+some account light ok   daily figure lines up as before 
+many phone light ok   budgets cards school now has one figures 
+many phone dark ok   show more adds the rest 
+many phone dark ok   unused one says so 
+many phone dark ok   and one without a budget 
+many wide light ok   budgets cards figures 
+many phone dark ok   tap opens its budget 
+some account light ok   budgets percent 
+some account light ok   budgets line 
+some account light ok   budgets bars filled 
+some account light ok   budgets spoken 
+some account light ok   budgets top line 
+some account light ok   budgets pointer 
+some account light ok   budgets in the screen 
+many small light ok   home list back 
+some account light ok   list unchanged 
+some account light ok   a day 
+many phone dark ok   budgets cards school now has one figures 
+many phone light ok   hold for options 
+many phone light ok   menu in the screen 
+some account light ok   cards button 
+many wide light ok   home list back 
+many small light ok   home cards without the big dial figures 
+many phone light ok   removed from the menu 
+some account light ok   home cards figures 
+some account light ok   dial stays as it was 
+many phone dark ok   hold for options 
+many phone dark ok   menu in the screen 
+many phone light ok   budgets cards after undo figures 
+many small light ok   entries and budgets untouched 
+some account light ok   cards are chosen per page 
+many wide light ok   home cards without the big dial figures 
+many phone dark ok   removed from the menu 
+many small light ok   budgets cards reopened figures 
+some account light ok   budgets cards figures 
+many phone dark ok   budgets cards after undo figures 
+many phone light ok   a card on Home opens Budgets 
+many wide light ok   entries and budgets untouched 
+many small light ok   show more adds the rest 
+many small light ok   unused one says so 
+many small light ok   and one without a budget 
+many small light ok   tap opens its budget 
+many wide light ok   budgets cards reopened figures 
+many phone dark ok   a card on Home opens Budgets 
+some account light ok   home list back 
+many phone light ok   so does the heading 
+many small light ok   budgets cards school now has one figures 
+many wide light ok   show more adds the rest 
+many wide light ok   unused one says so 
+many wide light ok   and one without a budget 
+many phone light ok   budgets cards last month figures 
+many phone light done
+many wide light ok   tap opens its budget 
+many phone dark ok   so does the heading 
+many small light ok   hold for options 
+many small light ok   menu in the screen 
+some account light ok   home cards without the big dial figures 
+many wide light ok   budgets cards school now has one figures 
+many phone dark ok   budgets cards last month figures 
+many phone dark done
+many wide light ok   hold for options 
+many wide light ok   menu in the screen 
+many small light ok   removed from the menu 
+some account light ok   entries and budgets untouched 
+many small light ok   budgets cards after undo figures 
+some account light ok   still chosen after opening again 
+many wide light ok   removed from the menu 
+many wide light ok   budgets cards after undo figures 
+some account light ok   budgets reopened percent 
+some account light ok   budgets reopened line 
+some account light ok   budgets reopened bars filled 
+some account light ok   budgets reopened spoken 
+some account light ok   budgets reopened top line 
+some account light ok   budgets reopened pointer 
+some account light ok   budgets reopened in the screen 
+many small light ok   a card on Home opens Budgets 
+many wide light ok   a card on Home opens Budgets 
+many small light ok   so does the heading 
+some account light ok   home reopened percent 
+some account light ok   home reopened line 
+some account light ok   home reopened bars filled 
+some account light ok   home reopened spoken 
+some account light ok   home reopened top line 
+some account light ok   home reopened pointer 
+some account light ok   home reopened in the screen 
+many small light ok   budgets cards last month figures 
+many small light done
+many wide light ok   so does the heading 
+some account light ok   home last month percent 
+some account light ok   home last month line 
+some account light ok   home last month bars filled 
+some account light ok   home last month spoken 
+some account light ok   home last month top line 
+some account light ok   home last month pointer 
+some account light ok   home last month in the screen 
+many wide light ok   budgets cards last month figures 
+many wide light done
+some account light ok   budgets last month percent 
+some account light ok   budgets last month line 
+some account light ok   budgets last month bars filled 
+some account light ok   budgets last month spoken 
+some account light ok   budgets last month top line 
+some account light ok   budgets last month pointer 
+some account light ok   budgets last month in the screen 
+some account light ok   no daily figure for a past month 
+some account light ok   home after an entry percent 
+some account light ok   home after an entry line 
+some account light ok   home after an entry bars filled 
+some account light ok   home after an entry spoken 
+some account light ok   home after an entry top line 
+some account light ok   home after an entry pointer 
+some account light ok   home after an entry in the screen 
+some account light ok   budgets smaller budget percent 
+some account light ok   budgets smaller budget line 
+some account light ok   budgets smaller budget bars filled 
+some account light ok   budgets smaller budget spoken 
+some account light ok   budgets smaller budget top line 
+some account light ok   budgets smaller budget pointer 
+some account light ok   budgets smaller budget in the screen 
+some account light ok   other settings keep the choice 
+some account light ok   last budget removed: card goes 
+some account light ok   and Home shows the amount 
+some account light ok   no leftover in the label 
+some account light ok   budget back: dial back 
+some account light ok   activity opens 
+some account light ok   reports opens 
+some account light ok   budgets opens 
+some account light ok   back to the amount, from the keyboard 
+some account light ok   budgets back too 
+some account light ok   and it stays so 
+some account light done
+ALL DONE
