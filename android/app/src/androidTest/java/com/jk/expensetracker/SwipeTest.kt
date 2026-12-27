@@ -131,7 +131,8 @@ class SwipeTest {
         step("TIME $name: " + g.lines().filter { l -> listOf("Total frames", "Janky frames:", "50th", "90th", "95th", "Slow UI").any { l.contains(it) } }.joinToString("; ") { it.trim() })
         // the app's own share of each frame: from the start of the frame until it is handed to the graphics chip
         val own = ArrayList<Double>(); var head = emptyList<String>(); for (l in g.lines()) { if (l.startsWith("Flags,")) head = l.split(","); else if (head.isNotEmpty() && l.count { it == ',' } >= head.size - 1 && l.first().isDigit()) { val v = l.split(",")
-            fun q(k: String) = v[head.indexOf(k)].toLong(); if (q("Flags") == 0L) own.add((q("SyncStart") - q("HandleInputStart")) / 1e6) } }
+            fun q(k: String) = v[head.indexOf(k)].toLong()
+            if (q("Flags") == 0L) own.add((q("SyncStart") - q("HandleInputStart")) / 1e6) } }
         own.sort(); if (own.isNotEmpty()) step("TIME $name, the app's own work per frame: middle %.1f ms, 95%% under %.1f, longest %.1f, frames %d".format(own[own.size / 2], own[own.size * 95 / 100], own.last(), own.size))
     }
 
