@@ -1,0 +1,45 @@
+ok  every entry and budget is the same after the update
+ok  there is something to add up
+ok  "Account balance" on screen
+ok  not set: same as adding up every entry: -GH₵39.67
+ok  "Entries only. Tap to set the real amount." on screen
+ok  same on Categories: -GH₵39.67
+ok  same on Days: -GH₵39.67
+ok  same on Pace: -GH₵39.67
+ok  same when last month is showing: -GH₵39.67
+ok  "What you have now" on screen
+ok  "Enter an amount" on screen
+ok  shows what was typed: GH₵500.00
+ok  hint is gone
+ok  setting it touched no entry or budget
+ok  same on Categories: GH₵500.00
+ok  same on Days: GH₵500.00
+ok  same on Pace: GH₵500.00
+ok  money out comes off: GH₵454.50
+ok  money in goes on: GH₵554.50
+ok  not moved by an entry from before it was set, or one for tomorrow: GH₵554.50
+ok  texts to check don't count yet: GH₵554.50
+ok  a text from before it was set doesn't move it, a later one does: GH₵524.50
+ok  the text from before the update is still waiting
+ok  nor does that one: GH₵524.50
+ok  one more: GH₵514.50
+ok  editing it moves the balance: GH₵509.00
+ok  deleting it gives the money back: GH₵524.50
+ok  undo takes it off again: GH₵509.00
+ok  deleting an older one changes nothing: GH₵509.00
+ok  "What you have now" on screen
+ok  page opens with the balance now
+ok  typed again: GH₵1,234,567.89
+ok  counts on from the new amount: GH₵1,234,566.89
+ok  removed: back to every entry: -GH₵81.67
+ok  undo brings it back: GH₵1,234,566.89
+ok  and still counts: GH₵1,234,564.89
+ok  zero is allowed: GH₵0.00
+ok  below zero: -GH₵25.00
+ok  "What you have now" on screen
+ok  set for the restart: GH₵321.40
+ok  "Account balance" on screen
+ok  still there after closing the app: GH₵321.40
+ok  and still counting: GH₵320.00
+ok  only what was typed is left: GH₵321.40
+ok  empty and not set: GH₵0.00
