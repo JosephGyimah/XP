@@ -195,8 +195,7 @@
     const D = ET.used(spent, budget, MINI), known = S.settings.cats.some(x => x.id === c.id);
     return `<span class="dial mini${D.over ? ' full' : ''}" style="--c:${c.color}"><svg viewBox="0 0 200 108" aria-hidden="true">` +
       Array.from({ length: MINI }, (_, i) => `<path class="tick${i < D.bars ? ' on' : ''}" style="${turned((i * 180) / (MINI - 1))}${i < D.bars ? `;opacity:${fade(i, D.bars, D.over).toFixed(2)}` : ''}" d="M34 95a5 5 0 0 1 0 10L8 107a7 7 0 0 1 0-14z"/>`).join('') +
-      (budget ? `<path class="hand" style="transform:rotate(${D.turn * 180}deg)" d="M42 100l9-6.5v13z"/>` : '') +
-      `</svg><b class="${budget ? (D.text.length > 4 ? 'wide' : '') : 'none'}">${budget ? esc(D.text) : known ? 'Set' : '–'}</b></span>` +
+      `</svg><b class="${budget ? 'n' + D.text.length : 'none'}">${budget ? esc(D.text) : known ? 'Set' : '–'}</b></span>` +
       `<span class="name">${esc(c.name)}</span><small class="${D.over ? 'over' : ''}">${budget ? esc(Math.abs(D.left) < 1e6 ? whole(D.left) + (D.over ? ' over' : ' left') : leftText(D.left, D.over)) : spent ? esc(whole(spent)) + ' spent' : 'No budget'}</small>`;
   };
   // The small buttons show the view you'd switch to.

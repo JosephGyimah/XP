@@ -160,10 +160,10 @@ private fun leftText(left: Long, currency: String): String {
 
 /**
  * Bars in a half circle that fill as the money goes, and a pointer. Sizes are in 200ths of the width, the same drawing as the web version.
- * [mini] is the one on a category's card: fewer, wider bars and no arc.
+ * [mini] is the one on a category's card: fewer, wider bars, no arc and no pointer.
  */
 @Composable
-private fun DialFace(u: Insights.Used, count: Int, color: Color, mini: Boolean, hand: Boolean) {
+private fun DialFace(u: Insights.Used, count: Int, color: Color, mini: Boolean) {
     val turn = rising(u.turn)
     val bars = if (abs(turn - u.turn) < 0.002f) u.bars else if (turn <= 0f) 0 else (turn * (count - 1)).toInt() + 1
     val ink = MaterialTheme.colorScheme.onSurface
@@ -193,9 +193,8 @@ private fun DialFace(u: Insights.Used, count: Int, color: Color, mini: Boolean, 
             val c = if (i >= bars) dim else if (u.over) color else color.copy(alpha = 1f - 0.62f * i / max(u.bars - 1, 8))
             rotate(i * 180f / (count - 1), centre) { drawPath(bar, c) }
         }
-        if (hand) rotate(turn * 180f, centre) {
-            val (tip, base, half) = if (mini) listOf(42f, 51f, 6.5f) else listOf(33.4f, 37.8f, 3.1f)
-            drawPath(Path().apply { moveTo(tip * s, centre.y); lineTo(base * s, (100f - half) * s); lineTo(base * s, (100f + half) * s); close() }, ink)
+        if (!mini) rotate(turn * 180f, centre) {
+            drawPath(Path().apply { moveTo(33.4f * s, centre.y); lineTo(37.8f * s, 96.9f * s); lineTo(37.8f * s, 103.1f * s); close() }, ink)
         }
     }
 }
@@ -209,7 +208,7 @@ fun BudgetDial(spent: Long, budget: Long, currency: String, modifier: Modifier =
         modifier.widthIn(max = 330.dp).fillMaxWidth().aspectRatio(200f / 106f)
             .clearAndSetSemantics { contentDescription = "${u.text} of the budget used, $left" },
     ) {
-        DialFace(u, Insights.DIAL, Orange, mini = false, hand = true)
+        DialFace(u, Insights.DIAL, Orange, mini = false)
         // Sized by the dial and not by the phone's text size, so it always fits inside it.
         val big = with(LocalDensity.current) { (maxWidth * if (u.text.length > 4) 0.135f else 0.16f).toSp() }
         val small = with(LocalDensity.current) { (maxWidth * 0.047f).coerceIn(12.5.dp, 15.dp).toSp() }
@@ -238,7 +237,7 @@ fun CategoryDial(c: Category?, spent: Long, currency: String, modifier: Modifier
     }
     // All of it follows the size of the card, so nothing falls off it when the phone's text is set large.
     BoxWithConstraints(
-        modifier.fillMaxSize().padding(6.dp).clearAndSetSemantics { contentDescription = if (budget > 0) "$name: ${u.text} used, $line" else "$name: $line" },
+        modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 6.dp).clearAndSetSemantics { contentDescription = if (budget > 0) "$name: ${u.text} used, $line" else "$name: $line" },
         contentAlignment = Alignment.Center,
     ) {
         val w = maxWidth
@@ -247,10 +246,10 @@ fun CategoryDial(c: Category?, spent: Long, currency: String, modifier: Modifier
         val density = LocalDensity.current
         val title = with(density) { size(0.135f, 11.5f, 14.5f).toSp() }
         val small = with(density) { size(0.12f, 10.5f, 13f).toSp() }
-        val inside = with(density) { (dial * if (text.length > 4) 0.19f else 0.23f).toSp() }
+        val inside = with(density) { (dial * when { text.length > 4 -> 0.165f; text.length > 3 -> 0.20f; else -> 0.23f }).toSp() }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.width(dial).aspectRatio(200f / 108f)) {
-                DialFace(u, MINI, if (u.over) Orange else catColor(c), mini = true, hand = budget > 0)
+                DialFace(u, MINI, if (u.over) Orange else catColor(c), mini = true)
                 Text(
                     text, Modifier.align(Alignment.BottomCenter), style = MaterialTheme.typography.titleSmall.copy(fontSize = inside, lineHeight = inside), maxLines = 1,
                     fontWeight = FontWeight.Bold, color = if (u.over) warnColor() else if (budget > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
