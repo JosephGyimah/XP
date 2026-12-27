@@ -1,0 +1,5 @@
+bare lost of 8: {"scrolled, top, typed":0,"finger down and up again, typed":0,"quick pair":0,"quick pair back":0,"after Pace":0}
+plain scrolled, top, typed LOST 1>1 touchstart3958:tx400 pointercancel3982:tx400 touchend4199:tx400
+plain scrolled, top, typed LOST 1>1 touchstart7102:tx400 pointercancel7132:tx400 touchend7321:tx400
+plain scrolled, top, typed LOST 1>1 touchstart16821:tx400 pointercancel16848:tx400 touchend17067:tx400
+plain lost of 8: {"scrolled, top, typed":3,"finger down and up again, typed":0,"quick pair":0,"quick pair back":0,"after Pace":0}
