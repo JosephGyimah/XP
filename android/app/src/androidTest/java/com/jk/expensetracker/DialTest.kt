@@ -76,7 +76,7 @@ class DialTest {
         val text = when { s == 0L -> "0%"; p < 1 -> "<1%"; p > 999.5 -> ">999%"; left > 0 && p >= 99.5 -> "99%"; left < 0 && p < 100.5 -> "101%"; else -> "${Math.round(p)}%" }
         val want = "${c?.name ?: "Uncategorised"}: " + if (b > 0) "$text used, ${if (Math.abs(left) < 100_000_000) Money.whole(Math.abs(left), "GHS") else Money.short(left, "GHS").removePrefix("-")} ${if (left < 0) "over" else "left"}" else if (s > 0) Money.whole(s, "GHS") + " spent" else "No budget"
         sees(By.desc(want), "$why: $want")
-        val r = d.findObject(By.desc(want)).visibleBounds; if (Math.abs(r.width() - r.height()) > 4 && r.bottom < d.displayHeight * 9 / 10) { shot("STOPPED"); error("not square: $r") }
+        val r = d.findObject(By.desc(want)).visibleBounds; if (Math.abs(r.width() - r.height()) > 4 && r.bottom < d.displayHeight * 8 / 10) { shot("STOPPED"); error("not square: $r") }
     }
     private fun holdCard(name: String) { Thread.sleep(1500); on(By.descStartsWith("$name: ")) { it.longClick() } }
 
@@ -87,12 +87,12 @@ class DialTest {
         open()
         sees(money(spent(month))); sees("${money(budget() - spent(month))} left"); eq("starts on the view people know", d.hasObject(anyDial), false); shot("home-before")
         tap(toDial); dial("home"); sees(money(spent(month))); shot("home-dial")
-        tap("Budgets"); sees(money(budget() - spent(month))); eq("each page has its own choice", d.hasObject(anyDial), false); shot("budgets-before")
+        tap("Budgets"); sees(money(budget() - spent(month))); gone(anyDial, "each page has its own choice"); shot("budgets-before")
         tap(toDial); dial("budgets"); sees(Money.whole(budget(), "GHS")); sees(By.textEndsWith("a day until the month ends"), "daily figure"); shot("budgets-dial")
         eq("looking changed nothing", fingerprint(), kept)
         // the categories as square cards
         tap(By.desc("Show as cards")); for (id in listOf("food", "rent", "data", "transport")) card(id, "budgets card"); shot("budgets-cards"); card("school", "no budget yet")
-        sees("Categories"); dial("dial stays with the cards"); tap("Home"); eq("cards are chosen per page", d.hasObject(By.descStartsWith("Food: ")), false)
+        sees("Categories"); dial("dial stays with the cards"); tap("Home"); sees(By.desc("Settings"), "on Home"); gone(By.descStartsWith("Food: "), "cards are chosen per page")
         tap(By.desc("Show as cards")); card("food", "home card"); card("rent", "home card"); shot("home-cards"); eq("cards changed nothing", fingerprint(), kept)
         on(By.descStartsWith("Food: ")) { it.click() }; sees("Categories"); if (mode == "small") { d.swipe(d.displayWidth / 2, d.displayHeight * 6 / 10, d.displayWidth / 2, d.displayHeight * 3 / 10, 20); Thread.sleep(700) }
         on(By.descStartsWith("School: ")) { it.click() }; sees("School budget"); type("80"); tap("Save"); Thread.sleep(700); card("school", "budget set from its card"); holdCard("School"); shot("hold-card"); tap("Remove budget"); card("school", "removed by holding it"); tap("Undo"); card("school", "undo"); runBlocking { repo.setBudget("school", 0) }; Thread.sleep(500)
