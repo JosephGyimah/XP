@@ -122,7 +122,7 @@ private fun BalanceCard(vm: AppViewModel, cur: String, onClick: () -> Unit) {
                     if (v == null) "\u2014" else Money.format(v, cur), style = MaterialTheme.typography.headlineSmall, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, color = if (v != null && v < 0) warnColor() else Color.Unspecified,
                 )
-                if (v != null && set.minor == null) Hint("From your entries only. Tap to set what you have.")
+                if (v != null && set.minor == null) Hint("Entries only. Tap to set the real amount.")
             }
             Icon(XpIcons.Right, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
