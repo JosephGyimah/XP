@@ -4,119 +4,148 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Expense tracker</title>
-<meta name="claude:search" content="A personal expense tracker and budgeting app that keeps each screen minimal. Home shows what you spent this month and what is left. Log money in and out with a category, date and note, set a monthly budget for each category and see what is left after every expense, switch Home and Budgets to a half circle dial of the budget used, press and hold an entry to edit or delete it, and switch between four simple charts: months compared, where the money went by category, a calendar of spending days, and your pace against last month and your budget. Reports also shows your account balance: how much money you have left overall. With a CSV download. Liquid glass look: see-through cards over soft orange and blue light, with a floating glass tab bar, like a money manager or budget planner app.">
+<meta name="claude:search" content="A personal expense tracker and budgeting app that keeps each screen minimal. Home shows what you spent this month and what is left. Log money in and out with a category, date and note, set a monthly budget for each category and see what is left after every expense, switch Home and Budgets to a half circle dial of the budget used, press and hold an entry to edit or delete it, swipe between sections, and switch between four simple charts: months compared, where the money went by category, a calendar of spending days, and your pace against last month and your budget. Reports also shows your account balance: how much money you have left overall. With a CSV download. Liquid glass look: see-through cards over soft orange and blue light, with a floating glass tab bar, like a money manager or budget planner app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header class="top band">
-  <a href="#overview" id="back" class="round glass" aria-label="Back" data-icon="back"></a>
-  <h1 id="title"></h1>
-  <label class="pick" id="mPick"><span></span><select id="month" aria-label="Month"></select></label>
-  <label class="pick" id="rPick"><span></span><select id="range" aria-label="How many months">
-    <option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option>
-  </select></label>
-  <button type="button" id="find" class="round glass" aria-label="Search" aria-expanded="false" data-icon="search"></button>
-  <a href="#settings" id="gear" class="round glass" aria-label="Settings" data-icon="settings"></a>
-</header>
-
-<p id="note" class="note" hidden></p>
-
 <main>
-  <section id="v-overview" class="view band">
-    <div class="glass box">
-      <button type="button" class="flip" data-dial="home" hidden></button>
-      <p class="lbl">Spent<b id="ovSpent"></b></p>
-      <div id="ovSum">
-        <p class="big" id="spentBig">&mdash;</p>
-        <div id="scale" class="track" hidden><div class="fill"></div></div>
-        <p class="left" id="left"></p>
+  <div id="pages">
+    <section class="page" id="p-overview" tabindex="-1">
+      <header class="top band">
+        <h1 class="sr">Home</h1>
+        <label class="pick month"><span></span><select aria-label="Month"></select></label>
+        <a href="#settings" id="gear" class="round glass" aria-label="Settings" data-icon="settings"></a>
+      </header>
+      <p class="note" hidden></p>
+      <div class="view band" id="v-overview">
+        <div class="glass box">
+          <button type="button" class="flip" data-dial="home" hidden></button>
+          <p class="lbl">Spent<b id="ovSpent"></b></p>
+          <div id="ovSum">
+            <p class="big" id="spentBig">&mdash;</p>
+            <div id="scale" class="track" hidden><div class="fill"></div></div>
+            <p class="left" id="left"></p>
+          </div>
+          <div class="dial" id="ovDial" hidden></div>
+        </div>
+        <div class="glass box link" id="ovCats">
+          <div class="head"><a href="#budgets"><b>Budgets</b><i data-icon="right"></i><span id="budHint"></span></a><button type="button" class="flip" data-cards="home"></button></div>
+          <a href="#budgets" id="cats" tabindex="-1"></a>
+        </div>
       </div>
-      <div class="dial" id="ovDial" hidden></div>
-    </div>
-    <div class="glass box link" id="ovCats">
-      <div class="head"><a href="#budgets"><b>Budgets</b><i data-icon="right"></i><span id="budHint"></span></a><button type="button" class="flip" data-cards="home"></button></div>
-      <a href="#budgets" id="cats" tabindex="-1"></a>
-    </div>
-  </section>
+    </section>
 
-  <section id="v-activity" class="view band" hidden>
-    <div class="tools" id="tools" hidden>
-      <input id="q" type="search" placeholder="Search" aria-label="Search entries" autocomplete="off">
-      <div class="seg wide" id="typeSeg" role="group" aria-label="Show">
-        <button type="button" data-t="all">All</button>
-        <button type="button" data-t="expense">Money out</button>
-        <button type="button" data-t="income">Money in</button>
+    <section class="page" id="p-activity" tabindex="-1">
+      <header class="top band">
+        <h1 class="sr">Activity</h1>
+        <label class="pick month"><span></span><select aria-label="Month"></select></label>
+        <button type="button" id="find" class="round glass" aria-label="Search" aria-expanded="false" data-icon="search"></button>
+      </header>
+      <p class="note" hidden></p>
+      <div class="view band" id="v-activity">
+        <div class="tools" id="tools" hidden>
+          <input id="q" type="search" placeholder="Search" aria-label="Search entries" autocomplete="off">
+          <div class="seg wide" id="typeSeg" role="group" aria-label="Show">
+            <button type="button" data-t="all">All</button>
+            <button type="button" data-t="expense">Money out</button>
+            <button type="button" data-t="income">Money in</button>
+          </div>
+        </div>
+        <div id="list"></div>
       </div>
-    </div>
-    <div id="list"></div>
-  </section>
+    </section>
 
-  <section id="v-reports" class="view band" hidden>
-    <button type="button" id="rBal" class="glass box bal">
-      <span><span class="lbl">Account balance</span><b id="balNow">&mdash;</b><small id="balHint" hidden>Entries only. Tap to set the real amount.</small></span><i data-icon="right"></i>
-    </button>
-    <div class="seg wide" id="rSeg" role="group" aria-label="Chart">
-      <button type="button" data-v="months">Months</button>
-      <button type="button" data-v="cats">Categories</button>
-      <button type="button" data-v="days">Days</button>
-      <button type="button" data-v="pace">Pace</button>
-    </div>
-    <div class="glass box">
-      <p class="lbl" id="rLbl">&nbsp;</p>
-      <p class="big" id="rBig">&mdash;</p>
-      <p class="vs" id="rVs">&nbsp;</p>
-      <div id="rChart"></div>
-      <div class="pair" id="rPair"></div>
-    </div>
-    <div id="rMore" class="view" hidden>
-      <div class="glass box" id="rTotals"></div>
-      <div class="glass box"><h2 id="rChgTitle"></h2><div id="rChange"></div></div>
-      <div class="glass box"><h2>Budget record</h2><div id="rBudget"></div></div>
-      <div class="glass box"><h2>Month by month</h2><div id="rTable"></div></div>
-      <button type="button" id="rDl">Download as spreadsheet</button>
-      <p class="sub" id="rDlNote"></p>
-    </div>
-    <button type="button" id="rToggle" class="quiet" aria-expanded="false">Show more</button>
-  </section>
+    <section class="page" id="p-budgets" tabindex="-1">
+      <header class="top band">
+        <h1 class="sr">Budgets</h1>
+        <label class="pick month"><span></span><select aria-label="Month"></select></label>
+      </header>
+      <p class="note" hidden></p>
+      <div class="view band" id="v-budgets">
+        <div class="glass box" id="budTop" hidden>
+          <button type="button" class="flip" data-dial="budgets"></button>
+          <p class="lbl" id="budOf"></p>
+          <p class="big" id="budBig"></p>
+          <div class="dial" id="budDial" hidden></div>
+          <p class="sub" id="budDay"></p>
+        </div>
+        <div class="glass box link" id="budCats">
+          <div class="head"><b>Categories</b><button type="button" class="flip" data-cards="budgets"></button></div>
+          <div id="budList"></div>
+        </div>
+        <button type="button" id="budMore" class="quiet"></button>
+      </div>
+    </section>
 
-  <section id="v-budgets" class="view band" hidden>
-    <div class="glass box" id="budTop" hidden>
-      <button type="button" class="flip" data-dial="budgets"></button>
-      <p class="lbl" id="budOf"></p>
-      <p class="big" id="budBig"></p>
-      <div class="dial" id="budDial" hidden></div>
-      <p class="sub" id="budDay"></p>
-    </div>
-    <div class="glass box link" id="budCats">
-      <div class="head"><b>Categories</b><button type="button" class="flip" data-cards="budgets"></button></div>
-      <div id="budList"></div>
-    </div>
-    <button type="button" id="budMore" class="quiet"></button>
-  </section>
+    <section class="page" id="p-reports" tabindex="-1">
+      <header class="top band">
+        <h1 class="sr">Reports</h1>
+        <label class="pick month"><span></span><select aria-label="Month"></select></label>
+        <label class="pick" id="rPick"><span></span><select id="range" aria-label="How many months">
+          <option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option>
+        </select></label>
+      </header>
+      <p class="note" hidden></p>
+      <div class="view band" id="v-reports">
+        <button type="button" id="rBal" class="glass box bal">
+          <span><span class="lbl">Account balance</span><b id="balNow">&mdash;</b><small id="balHint" hidden>Entries only. Tap to set the real amount.</small></span><i data-icon="right"></i>
+        </button>
+        <div class="seg wide" id="rSeg" role="group" aria-label="Chart">
+          <button type="button" data-v="months">Months</button>
+          <button type="button" data-v="cats">Categories</button>
+          <button type="button" data-v="days">Days</button>
+          <button type="button" data-v="pace">Pace</button>
+        </div>
+        <div class="glass box">
+          <p class="lbl" id="rLbl">&nbsp;</p>
+          <p class="big" id="rBig">&mdash;</p>
+          <p class="vs" id="rVs">&nbsp;</p>
+          <div id="rChart"></div>
+          <div class="pair" id="rPair"></div>
+        </div>
+        <div id="rMore" class="view" hidden>
+          <div class="glass box" id="rTotals"></div>
+          <div class="glass box"><h2 id="rChgTitle"></h2><div id="rChange"></div></div>
+          <div class="glass box"><h2>Budget record</h2><div id="rBudget"></div></div>
+          <div class="glass box"><h2>Month by month</h2><div id="rTable"></div></div>
+          <button type="button" id="rDl">Download as spreadsheet</button>
+          <p class="sub" id="rDlNote"></p>
+        </div>
+        <button type="button" id="rToggle" class="quiet" aria-expanded="false">Show more</button>
+      </div>
+    </section>
+  </div>
 
-  <section id="v-settings" class="view band" hidden>
-    <div id="migrate" class="migrate glass box" hidden></div>
-    <div class="glass box set">
-      <label class="lrow"><b>Currency</b><select id="cur" aria-label="Currency"></select></label>
-      <details name="set">
-        <summary class="lrow"><b>Categories</b><i data-icon="right"></i></summary>
-        <div id="catEdit"></div>
-        <form id="addCat" class="addCat">
-          <input id="newCat" placeholder="New category" maxlength="30" aria-label="New category name" autocomplete="off">
-          <select id="newKind" aria-label="Category type"><option value="expense">Money out</option><option value="income">Money in</option></select>
-          <button>Add</button>
-        </form>
-      </details>
-      <details name="set">
-        <summary class="lrow"><b>Your data</b><i data-icon="right"></i></summary>
-        <p id="storeInfo" class="sub"></p>
-        <button id="copyCsv" type="button">Copy all as CSV</button>
-        <p id="copyNote" class="sub"></p>
-        <textarea id="csvBox" rows="6" readonly hidden aria-label="CSV export"></textarea>
-      </details>
+  <section class="page" id="p-settings" hidden tabindex="-1">
+    <header class="top band">
+      <a href="#overview" class="round glass" aria-label="Back" data-icon="back"></a>
+      <h1>Settings</h1>
+    </header>
+    <p class="note" hidden></p>
+    <div class="view band" id="v-settings">
+      <div id="migrate" class="migrate glass box" hidden></div>
+      <div class="glass box set">
+        <label class="lrow"><b>Currency</b><select id="cur" aria-label="Currency"></select></label>
+        <details name="set">
+          <summary class="lrow"><b>Categories</b><i data-icon="right"></i></summary>
+          <div id="catEdit"></div>
+          <form id="addCat" class="addCat">
+            <input id="newCat" placeholder="New category" maxlength="30" aria-label="New category name" autocomplete="off">
+            <select id="newKind" aria-label="Category type"><option value="expense">Money out</option><option value="income">Money in</option></select>
+            <button>Add</button>
+          </form>
+        </details>
+        <details name="set">
+          <summary class="lrow"><b>Your data</b><i data-icon="right"></i></summary>
+          <p id="storeInfo" class="sub"></p>
+          <button id="copyCsv" type="button">Copy all as CSV</button>
+          <p id="copyNote" class="sub"></p>
+          <textarea id="csvBox" rows="6" readonly hidden aria-label="CSV export"></textarea>
+        </details>
+      </div>
     </div>
   </section>
 </main>
@@ -177,6 +206,7 @@
 <script src="js/icons.js"></script>
 <script src="js/store.js"></script>
 <script src="js/insights.js"></script>
+<script src="js/pages.js"></script>
 <script src="js/app.js"></script>
 <script src="js/glass.js"></script>
 </body>

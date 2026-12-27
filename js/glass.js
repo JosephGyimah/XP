@@ -1,5 +1,5 @@
 /* The liquid parts of the look. The app works the same without this file.
- *   1. A pill that slides between the choices of a tab bar or switch, stretching as it moves.
+ *   1. A pill that slides between the choices of a switch, stretching as it moves.
  *   2. Bent edges on the floating glass (tab bar, add button). Only Chrome and other Chromium browsers can bend
  *      what is behind an element; everywhere else css/app.css already gives plain frosted glass.
  */
@@ -25,7 +25,11 @@
     new MutationObserver(place).observe(box, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-current'] });
     new ResizeObserver(() => { last = null; place(); }).observe(box);
   };
-  document.querySelectorAll('.seg,#nav').forEach(pill);
+  document.querySelectorAll('.seg').forEach(pill);
+  // The tab bar's pill goes where js/pages.js says, so it can follow a finger.
+  const nav = document.createElement('i');
+  nav.className = 'thumb'; nav.setAttribute('aria-hidden', 'true');
+  document.querySelector('#nav').prepend(nav);
 
   /* ---------- lens ---------- */
   const canBend = !!window.chrome && CSS.supports('backdrop-filter', 'url(#a)');

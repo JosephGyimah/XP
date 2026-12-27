@@ -60,6 +60,9 @@ class GlassBackdrop internal constructor(internal val layer: GraphicsLayer) {
     internal var origin by mutableStateOf(Offset.Zero)
     internal var frame by mutableIntStateOf(0)
 
+    /** Reads whatever else moves the page, such as the pager when a tap moves it. Glass redraws when that changes. */
+    internal var moves: () -> Unit = {}
+
     /** Redraws the glass while the page behind it scrolls. */
     internal val watcher = object : NestedScrollConnection {
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
@@ -127,6 +130,7 @@ fun Modifier.liquidGlass(
             val glass = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r))) }
             if (Build.VERSION.SDK_INT >= 31) {
                 backdrop.frame // read, so scrolling behind the glass redraws it
+                backdrop.moves()
                 val shift = backdrop.origin - origin
                 layer.record(size.toIntSize()) {
                     translate(shift.x, shift.y) { drawLayer(backdrop.layer) }

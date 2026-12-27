@@ -34,7 +34,7 @@
 
   /* ---------- state ---------- */
   const S = {
-    settings: defaults(), budgets: {}, tx: [], ym: ymOf(today()), route: 'overview',
+    settings: defaults(), budgets: {}, tx: [], ym: ymOf(today()), route: 'overview', near: false,
     f: { q: '', type: 'all' }, find: false, allBuds: false, recent: [], ready: { s: false, b: false, m: false },
     store: null, local: null, readOnly: false
   };
@@ -76,7 +76,7 @@
 
   /* ---------- notes and toasts ---------- */
   let noteKind = '';
-  const note = (msg, kind = 'info') => { const n = $('#note'); n.textContent = msg; n.hidden = !msg; noteKind = msg ? kind : ''; };
+  const note = (msg, kind = 'info') => { document.querySelectorAll('.note').forEach(n => { n.textContent = msg; n.hidden = !msg; }); noteKind = msg ? kind : ''; };
   let toastT;
   const toast = (msg, label, fn) => {
     clearTimeout(toastT);
@@ -308,35 +308,32 @@
   };
 
   const TABS = ['overview', 'activity', 'budgets', 'reports'];
+  // The title is the page's one choice: the month, or how many months.
   const renderNav = () => {
-    document.querySelectorAll('#nav a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + S.route ? 'page' : 'false'));
-    VIEWS.forEach(v => { $('#v-' + v).hidden = v !== S.route; });
-    // The title is the page's one choice: the month, or how many months. Settings just has a name and a way back.
-    const tab = TABS.includes(S.route), rep = S.route === 'reports', now = ymOf(today());
-    $('#back').hidden = tab; $('#title').classList.toggle('sr', tab); $('.dock').hidden = !tab;
-    $('#title').textContent = { overview: 'Home', activity: 'Activity', reports: 'Reports', budgets: 'Budgets', settings: 'Settings' }[S.route];
-    $('#mPick').hidden = !tab || (rep && R.view === 'months'); $('#rPick').hidden = !rep || R.view !== 'months';
-    $('#gear').hidden = S.route !== 'overview'; $('#find').hidden = S.route !== 'activity';
+    const tab = TABS.includes(S.route), ranged = R.view === 'months', now = ymOf(today());
+    $('#pages').classList.toggle('off', !tab); $('#p-settings').hidden = tab; $('.dock').hidden = !tab;
+    $('#p-reports .month').hidden = ranged; $('#rPick').hidden = !ranged;
     $('#find').innerHTML = ET.icon(S.find ? 'close' : 'search');
     $('#find').setAttribute('aria-expanded', String(S.find)); $('#find').setAttribute('aria-label', S.find ? 'Close search' : 'Search');
-    const months = [...new Set([...Array.from({ length: 24 }, (_, i) => shiftYM(now, -i)), S.ym])].sort().reverse();
-    if ($('#month').dataset.sig !== months.join()) {
-      $('#month').dataset.sig = months.join();
-      $('#month').innerHTML = months.map(m => `<option value="${m}">${esc(monthTitle(m))}</option>`).join('');
-    }
-    $('#month').value = S.ym; $('#range').value = String(R.n);
-    $('#mPick span').textContent = monthTitle(S.ym);
+    const months = [...new Set([...Array.from({ length: 24 }, (_, i) => shiftYM(now, -i)), S.ym])].sort().reverse(), sig = months.join();
+    document.querySelectorAll('.month').forEach(box => {
+      const sel = box.querySelector('select');
+      if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.innerHTML = months.map(m => `<option value="${m}">${esc(monthTitle(m))}</option>`).join(''); }
+      sel.value = S.ym; box.querySelector('span').textContent = monthTitle(S.ym);
+    });
+    $('#range').value = String(R.n);
     $('#rPick span').textContent = S.ym === now ? `Last ${R.n} months` : `${R.n} months to ${mShort(S.ym)}`;
     $('#fab').hidden = S.readOnly;
   };
 
+  // The page you're on is drawn at once, its neighbours right after, so they're ready when you swipe.
+  const DRAW = { overview: () => renderOverview(), activity: () => renderActivity(), budgets: () => renderBudgets(), reports: () => S.near && renderReports(), settings: () => renderSettings() };
+  let late = 0;
+  const drawRest = () => { clearTimeout(late); late = 0; TABS.forEach(v => { if (v !== S.route) DRAW[v](); }); };
   const renderAll = () => {
     renderNav();
-    if (S.route === 'overview') renderOverview();
-    else if (S.route === 'activity') renderActivity();
-    else if (S.route === 'reports') renderReports();
-    else if (S.route === 'budgets') renderBudgets();
-    else renderSettings();
+    DRAW[S.route]();
+    clearTimeout(late); late = setTimeout(drawRest, 60);
     if (!$('#sheet').hidden) renderChips();
   };
 
@@ -344,9 +341,9 @@
   /* ---------- reports: four charts, one at a time ---------- */
   const R = { view: 'months', n: 6, tx: [], ready: false, key: '', unsub: null, focus: null, cat: null, day: null, allCats: false, more: false };
   const rangeMonths = () => Array.from({ length: R.n }, (_, i) => shiftYM(S.ym, i - R.n + 1));
-  // Subscribe only when the reports view is open and its range really changes.
+  // Subscribe only when Reports is open or next in line, and its range really changes.
   const syncRange = () => {
-    if (!S.store || S.route !== 'reports') return;
+    if (!S.store || !S.near) return;
     const ms = rangeMonths();
     const key = S.store.kind + ms[0] + ms[ms.length - 1];
     if (key === R.key) return;
@@ -355,7 +352,7 @@
     R.unsub = S.store.onRange(ms[0], ms[ms.length - 1], (list, meta) => {
       if (R.key !== key) return;
       R.tx = list.map(normTx).filter(Boolean); R.ready = true; settled(meta);
-      if (S.route === 'reports') renderReports();
+      if (S.near) renderReports();
     });
   };
   // Account balance: what is left overall, whatever month or chart is showing. Needs every entry since it was set, or all of them.
@@ -369,7 +366,7 @@
     B.unsub = S.store.onRange(from, '9999-12', (list, meta) => {
       if (B.from !== from) return;
       B.tx = list.map(normTx).filter(Boolean); B.ready = true; settled(meta);
-      if (S.route === 'reports') renderBalance();
+      if (S.near) renderBalance();
     });
   };
   const balanceNow = () => ET.balance(B.tx, S.settings.balance, today());
@@ -750,18 +747,42 @@
   };
 
   /* ---------- events ---------- */
-  const route = () => {
-    const h = location.hash.slice(1);
-    S.route = VIEWS.includes(h) ? h : 'overview';
-    S.allBuds = false;
+  // Reports reads up to a year of entries, so it waits until it's at most one swipe away.
+  const nearReports = () => { if (S.near) return; S.near = true; syncRange(); renderReports(); };
+  const show = r => {
+    if (late) drawRest();
+    S.route = r;
+    if (r === 'budgets' || r === 'reports') nearReports(); else S.near = false;
     closeMenu();
-    syncRange();
-    if (S.route === 'settings' && noteKind === 'migrate') note('');
-    renderAll();
-    window.scrollTo(0, 0);
+    if (r === 'settings') { if (noteKind === 'migrate') note(''); renderSettings(); }
+    renderNav();
+  };
+  // One tab bar entry lights up as the pill reaches it. The pill's front edge runs ahead and its back edge catches up, like a drop.
+  let lit = -1, stood = -1, moving = false;
+  const onMove = at => {
+    const i = Math.floor(at), t = at - i, near = Math.round(at), nav = $('#nav');
+    nav.style.setProperty('--from', (i + t ** 1.7).toFixed(4)); nav.style.setProperty('--to', (i + 2 - (1 - t) ** 1.7).toFixed(4));
+    if (near !== lit) { lit = near; nav.querySelectorAll('a').forEach((a, j) => a.setAttribute('aria-current', j === near ? 'page' : 'false')); }
+    if (!moving && t > .002 && t < .998) { moving = true; closeMenu(); if (late) drawRest(); TABS.forEach(v => { $('#p-' + v).inert = false; }); }
+    if (at > 1.1) nearReports();
+  };
+  const onPage = i => {
+    if (!moving && stood === i) return;
+    moving = false; stood = i;
+    TABS.forEach((v, j) => { $('#p-' + v).inert = j !== i; });
+    if (S.route !== TABS[i] && S.route !== 'settings') { show(TABS[i]); try { location.replace('#' + TABS[i]); } catch (e) { /* the address is only for reloads */ } }
+    if (document.activeElement === document.body) $('#p-' + TABS[i]).focus({ preventScroll: true }); // so the arrow keys scroll it
+  };
+  const swipe = ET.Pages({ strip: $('#pages'), bar: $('#nav'), onMove, onPage });
+  const route = first => {
+    const h = location.hash.slice(1), r = VIEWS.includes(h) ? h : 'overview', was = S.route;
+    if (r === was && first !== true) return;
+    show(r);
+    if (TABS.includes(r)) swipe.go(TABS.indexOf(r), first === true || was === 'settings');
   };
   window.addEventListener('hashchange', route);
-  $('#month').onchange = e => { S.ym = e.target.value; subMonth(); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAll(); }); // "Today" may have moved on
+  document.querySelectorAll('.month select').forEach(sel => { sel.onchange = e => { S.ym = e.target.value; subMonth(); }; });
   $('#find').onclick = () => { S.find = !S.find; S.f = { q: '', type: 'all' }; $('#q').value = ''; renderAll(); if (S.find) $('#q').focus(); };
   $('#fab').onclick = () => openSheet(null);
   document.addEventListener('click', e => {
@@ -952,6 +973,6 @@
     }
   };
 
-  route();
+  route(true);
   boot();
 }

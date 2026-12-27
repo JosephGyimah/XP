@@ -29,7 +29,7 @@
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
-body{margin:0;color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--f);overflow:hidden}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:
   radial-gradient(circle at 102% 4%,var(--l1),transparent 62vmax),
   radial-gradient(circle at -8% 30%,var(--l2),transparent 60vmax),
@@ -76,6 +76,15 @@ textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px}
   .thumb[data-go=left]{transition:left .2s cubic-bezier(.3,1.3,.5,1),right .38s cubic-bezier(.3,1.15,.4,1)}
 }
 
+/* the sections side by side: swipe, and the strip snaps to the next one. Each scrolls up and down on its own. */
+#pages{position:fixed;inset:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+#pages::-webkit-scrollbar{display:none}
+#pages.free{scroll-snap-type:none} /* while the app moves it */
+#pages.off{visibility:hidden}
+.page{flex:0 0 100%;height:100%;overflow:hidden auto;scroll-snap-align:start;scroll-snap-stop:always;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+.page:focus{outline:none}
+#p-settings{position:fixed;inset:0}
+
 /* header: the title is the page's one choice, with at most one button beside it */
 .top{padding-top:max(18px,env(safe-area-inset-top,0px));padding-bottom:14px;display:flex;align-items:center;gap:14px;min-height:78px}
 h1,.pick{font-size:clamp(26px,7vw,34px);line-height:1.2;font-weight:700;letter-spacing:-.03em}
@@ -91,7 +100,9 @@ h1,.pick{font-size:clamp(26px,7vw,34px);line-height:1.2;font-weight:700;letter-s
 .dock{position:fixed;z-index:20;left:0;right:0;margin:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(500px,calc(100% - 28px));display:flex;gap:10px}
 .dock nav{flex:1;display:flex;padding:5px;border-radius:33px;height:66px}
 .dock nav,.fab{background:var(--float);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 8px 28px var(--shade)}
-.dock .thumb{top:5px;bottom:5px}
+.dock nav{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* js/pages.js says where the pill is, in slots from the left */
+.dock .thumb{top:5px;bottom:5px;left:calc(5px + (100% - 10px)*var(--from,0)/4);right:calc(5px + (100% - 10px)*(4 - var(--to,1))/4)}
 nav a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:28px;color:var(--ink);text-decoration:none;font-size:12px;font-weight:500}
 nav a[aria-current=page]{color:var(--accInk);font-weight:700}
 .fab{width:66px;height:66px;flex:none;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,79,0,.86);box-shadow:0 8px 28px var(--shade),inset 0 0 0 1px rgba(255,255,255,.4),inset 0 12px 16px -10px rgba(255,255,255,.6)}

@@ -15,6 +15,7 @@ There are two versions:
 ## Using it
 
 - **Home:** what you spent and what is left. Tap the month at the top to look at another one.
+- **Moving around:** swipe left or right on the screen or along the bar at the bottom, or tap a section.
 - **Dial:** tap the small button in the corner of the top card on Home or Budgets to see how much of your budget is used on a dial.
   Tap it again to go back. It shows once you have a budget.
 - **Category cards:** the small button beside Budgets (on Home) or Categories (on Budgets) turns the list into square cards, each with its own dial.
@@ -32,7 +33,7 @@ There are two versions:
   - **Months:** compares 3, 6 or 12 months. **Show more** has the details and the CSV download.
   - **Categories:** where the money went.
   - **Days:** a calendar. Stronger orange means you spent more that day.
-  - **Pace:** your running total against last month and your budget.
+  - **Pace:** your running total against last month and your budget. Drag along it to see any day.
 - **Move from web to phone:** in the web app, Settings > Your data > Copy all as CSV and save it to a file. On the phone, Settings > Import and export > Import CSV.
 
 Everything is stored on your device. Nothing leaves it unless you turn on sync.
@@ -45,5 +46,5 @@ It needs a Firebase project, set up once by whoever builds the app. See [android
 ## For developers
 
 - The liquid glass look has its colours in one place per version: the top of `css/app.css`, and `ui/glass/GlassColors.kt` on Android.
-- Web app: `index.html`, `css/app.css`, `js/store.js` (storage), `js/app.js` (the app), `js/insights.js` (the sums behind the charts), `js/icons.js`, `js/glass.js` (moving pill and bent glass edges). Serve the folder with any static server, e.g. `npx serve .`
+- Web app: `index.html`, `css/app.css`, `js/store.js` (storage), `js/app.js` (the app), `js/insights.js` (the sums behind the charts), `js/icons.js`, `js/pages.js` (swiping between sections), `js/glass.js` (moving pill and bent glass edges). Serve the folder with any static server, e.g. `npx serve .`
 - Android app: in `android/`. Every push to `android/` builds the APK on GitHub Actions and puts it on the release above.

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -74,6 +75,8 @@ import com.jk.expensetracker.ui.glass.frosted
 import com.jk.expensetracker.ui.glass.liquidGlass
 import com.jk.expensetracker.ui.theme.Orange
 import com.jk.expensetracker.ui.theme.OrangeDeep
+import kotlin.math.floor
+import kotlin.math.pow
 
 /** A tap target that sinks a little when pressed. */
 @Composable
@@ -147,7 +150,7 @@ fun AddButton(backdrop: GlassBackdrop, onClick: () -> Unit, modifier: Modifier =
     ) { Icon(XpIcons.Add, "Add entry", Modifier.size(28.dp), tint = Color.White) }
 }
 
-// ---- moving pill, shared by the tab bar and the switches ----
+// ---- the pill ----
 
 /** Where the pill starts and ends, in slots. The front edge moves first and the back edge catches up, so it stretches like a drop. */
 @Composable
@@ -175,22 +178,28 @@ private fun DrawScope.pill(span: Pair<Float, Float>, slots: Int, g: GlassColors)
     )
 }
 
-data class TabItem(val route: String, val label: String, val icon: ImageVector)
+/** The tab bar's pill at [at], 1.5 being halfway between the second and third tab. Its front edge runs ahead and its back edge catches up. */
+private fun tabSpan(at: Float): Pair<Float, Float> {
+    val i = floor(at)
+    val t = at - i
+    return i + t.pow(1.7f) to i + 2f - (1f - t).pow(1.7f)
+}
 
-/** Floating glass tab bar. The page scrolls behind it. */
+data class TabItem(val label: String, val icon: ImageVector)
+
+/** Floating glass tab bar. The page scrolls behind it, and the pill goes where the pager goes. Tap a tab, or swipe along the bar. */
 @Composable
-fun GlassTabBar(tabs: List<TabItem>, selected: Int, onSelect: (TabItem) -> Unit, backdrop: GlassBackdrop, modifier: Modifier = Modifier) {
+fun GlassTabBar(tabs: List<TabItem>, pager: PagerState, onSelect: (page: Int, speed: Float) -> Unit, backdrop: GlassBackdrop, modifier: Modifier = Modifier) {
     val g = LocalGlass.current
-    val span = liquidSpan(selected.coerceAtLeast(0))
     Row(
-        modifier.height(64.dp).liquidGlass(backdrop, 32.dp).padding(5.dp).selectableGroup()
-            .drawBehind { pill(span, tabs.size, g) },
+        modifier.height(64.dp).liquidGlass(backdrop, 32.dp).padding(5.dp).dragTabs(pager, onSelect).selectableGroup()
+            .drawBehind { pill(tabSpan(pager.at), tabs.size, g) },
     ) {
         tabs.forEachIndexed { i, tab ->
-            val on = i == selected
+            val on = i == pager.currentPage
             Column(
                 Modifier.weight(1f).fillMaxHeight().clip(CircleShape)
-                    .selectable(on, role = Role.Tab, onClick = { onSelect(tab) }),
+                    .selectable(on, role = Role.Tab, onClick = { onSelect(i, 0f) }),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
