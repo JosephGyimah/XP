@@ -29,7 +29,7 @@ const cloudSrc = fs.readFileSync(__dirname + '/web.js', 'utf8').match(/const fak
   const b = await chromium.launch({ channel: 'chrome' }), jobs = [];
   for (const s of Object.keys(sets)) for (const v of [['phone', 400, 860, 'light'], ['phone', 400, 860, 'dark'], ['small', 320, 600, 'light'], ['wide', 1360, 900, 'light']]) if (v[0] !== 'wide' || s === 'some') jobs.push([s, ...v]);
   jobs.push(['some', 'account', 400, 860, 'light']);
-  await Promise.all(jobs.map(async ([set, size, w, h, theme]) => {
+  const one = async ([set, size, w, h, theme]) => {
     const data = { settings: { currency: 'GHS', cats, v: 1 }, ...sets[set] }, cloud = size === 'account', touch = size !== 'wide', say = (...x) => console.log(set, size, theme, ...x);
     const c = await b.newContext({ hasTouch: touch, isMobile: touch, viewport: { width: w, height: h }, colorScheme: theme, deviceScaleFactor: 2 });
     if (cloud) { const seed = { 'data/users/me/settings': data.settings }; for (const [k, v] of Object.entries(data.tx)) seed['data/users/me/ledger/tx/' + k] = v; for (const [k, v] of Object.entries(data.budgets)) seed['data/users/me/ledger/budgets/' + k] = { amount: v }; await c.addInitScript(`(${cloudSrc})(${JSON.stringify(seed)})`); }
@@ -77,6 +77,7 @@ const cloudSrc = fs.readFileSync(__dirname + '/web.js', 'utf8').match(/const fak
       say('done');
     } catch (e) { say('BAD  stopped:', e.message.split('\n').slice(0, 3).join(' ')); await shot('stopped'); }
     await c.close();
-  }));
+  };
+  await Promise.all(Array.from({ length: 8 }, async () => { while (jobs.length) await one(jobs.shift()); })); // a few at a time
   await b.close(); console.log('ALL DONE');
 })().catch(e => { console.log('BAD FAILED', e.message); process.exit(1); });
