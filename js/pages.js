@@ -30,7 +30,7 @@ window.ET = window.ET || {};
       strip.classList.add('free'); goal = i;
       const a = at() - i, w = 15, b = speed + w * a;
       let t = 0;
-      loop(dt => { t += dt; const d = (a + b * t) * Math.exp(-w * t); if (t > .1 && Math.abs(d) * width() < .6) rest(i); else put(inside(i + d)); });
+      loop(dt => { t += dt; const d = (a + b * t) * Math.exp(-w * t); if (t > .1 && Math.abs(d) * width() < 1) rest(i); else put(inside(i + d)); });
     };
 
     strip.addEventListener('scroll', () => {
@@ -39,7 +39,7 @@ window.ET = window.ET || {};
       if (goal === null && !held && Math.abs(p - i) * width() < 1.5) { last = i; onPage(i); }
     }, { passive: true });
     // A finger on the screens while they glide: arrive now, so the finger has them.
-    strip.addEventListener('pointerdown', () => { if (goal !== null) rest(goal); });
+    strip.addEventListener('pointerdown', e => { if (goal !== null && e.pointerType === 'touch') rest(goal); });
     new ResizeObserver(() => { if (!held) rest(goal === null ? last : goal); }).observe(strip);
 
     /* the bar */
