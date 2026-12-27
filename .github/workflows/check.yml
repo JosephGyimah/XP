@@ -30,6 +30,7 @@ jobs:
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan swipe-shots-apk; git rm -rfq --cached . ; git add -f got; git commit -qm "Preview"; git push -f origin swipe-shots-apk
   phone:
+    if: "!contains(github.event.head_commit.message, 'web only')"
     needs: build
     runs-on: ubuntu-latest
     strategy: { fail-fast: false, matrix: { mode: [light, dark, small] } }
