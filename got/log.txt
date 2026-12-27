@@ -1,0 +1,67 @@
+webkit phone light ok   opens: on overview 
+webkit phone light ok   the next screens are drawn already 
+webkit phone light ok   click Reports: on reports 
+webkit phone light ok   click Home: on overview 
+webkit phone light ok   tap Home from Reports: on overview 
+webkit phone light ok   the pill follows the finger on the bar 
+webkit phone light ok   and the screens follow the pill 
+webkit phone light ok   let go near Budgets: on budgets 
+webkit phone light ok   started away from the pill: it comes to the finger 
+webkit phone light ok   and stops there: on activity 
+webkit phone light ok   a flick on the bar goes one further: on budgets 
+webkit phone light ok   far past the end: on reports 
+webkit phone light ok   all the way back: on overview 
+webkit phone light ok   tap: on reports 
+webkit phone light ok   tap: on activity 
+webkit phone light ok   tap: on budgets 
+webkit phone light ok   tap: on overview 
+webkit phone light ok   two taps in a hurry: on activity 
+webkit phone light ok   the back button: on reports 
+webkit phone light ok   and forward: on activity 
+webkit phone light ok   the month is the same on every screen 
+webkit phone light ok   Home: on overview 
+webkit phone light ok   Settings opens on its own 
+webkit phone light ok   back: on overview 
+webkit phone light ok   Budgets: on budgets 
+webkit phone light ok   opens again where it was, without gliding 
+webkit phone light ok   reloaded: on budgets 
+webkit phone light ok   turned: on budgets 
+webkit phone light ok   turned back: on budgets 
+webkit phone light ok   with less motion a tap goes straight there 
+webkit phone light ok   no sideways overflow in any screen 
+webkit phone light ok   entries and budgets untouched 
+webkit phone light done
+webkit wide light ok   opens: on overview 
+webkit wide light ok   the next screens are drawn already 
+webkit wide light ok   click Reports: on reports 
+webkit wide light ok   click Home: on overview 
+webkit wide light ok   tap Home from Reports: on overview 
+webkit wide light ok   the pill follows the finger on the bar 
+webkit wide light ok   and the screens follow the pill 
+webkit wide light ok   let go near Budgets: on budgets 
+webkit wide light ok   started away from the pill: it comes to the finger 
+webkit wide light ok   and stops there: on activity 
+webkit wide light ok   a flick on the bar goes one further: on budgets 
+webkit wide light ok   far past the end: on reports 
+webkit wide light ok   all the way back: on overview 
+webkit wide light ok   tap: on reports 
+webkit wide light ok   tap: on activity 
+webkit wide light ok   tap: on budgets 
+webkit wide light ok   tap: on overview 
+webkit wide light ok   two taps in a hurry: on activity 
+webkit wide light ok   the back button: on reports 
+webkit wide light ok   and forward: on activity 
+webkit wide light ok   the month is the same on every screen 
+webkit wide light ok   Home: on overview 
+webkit wide light ok   Settings opens on its own 
+webkit wide light ok   back: on overview 
+webkit wide light ok   Budgets: on budgets 
+webkit wide light ok   opens again where it was, without gliding 
+webkit wide light ok   reloaded: on budgets 
+webkit wide light ok   turned: on budgets 
+webkit wide light ok   turned back: on budgets 
+webkit wide light ok   with less motion a tap goes straight there 
+webkit wide light ok   no sideways overflow in any screen 
+webkit wide light ok   entries and budgets untouched 
+webkit wide light done
+ALL DONE
