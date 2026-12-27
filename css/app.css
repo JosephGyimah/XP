@@ -28,8 +28,8 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%;background:var(--bg);overscroll-behavior-x:none}
-body{margin:0;color:var(--ink);font:16px/1.5 var(--f);overflow:hidden;overscroll-behavior-x:none} /* a swipe past the first section must not leave the app */
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--f);overflow:hidden}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:
   radial-gradient(circle at 102% 4%,var(--l1),transparent 62vmax),
   radial-gradient(circle at -8% 30%,var(--l2),transparent 60vmax),
@@ -83,6 +83,9 @@ textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px}
 #pages.off{visibility:hidden}
 .page{flex:0 0 100%;height:100%;overflow:hidden auto;scroll-snap-align:start;scroll-snap-stop:always;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 .page:focus{outline:none}
+/* past the first or last section there is nothing to swipe to, and the browser must not take it for back or forward */
+#p-overview{touch-action:pan-y pan-right pinch-zoom}
+#p-reports{touch-action:pan-y pan-left pinch-zoom}
 #p-settings{position:fixed;inset:0}
 
 /* header: the title is the page's one choice, with at most one button beside it */
