@@ -31,6 +31,8 @@ object XpIcons {
     val Back = icon("back", "M20 12H4.5M11 5.5L4.5 12l6.5 6.5")
     val Dial = icon("dial", "M3.5 17a8.5 8.5 0 0 1 17 0M12 17l3.8 -4.6")
     val Bar = icon("bar", "M7 8.5h10a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 1 0 -7zM7.5 12h4.5")
+    val Cards = icon("cards", "M5 4h4.5v5.5H4V5a1 1 0 0 1 1 -1zM14.5 4H19a1 1 0 0 1 1 1v4.5h-5.5zM4 14.5h5.5V20H5a1 1 0 0 1 -1 -1zM14.5 14.5H20V19a1 1 0 0 1 -1 1h-4.5z")
+    val Rows = icon("rows", "M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h0.01M4.5 12h0.01M4.5 17.5h0.01")
     val Right = icon("right", "M9.5 6l6 6l-6 6")
     val Down = icon("down", "M6 9.5l6 6l6 -6")
     val Search = icon("search", "M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M20.5 20.5L16 16")

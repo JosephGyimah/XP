@@ -30,7 +30,7 @@
     ['allowance', 'Allowance', 'income'], ['work', 'Work & gigs', 'income'], ['gifts', 'Gifts', 'income'], ['otherin', 'Other income', 'income']
   ].map(([id, name, kind], i) => ({ id, name, kind, color: PALETTE[i % PALETTE.length] }));
   const VIEWS = ['overview', 'activity', 'reports', 'budgets', 'settings'];
-  const defaults = () => ({ currency: 'GHS', cats: DEFAULT_CATS.map(c => ({ ...c })), v: 1, dial: { home: false, budgets: false } });
+  const defaults = () => ({ currency: 'GHS', cats: DEFAULT_CATS.map(c => ({ ...c })), v: 1, dial: { home: false, budgets: false }, cards: { home: false, budgets: false } });
 
   /* ---------- state ---------- */
   const S = {
@@ -46,6 +46,7 @@
   const catById = id => S.settings.cats.find(c => c.id === id) || { id, name: 'Uncategorised', kind: 'expense', color: '#8a8f97' };
   const catsOf = kind => S.settings.cats.filter(c => c.kind === kind);
 
+  const pages = o => ({ home: !!(o && o.home), budgets: !!(o && o.budgets) });
   const normSettings = s => {
     if (!s || typeof s !== 'object') return defaults();
     const cats = Array.isArray(s.cats)
@@ -57,7 +58,8 @@
     const b = s.balance, ok = b && typeof b.amount === 'number' && isFinite(b.amount) && isDay(b.day);
     return {
       currency: CURRENCIES.some(c => c[0] === s.currency) ? s.currency : 'GHS', cats: cats.length ? cats : defaults().cats, v: 1,
-      dial: { home: !!(s.dial && s.dial.home), budgets: !!(s.dial && s.dial.budgets) },
+      // How Home and Budgets look: the budget as a dial, the categories as cards.
+      dial: pages(s.dial), cards: pages(s.cards),
       ...(ok ? { balance: { amount: round2(b.amount), day: b.day, at: Number(b.at) || 0 } } : {})
     };
   };
@@ -162,32 +164,47 @@
   const bar = (part, full, color, over) => `<div class="cbar"><i style="width:${Math.min(100, (part / full) * 100)}%;background:${over ? 'var(--acc)' : color}"></i></div>`;
 
   // The dial, another way to see the budget on Home and Budgets: 21 bars in a half circle, filled as the money goes.
-  const C100 = 'transform-origin:100px 100px;transform:rotate(';
+  const turned = deg => `transform-origin:100px 100px;transform:rotate(${deg}deg)`;
+  const fade = (i, bars, over) => (over ? 1 : 1 - (.62 * i) / Math.max(bars - 1, 8));
+  const leftText = (left, over) => { // short enough for the space inside the arc
+    const v = Math.abs(left);
+    return (v < 1e4 ? money(v) : v < 1e6 ? whole(v) : cur()[1] + ' ' + v.toLocaleString(undefined, { notation: 'compact', maximumFractionDigits: 1 })) + (over ? ' over' : ' left');
+  };
   const drawDial = (box, spent, budget, ready) => {
     const D = ready ? ET.used(spent, budget) : ET.used(0, 0);
     if (!box.firstChild) {
       box.setAttribute('role', 'img');
       box.innerHTML = '<svg viewBox="0 0 200 106" aria-hidden="true"><path class="arc" d="M39 104V100a61 61 0 0 1 122 0V104"/>' +
-        Array.from({ length: ET.DIAL }, (_, i) => `<path class="tick" style="${C100}${(i * 180) / (ET.DIAL - 1)}deg);--i:${i}" d="M28 97.1a2.9 2.9 0 0 1 0 5.8L7 104.2a4.2 4.2 0 0 1 0-8.4z"/>`).join('') +
+        Array.from({ length: ET.DIAL }, (_, i) => `<path class="tick" style="${turned((i * 180) / (ET.DIAL - 1))};--i:${i}" d="M28 97.1a2.9 2.9 0 0 1 0 5.8L7 104.2a4.2 4.2 0 0 1 0-8.4z"/>`).join('') +
         '<path class="hand" d="M33.4 100l4.4-3.1v6.2z"/></svg><p><b></b><span></span></p>';
     }
     box.classList.toggle('full', D.over);
     box.querySelectorAll('.tick').forEach((t, i) => {
       t.classList.toggle('on', i < D.bars);
-      t.style.opacity = i < D.bars && !D.over ? 1 - (.62 * i) / Math.max(D.bars - 1, 8) : 1;
+      t.style.opacity = i < D.bars ? fade(i, D.bars, D.over) : 1;
     });
     box.querySelector('.hand').style.transform = `rotate(${D.turn * 180}deg)`;
-    // Short enough for the space inside the arc.
-    const v = Math.abs(D.left), amount = v < 1e4 ? money(v) : v < 1e6 ? whole(v) : cur()[1] + ' ' + v.toLocaleString(undefined, { notation: 'compact', maximumFractionDigits: 1 });
+    const line = leftText(D.left, D.over);
     box.querySelector('b').textContent = ready ? D.text : '—'; box.querySelector('b').classList.toggle('wide', D.text.length > 4);
-    box.querySelector('span').textContent = ready ? amount + (D.over ? ' over' : ' left') : '\u00a0';
-    box.setAttribute('aria-label', ready ? `${D.text} of the budget used, ${amount} ${D.over ? 'over' : 'left'}` : 'Loading');
+    box.querySelector('span').textContent = ready ? line : '\u00a0';
+    box.setAttribute('aria-label', ready ? `${D.text} of the budget used, ${line}` : 'Loading');
   };
-  // The button on the card shows the view you'd switch to.
-  const flipBtn = (page, on) => {
-    const b = $(`.flip[data-dial=${page}]`), to = on ? 'bar' : 'dial';
-    if (b.dataset.to === to) return;
-    b.dataset.to = to; b.innerHTML = ET.icon(to); b.setAttribute('aria-label', on ? 'Show the amount' : 'Show the dial');
+  // The same for one category, for the square cards: 11 bars in the category's colour. Grey until it has a budget.
+  const MINI = 11;
+  const miniDial = (c, spent, budget) => {
+    const D = ET.used(spent, budget, MINI), known = S.settings.cats.some(x => x.id === c.id);
+    return `<span class="dial mini${D.over ? ' full' : ''}" style="--c:${c.color}"><svg viewBox="0 0 200 108" aria-hidden="true">` +
+      Array.from({ length: MINI }, (_, i) => `<path class="tick${i < D.bars ? ' on' : ''}" style="${turned((i * 180) / (MINI - 1))}${i < D.bars ? `;opacity:${fade(i, D.bars, D.over).toFixed(2)}` : ''}" d="M34 95a5 5 0 0 1 0 10L8 107a7 7 0 0 1 0-14z"/>`).join('') +
+      (budget ? `<path class="hand" style="transform:rotate(${D.turn * 180}deg)" d="M42 100l9-6.5v13z"/>` : '') +
+      `</svg><b class="${budget ? (D.text.length > 4 ? 'wide' : '') : 'none'}">${budget ? esc(D.text) : known ? 'Set' : '–'}</b></span>` +
+      `<span class="name">${esc(c.name)}</span><small class="${D.over ? 'over' : ''}">${budget ? esc(Math.abs(D.left) < 1e6 ? whole(D.left) + (D.over ? ' over' : ' left') : leftText(D.left, D.over)) : spent ? esc(whole(spent)) + ' spent' : 'No budget'}</small>`;
+  };
+  // The small buttons show the view you'd switch to.
+  const FLIP = { dial: [['dial', 'Show the dial'], ['bar', 'Show the amount']], cards: [['cards', 'Show as cards'], ['list', 'Show as a list']] };
+  const flipBtn = (what, page, on) => {
+    const b = $(`.flip[data-${what}=${page}]`), [icon, label] = FLIP[what][on ? 1 : 0];
+    if (b.dataset.to === icon) return;
+    b.dataset.to = icon; b.innerHTML = ET.icon(icon); b.setAttribute('aria-label', label);
   };
 
   // Home: how much is gone, how much is left, and the three biggest categories.
@@ -195,7 +212,7 @@
     const T = totals();
     const left = T.budget - T.spent;
     const dial = S.settings.dial.home && T.budget > 0;
-    flipBtn('home', dial); $('.flip[data-dial=home]').hidden = !T.budget;
+    flipBtn('dial', 'home', dial); $('.flip[data-dial=home]').hidden = !T.budget;
     $('#ovSum').hidden = dial; $('#ovDial').hidden = !dial;
     $('#ovSpent').textContent = dial ? (S.ready.m ? money(T.spent) : '—') : '';
     if (dial) drawDial($('#ovDial'), T.spent, T.budget, S.ready.m);
@@ -209,8 +226,13 @@
     $('#left').classList.toggle('over', left < 0);
     const top = Object.entries(T.byCat).sort((a, b) => b[1] - a[1]).slice(0, 3);
     $('#budHint').textContent = T.budget || top.length ? '' : 'Set one';
+    const cards = S.settings.cards.home && top.length > 0;
+    flipBtn('cards', 'home', cards); $('.flip[data-cards=home]').hidden = !top.length;
+    $('#ovCats').classList.toggle('open', cards);
+    $('#cats').className = cards ? 'cells three' : '';
     $('#cats').innerHTML = top.map(([id, s]) => {
       const c = catById(id), b = S.budgets[id] || 0, over = b > 0 && s > b;
+      if (cards) return `<span class="cell glass">${miniDial(c, s, b)}</span>`;
       return `<div class="crow">${ET.tile(c)}<div><p class="ctop"><b>${esc(c.name)}</b><span class="${over ? 'over' : ''}">${esc(whole(s))}</span></p>${bar(s, b || top[0][1], c.color, over)}</div></div>`;
     }).join('');
   };
@@ -236,7 +258,7 @@
     $('#budTop').hidden = !T.budget;
     const days = T.days - T.elapsed + 1;
     const dial = S.settings.dial.budgets;
-    flipBtn('budgets', dial);
+    flipBtn('dial', 'budgets', dial);
     $('#budOf').innerHTML = dial ? `Budget<b>${esc(whole(T.budget))}</b>` : `${left >= 0 ? 'Left of' : 'Over'} ${esc(whole(T.budget))}${left < 0 ? ' by' : ''}`;
     $('#budBig').hidden = dial; $('#budBig').textContent = money(left); $('#budBig').classList.toggle('over', left < 0);
     $('#budDial').hidden = !dial;
@@ -248,8 +270,13 @@
     const used = cats.filter(c => S.budgets[c.id] || T.byCat[c.id]).sort((a, b) => (T.byCat[b.id] || 0) - (T.byCat[a.id] || 0));
     const rest = cats.filter(c => !used.includes(c));
     const shown = S.allBuds || !used.length ? used.concat(rest) : used;
+    const cards = S.settings.cards.budgets;
+    flipBtn('cards', 'budgets', cards);
+    $('#budCats').classList.toggle('open', cards);
+    box.className = cards ? 'cells' : '';
     box.innerHTML = shown.map(c => {
       const b = S.budgets[c.id] || 0, s = T.byCat[c.id] || 0, over = b > 0 && s > b;
+      if (cards) return `<button type="button" class="cell glass" data-c="${esc(c.id)}"${S.readOnly ? ' disabled' : ''}>${miniDial(c, s, b)}</button>`;
       return `<button type="button" class="crow" data-c="${esc(c.id)}"${S.readOnly ? ' disabled' : ''}>${ET.tile(c)}<span><span class="ctop"><b>${esc(c.name)}</b>` +
         `<span class="${over ? 'over' : ''}">${b ? esc(whole(b - s)) + (over ? ' over' : ' left') : ''}<small${b ? ' class="of"' : ''}>${b ? `${over ? '' : ' of'} ${b.toLocaleString(undefined, { maximumFractionDigits: 0 })}` : s ? esc(whole(s)) + ' spent' : 'Set'}</small></span></span>${b ? bar(s, b, c.color, over) : ''}</span></button>`;
     }).join('');
@@ -744,7 +771,7 @@
   });
 
   // Press and hold (or right-click) a row for its options. The tap that ends a hold doesn't count as a tap.
-  const holdRow = e => S.readOnly ? null : e.target.closest('.tx,#budList .crow');
+  const holdRow = e => S.readOnly ? null : e.target.closest('.tx,#budList [data-c]');
   let holdT = 0, held = false, from = [0, 0];
   const stopHold = () => clearTimeout(holdT);
   document.addEventListener('pointerdown', e => {
@@ -840,13 +867,13 @@
   $('#q').addEventListener('input', e => { S.f.q = e.target.value; renderActivity(); });
   $('#typeSeg').onclick = e => { const b = e.target.closest('button'); if (b) { S.f.type = b.dataset.t; renderActivity(); } };
 
-  $('#budList').onclick = e => { const row = e.target.closest('button.crow'); if (row && S.store) openBudget(row.dataset.c); };
+  $('#budList').onclick = e => { const row = e.target.closest('[data-c]'); if (row && S.store) openBudget(row.dataset.c); };
   document.querySelectorAll('.flip').forEach(b => {
     b.onclick = () => {
-      const page = b.dataset.dial, next = { ...S.settings, dial: { ...S.settings.dial, [page]: !S.settings.dial[page] } };
+      const what = b.dataset.dial ? 'dial' : 'cards', page = b.dataset[what], next = { ...S.settings, [what]: { ...S.settings[what], [page]: !S.settings[what][page] } };
       // The dial fills up from empty when you switch to it.
       const box = $(page === 'home' ? '#ovDial' : '#budDial');
-      if (next.dial[page]) { box.hidden = false; drawDial(box, 0, 1, true); box.getBoundingClientRect(); }
+      if (what === 'dial' && next.dial[page]) { box.hidden = false; drawDial(box, 0, 1, true); box.getBoundingClientRect(); }
       if (S.readOnly) { S.settings = next; renderAll(); } else saveSettings(next);
     };
   });

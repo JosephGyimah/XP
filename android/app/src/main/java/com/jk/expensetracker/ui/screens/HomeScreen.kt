@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jk.expensetracker.data.Category
@@ -25,6 +28,10 @@ import com.jk.expensetracker.data.SubStatus
 import com.jk.expensetracker.data.TxType
 import com.jk.expensetracker.ui.AppViewModel
 import com.jk.expensetracker.ui.components.BudgetDial
+import com.jk.expensetracker.ui.components.CardGrid
+import com.jk.expensetracker.ui.components.CardsButton
+import com.jk.expensetracker.ui.components.CategoryDial
+import com.jk.expensetracker.ui.components.CategorySection
 import com.jk.expensetracker.ui.components.CategoryTile
 import com.jk.expensetracker.ui.components.DialButton
 import com.jk.expensetracker.ui.components.DialLabel
@@ -37,6 +44,7 @@ import com.jk.expensetracker.ui.components.Page
 import com.jk.expensetracker.ui.components.SectionCard
 import com.jk.expensetracker.ui.components.XpIcons
 import com.jk.expensetracker.ui.components.catColor
+import com.jk.expensetracker.ui.glass.frosted
 import com.jk.expensetracker.ui.theme.warnColor
 import com.jk.expensetracker.util.Money
 
@@ -49,7 +57,7 @@ fun HomeScreen(vm: AppViewModel, onReview: () -> Unit, onSubscriptions: () -> Un
     val cur by vm.currency.collectAsStateWithLifecycle()
     val toCheck by vm.pendingCount.collectAsStateWithLifecycle()
     val subs by vm.subscriptions.collectAsStateWithLifecycle()
-    val dial by vm.dial.collectAsStateWithLifecycle()
+    val views by vm.views.collectAsStateWithLifecycle()
     val catById = remember(cats) { cats.associateBy { it.id } }
 
     val expenses = txs.filter { it.type == TxType.EXPENSE }
@@ -60,7 +68,7 @@ fun HomeScreen(vm: AppViewModel, onReview: () -> Unit, onSubscriptions: () -> Un
     Page {
         MonthTitle(month, vm::setMonth) { GlassIconButton(XpIcons.Settings, "Settings", onSettings) }
 
-        SpentCard(expenses.sumOf { it.amountMinor }, budget, cur, "home" in dial) { vm.setDial("home", it) }
+        SpentCard(expenses.sumOf { it.amountMinor }, budget, cur, "home-dial" in views) { vm.setView("home-dial", it) }
 
         // At most one thing to deal with at a time.
         when {
@@ -68,9 +76,22 @@ fun HomeScreen(vm: AppViewModel, onReview: () -> Unit, onSubscriptions: () -> Un
             active > 0 -> Notice { LinkRow(if (active == 1) "1 airtime subscription" else "$active airtime subscriptions", icon = XpIcons.Repeat, onClick = onSubscriptions) }
         }
 
-        SectionCard(pad = 12.dp) {
-            LinkRow("Budgets", if (budget > 0 || top.isNotEmpty()) null else "Set one", onClick = onBudgets)
-            top.forEach { (c, spent) -> TopRow(c, spent, top.first().second, cur, onBudgets) }
+        if (top.isEmpty()) SectionCard(pad = 12.dp) { LinkRow("Budgets", if (budget > 0) null else "Set one", onClick = onBudgets) }
+        else {
+            val cards = "home-cards" in views
+            CategorySection(cards, heading = {
+                Row(Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onBudgets).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Budgets", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.width(4.dp))
+                    Icon(XpIcons.Right, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Spacer(Modifier.weight(1f))
+                CardsButton(cards) { vm.setView("home-cards", it) }
+            }) {
+                if (cards) CardGrid(top, columns = 3) { (c, spent), size ->
+                    CategoryDial(c, spent, cur, size.frosted(22.dp).clip(RoundedCornerShape(22.dp)).clickable(onClickLabel = "Budgets", onClick = onBudgets))
+                } else top.forEach { (c, spent) -> TopRow(c, spent, top.first().second, cur, onBudgets) }
+            }
         }
     }
 }

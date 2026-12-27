@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -157,17 +160,51 @@ fun SectionCard(
     }
 }
 
-/** Switches a card between the amount and the dial. Shows the one you'd switch to. */
+/** Switches the budget between the amount and the dial. Shows the one you'd switch to. */
 @Composable
-fun DialButton(dial: Boolean, onChange: (Boolean) -> Unit) {
+fun DialButton(dial: Boolean, onChange: (Boolean) -> Unit) =
+    ViewButton(if (dial) XpIcons.Bar else XpIcons.Dial, if (dial) "Show the amount" else "Show the dial") { onChange(!dial) }
+
+/** Switches the categories between a list and square cards. */
+@Composable
+fun CardsButton(cards: Boolean, onChange: (Boolean) -> Unit) =
+    ViewButton(if (cards) XpIcons.Rows else XpIcons.Cards, if (cards) "Show as a list" else "Show as cards") { onChange(!cards) }
+
+@Composable
+private fun ViewButton(icon: ImageVector, description: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) { onChange(!dial) },
+        Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            if (dial) XpIcons.Bar else XpIcons.Dial, if (dial) "Show the amount" else "Show the dial",
-            Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    ) { Icon(icon, description, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+}
+
+/** The categories: a heading with the view button, then rows inside one card, or square cards of their own. */
+@Composable
+fun CategorySection(cards: Boolean, heading: @Composable RowScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val head: @Composable () -> Unit = { Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, content = heading) }
+    if (cards) Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Box(Modifier.padding(start = 18.dp, end = 5.dp)) { head() }
+        content()
+    } else Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().frosted(26.dp).padding(vertical = 6.dp)) {
+        Box(Modifier.padding(start = 18.dp, end = 5.dp)) { head() }
+        Column(Modifier.padding(horizontal = 18.dp), content = content)
+    }
+}
+
+/** Square cards in rows. [columns] is how many fit side by side, or 0 to work it out from the width. */
+@Composable
+fun <T> CardGrid(items: List<T>, columns: Int = 0, card: @Composable (T, Modifier) -> Unit) {
+    val gap = 10.dp
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 2.dp)) {
+        val n = if (columns > 0) columns else ((maxWidth + gap) / (100.dp + gap)).toInt().coerceAtLeast(2)
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            items.chunked(n).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    row.forEach { card(it, Modifier.weight(1f).aspectRatio(1f)) }
+                    repeat(n - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
     }
 }
 
@@ -276,26 +313,33 @@ fun Figure(label: String, value: String, modifier: Modifier = Modifier, color: C
 class HoldOption(val label: String, val icon: ImageVector, val warn: Boolean = false, val onClick: () -> Unit)
 
 /** A row to tap, with more [options] when you press and hold it. */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HoldRow(onClickLabel: String, onClick: () -> Unit, options: List<HoldOption>, content: @Composable RowScope.() -> Unit) {
+    HoldBox(onClickLabel, onClick, options, RoundedCornerShape(16.dp), menuAt = 54.dp) { press ->
+        Row(Modifier.fillMaxWidth().then(press).heightIn(min = 56.dp).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, content = content)
+    }
+}
+
+/** Anything to tap, with more [options] when you press and hold it. [content] puts the given modifier on what is pressed. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun HoldBox(
+    onClickLabel: String, onClick: () -> Unit, options: List<HoldOption>, shape: Shape,
+    modifier: Modifier = Modifier, menuAt: Dp = 0.dp, content: @Composable (Modifier) -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
-    Box {
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                .combinedClickable(
-                    onClickLabel = onClickLabel,
-                    onLongClickLabel = "More options",
-                    onLongClick = if (options.isEmpty()) null else { { haptic.performHapticFeedback(HapticFeedbackType.LongPress); open = true } },
-                    onClick = onClick,
-                )
-                .heightIn(min = 56.dp).padding(vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
+    Box(modifier) {
+        content(
+            Modifier.clip(shape).combinedClickable(
+                onClickLabel = onClickLabel,
+                onLongClickLabel = "More options",
+                onLongClick = if (options.isEmpty()) null else { { haptic.performHapticFeedback(HapticFeedbackType.LongPress); open = true } },
+                onClick = onClick,
+            ),
         )
         DropdownMenu(
-            open, { open = false }, offset = DpOffset(54.dp, 0.dp),
+            open, { open = false }, offset = DpOffset(menuAt, 0.dp),
             shape = RoundedCornerShape(22.dp), containerColor = LocalGlass.current.dialog,
         ) {
             options.forEach { o ->

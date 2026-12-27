@@ -34,12 +34,12 @@ object Insights {
     data class Used(val text: String, val bars: Int, val turn: Float, val left: Long) { val over get() = left < 0 }
 
     /** Never says 100% while some is left, and never 100% or less once it's over. */
-    fun used(spent: Long, budget: Long): Used {
+    fun used(spent: Long, budget: Long, count: Int = DIAL): Used {
         if (spent <= 0 || budget <= 0) return Used("0%", 0, 0f, budget - spent)
         val p = spent * 100.0 / budget
         val n = when { spent > budget -> maxOf(101L, Math.round(p)); spent == budget -> 100L; else -> minOf(99L, Math.round(p)) }
         val text = when { n > 999 -> ">999%"; p < 1 -> "<1%"; else -> "$n%" }
-        return Used(text, (spent * (DIAL - 1) / budget + 1).coerceAtMost(DIAL.toLong()).toInt(), (p / 100).coerceAtMost(1.0).toFloat(), budget - spent)
+        return Used(text, (spent * (count - 1) / budget + 1).coerceAtMost(count.toLong()).toInt(), (p / 100).coerceAtMost(1.0).toFloat(), budget - spent)
     }
 
     /** Money out on each day, first of the month at index 0. */

@@ -51,8 +51,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val currency: StateFlow<String> = repo.prefs.currency
     val smsAuto: StateFlow<Boolean> = repo.prefs.smsAuto
 
-    /** The pages that show the budget as a dial: "home", "budgets". */
-    val dial: StateFlow<Set<String>> = repo.prefs.dial
+    /** The other views that are switched on: "home-dial", "home-cards", "budgets-dial", "budgets-cards". */
+    val views: StateFlow<Set<String>> = repo.prefs.views
 
     val categories: StateFlow<List<Category>> = repo.categories.state(emptyList())
     val monthTx: StateFlow<List<Tx>> = month.flatMapLatest { repo.month(it) }.state(emptyList())
@@ -156,7 +156,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---- settings ----
 
-    fun setDial(page: String, on: Boolean) = repo.prefs.setDial(page, on)
+    fun setView(view: String, on: Boolean) = repo.prefs.setView(view, on)
     fun setCurrency(code: String) = repo.setCurrency(code)
 
     // ---- account balance ----
