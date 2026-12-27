@@ -67,7 +67,7 @@ jobs:
       - run: |
           mkdir -p got/charts got/dial; python3 -m http.server 8123 >/dev/null 2>&1 &
           npm i --no-save --silent playwright-core@1.49.1
-          (node check/dial.js 2>&1 | tee got/dial-log.txt) & (node check/web.js 2>&1 | tee got/log.txt) & (node check/charts-web.js 2>&1 | tee got/charts-log.txt) & wait
+          (node check/dial.js 2>&1 | tee got/dial-log.txt) & A=$!; (node check/web.js 2>&1 | tee got/log.txt) & B=$!; (node check/charts-web.js 2>&1 | tee got/charts-log.txt) & wait $A $B $!
       - if: always()
         run: |
           rm -rf node_modules
