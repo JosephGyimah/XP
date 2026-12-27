@@ -177,7 +177,8 @@
       t.style.opacity = i < D.bars && !D.over ? 1 - (.62 * i) / Math.max(D.bars - 1, 8) : 1;
     });
     box.querySelector('.hand').style.transform = `rotate(${D.turn * 180}deg)`;
-    const amount = (Math.abs(D.left) < 1e4 ? money : whole)(D.left);
+    // Short enough for the space inside the arc.
+    const v = Math.abs(D.left), amount = v < 1e4 ? money(v) : v < 1e6 ? whole(v) : cur()[1] + ' ' + v.toLocaleString(undefined, { notation: 'compact', maximumFractionDigits: 1 });
     box.querySelector('b').textContent = ready ? D.text : '—';
     box.querySelector('span').textContent = ready ? amount + (D.over ? ' over' : ' left') : '\u00a0';
     box.setAttribute('aria-label', ready ? `${D.text} of the budget used, ${amount} ${D.over ? 'over' : 'left'}` : 'Loading');
