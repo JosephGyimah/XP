@@ -76,7 +76,8 @@ const run = async (b, kind, size, w, h, theme) => {
 };
 (async () => {
   fs.mkdirSync('got/swipe', { recursive: true });
-  const [b, wk, ff] = await Promise.all([pw.chromium.launch({ channel: 'chrome' }), pw.webkit.launch(), pw.firefox.launch()]);
-  for (const jobs of [[[b, 'chrome', 'phone', 400, 860, 'light'], [b, 'chrome', 'wide', 1360, 900, 'light'], [wk, 'webkit', 'phone', 400, 860, 'light']], [[b, 'chrome', 'phone', 400, 860, 'dark'], [b, 'chrome', 'small', 320, 600, 'light']], [[b, 'chrome', 'account', 400, 860, 'light'], [ff, 'firefox', 'wide', 1200, 860, 'light']]]) await Promise.all(jobs.map(j => run(...j)));
-  await Promise.all([b.close(), wk.close(), ff.close()]); console.log('ALL DONE');
+  if (process.argv[2]) { const b = await pw[process.argv[2]].launch(); await run(b, process.argv[2], 'phone', 400, 860, 'light'); await run(b, process.argv[2], 'wide', 1200, 860, 'light'); await b.close(); return console.log('ALL DONE'); }
+  const b = await pw.chromium.launch({ channel: 'chrome' });
+  for (const jobs of [[[b, 'chrome', 'phone', 400, 860, 'light'], [b, 'chrome', 'wide', 1360, 900, 'light']], [[b, 'chrome', 'phone', 400, 860, 'dark'], [b, 'chrome', 'small', 320, 600, 'light']], [[b, 'chrome', 'account', 400, 860, 'light']]]) await Promise.all(jobs.map(j => run(...j)));
+  await b.close(); console.log('ALL DONE');
 })().catch(e => { console.log('BAD FAILED', e.message); process.exit(1); });

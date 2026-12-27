@@ -96,20 +96,22 @@ class SwipeTest {
         yes("keyboard is put away", !d.executeShellCommand("dumpsys input_method").contains("mInputShown=true")); prev(); Thread.sleep(900); sees(By.text("Trotro"), "search is still there"); tap(By.desc("Close search")); at(1, "search closed")
         // Pace keeps its own drag
         tap("Reports"); at(3, "tap"); tap("Pace"); if (mode == "small") { swipe(w * .5f, h * .6f, w * .5f, h * .3f, 300); Thread.sleep(800) }; val days = Dates.daysIn(Dates.thisMonth()); val today = Dates.today().dayOfMonth
-        fun day(k: Int) = "Spent by ${Dates.dayMonth(Dates.thisMonth(), k.coerceAtMost(today))}"
-        val c = d.wait(Until.findObject(By.desc("Running total")), 6000).visibleBounds; val cy = c.top + c.height() * .4f; fun x(k: Int) = c.left + c.width() * k.toFloat() / days
-        swipe(x(3), cy, x(9), cy, 400); sees(By.text(day(9)), "dragging on Pace picks the day"); swipe(x(20), cy, x(6), cy, 400); sees(By.text(day(6)), "both ways"); sees(By.desc("Running total"), "and the screen stays"); shot("pace")
-        if (mode == "small") { swipe(w * .5f, h * .3f, w * .5f, h * .7f, 300); Thread.sleep(800) }; val b = d.findObject(By.text("Account balance")).visibleBounds.exactCenterY(); swipe(w * .25f, b, w * .8f, b); at(2, "a swipe beside the chart moves on"); next(); at(3, "back to Reports"); sees(By.text(day(6)), "with the same chart and day"); tap("Months")
+        fun dayText(k: Int): String = "Spent by ${Dates.dayMonth(Dates.thisMonth(), k.coerceAtMost(today))}"
+        val c = d.wait(Until.findObject(By.desc("Running total")), 6000).visibleBounds; val cy = c.top + c.height() * .4f
+        fun x(k: Int) = c.left + c.width() * k.toFloat() / days
+        swipe(x(3), cy, x(9), cy, 400); sees(By.text(dayText(9)), "dragging on Pace picks the day"); swipe(x(20), cy, x(6), cy, 400); sees(By.text(dayText(6)), "both ways"); sees(By.desc("Running total"), "and the screen stays"); shot("pace")
+        if (mode == "small") { swipe(w * .5f, h * .3f, w * .5f, h * .7f, 300); Thread.sleep(800) }; val b = d.findObject(By.text("Account balance")).visibleBounds.exactCenterY(); swipe(w * .25f, b, w * .8f, b); at(2, "a swipe beside the chart moves on"); next(); at(3, "back to Reports"); sees(By.text(dayText(6)), "with the same chart and day"); tap("Months")
         // the bar
-        val spots = tabs.map { t -> d.findObject(By.text(t)).visibleBounds }; val by = spots[0].exactCenterY(); fun X(i: Float) = spots[0].exactCenterX() + (spots[3].exactCenterX() - spots[0].exactCenterX()) * i / 3
+        val spots = tabs.map { t -> d.findObject(By.text(t)).visibleBounds }; val by = spots[0].exactCenterY()
+        fun X(i: Float) = spots[0].exactCenterX() + (spots[3].exactCenterX() - spots[0].exactCenterX()) * i / 3
         tap("Home"); at(0, "tap Home from Reports"); press(X(0f), by); move(X(1.5f), by, 500); Thread.sleep(500); shot("bar-halfway"); move(X(2.1f), by, 200); Thread.sleep(300); lift(); at(2, "drag the pill to Budgets")
         press(X(0f), by); move(X(1f), by, 400); Thread.sleep(500); lift(); at(1, "started away from the pill: it comes to the finger"); swipe(X(1f), by, X(1.6f), by, 70); at(2, "a flick on the bar goes one further")
         swipe(X(2f), by, w - 3f, by, 250); at(3, "far past the end"); swipe(X(3f), by, w * .02f + 60, by, 500); at(0, "all the way back")
         for (i in listOf(3, 1, 2, 0)) { tap(tabs[i]); at(i, "tap") }
-        press(X(3f), by); lift(); Thread.sleep(90); press(X(1f), by); lift(); at(1, "two taps in a hurry"); press(X(3f), by); lift(); Thread.sleep(120); prev(); Thread.sleep(300); step("--  swiped while it was gliding: " + run { Thread.sleep(1200); ins.uiAutomation.clearCache(); lit() }); yes("and it comes to rest on one screen", marks.count { d.hasObject(it) } == 1)
+        press(X(3f), by); lift(); Thread.sleep(90); press(X(1f), by); lift(); at(1, "two taps in a hurry"); press(X(3f), by); lift(); Thread.sleep(120); prev(); Thread.sleep(1500); ins.uiAutomation.clearCache(); step("--  swiped while it was gliding: " + lit()); yes("and it comes to rest on one screen", marks.count { d.hasObject(it) } == 1)
         // back goes Home first
         tap("Budgets"); at(2, "Budgets"); d.pressBack(); at(0, "Back goes to Home first"); tap("Activity"); at(1, "Activity"); swipe(2f, mid.toFloat(), w * .5f, mid.toFloat(), 200); Thread.sleep(1200); ins.uiAutomation.clearCache(); step("--  a swipe from the very edge: " + lit())
-        if (!d.hasObject(marks[0])) { tap("Home") }; at(0, "Home")
+        if (!d.hasObject(marks[0])) tap("Home"); at(0, "Home")
         // other screens aren't sections
         tap(By.desc("Settings")); sees(By.desc("Back"), "Settings"); next(); Thread.sleep(700); sees(By.desc("Back"), "a swipe does nothing in Settings"); d.pressBack(); at(0, "back from Settings")
         tap("Budgets"); at(2, "Budgets"); on(By.text("Transport")) { it.click() }; sees(By.text("Transport budget"), "a budget opens"); prev(); Thread.sleep(700); sees(By.text("Transport budget"), "and isn't swiped away"); leave("Save"); at(2, "back to Budgets, not Home")
@@ -128,13 +130,15 @@ class SwipeTest {
         d.executeShellCommand("dumpsys gfxinfo com.jk.expensetracker reset"); act(); val g = d.executeShellCommand("dumpsys gfxinfo com.jk.expensetracker framestats"); File(files, "frames-$name.txt").writeText(g)
         step("TIME $name: " + g.lines().filter { l -> listOf("Total frames", "Janky frames:", "50th", "90th", "95th", "Slow UI").any { l.contains(it) } }.joinToString("; ") { it.trim() })
         // the app's own share of each frame: from the start of the frame until it is handed to the graphics chip
-        val own = ArrayList<Double>(); var head = emptyList<String>(); for (l in g.lines()) { if (l.startsWith("Flags,")) head = l.split(","); else if (head.isNotEmpty() && l.count { it == ',' } >= head.size - 1 && l.first().isDigit()) { val v = l.split(","); fun q(k: String) = v[head.indexOf(k)].toLong(); if (q("Flags") == 0L) own.add((q("SyncStart") - q("HandleInputStart")) / 1e6) } }
+        val own = ArrayList<Double>(); var head = emptyList<String>(); for (l in g.lines()) { if (l.startsWith("Flags,")) head = l.split(","); else if (head.isNotEmpty() && l.count { it == ',' } >= head.size - 1 && l.first().isDigit()) { val v = l.split(",")
+            fun q(k: String) = v[head.indexOf(k)].toLong(); if (q("Flags") == 0L) own.add((q("SyncStart") - q("HandleInputStart")) / 1e6) } }
         own.sort(); if (own.isNotEmpty()) step("TIME $name, the app's own work per frame: middle %.1f ms, 95%% under %.1f, longest %.1f, frames %d".format(own[own.size / 2], own[own.size * 95 / 100], own.last(), own.size))
     }
 
     /** For the recording. */
     @Test fun demo() {
-        open(); Thread.sleep(1500); val spots = tabs.map { t -> d.findObject(By.text(t)).visibleBounds }; val by = spots[0].exactCenterY(); fun X(i: Float) = spots[0].exactCenterX() + (spots[3].exactCenterX() - spots[0].exactCenterX()) * i / 3
+        open(); Thread.sleep(1500); val spots = tabs.map { t -> d.findObject(By.text(t)).visibleBounds }; val by = spots[0].exactCenterY()
+        fun X(i: Float) = spots[0].exactCenterX() + (spots[3].exactCenterX() - spots[0].exactCenterX()) * i / 3
         repeat(3) { next(350); Thread.sleep(900) }; repeat(3) { prev(350); Thread.sleep(900) }
         Thread.sleep(500); press(X(0f), by); Thread.sleep(100); move(X(3f), by, 1800); Thread.sleep(200); move(X(1f), by, 1200); Thread.sleep(200); lift(); Thread.sleep(1200); press(X(3f), by); lift(); Thread.sleep(1200); press(X(0f), by); lift(); Thread.sleep(1500)
     }

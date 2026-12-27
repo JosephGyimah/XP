@@ -67,7 +67,6 @@ jobs:
       - run: |
           mkdir -p got/charts got/dial got/swipe; python3 -m http.server 8123 >/dev/null 2>&1 &
           npm i --no-save --silent playwright-core@1.49.1
-          npx playwright-core install --with-deps webkit firefox > got/install.txt 2>&1 || tail -5 got/install.txt
           (node check/swipe.js 2>&1 | tee got/swipe-log.txt) & S=$!
           (node check/dial.js 2>&1 | tee got/dial-log.txt) & A=$!; (node check/web.js 2>&1 | tee got/log.txt) & B=$!; (node check/charts-web.js 2>&1 | tee got/charts-log.txt) & wait $S $A $B $!
       - if: always()
@@ -75,3 +74,18 @@ jobs:
           rm -rf node_modules
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan swipe-shots-web; git rm -rfq --cached . ; git add -f got; git commit -qm "Screens"; git push -f origin swipe-shots-web
+  others:
+    if: "!contains(github.event.head_commit.message, 'phone only')"
+    runs-on: ubuntu-22.04
+    strategy: { fail-fast: false, matrix: { kind: [webkit, firefox] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p got/swipe; python3 -m http.server 8123 >/dev/null 2>&1 &
+          npm i --no-save --silent playwright-core@1.49.1; npx playwright-core install --with-deps ${{ matrix.kind }} > /tmp/i.txt 2>&1 || tail -5 /tmp/i.txt
+          node check/swipe.js ${{ matrix.kind }} 2>&1 | tee got/log.txt
+      - if: always()
+        run: |
+          rm -rf node_modules
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan swipe-shots-${{ matrix.kind }}; git rm -rfq --cached . ; git add -f got; git commit -qm "Screens"; git push -f origin swipe-shots-${{ matrix.kind }}

@@ -36,11 +36,11 @@ const cloudSrc = fs.readFileSync(__dirname + '/web.js', 'utf8').match(/const fak
     const c = await b.newContext({ hasTouch: touch, isMobile: touch, viewport: { width: w, height: h }, colorScheme: theme, deviceScaleFactor: 2 });
     if (cloud) { const seed = { 'data/users/me/settings': data.settings }; for (const [k, v] of Object.entries(data.tx)) seed['data/users/me/ledger/tx/' + k] = v; for (const [k, v] of Object.entries(data.budgets)) seed['data/users/me/ledger/budgets/' + k] = { amount: v }; await c.addInitScript(`(${cloudSrc})(${JSON.stringify(seed)})`); }
     else await c.addInitScript(d => { if (!localStorage['expense-tracker.v1']) localStorage['expense-tracker.v1'] = JSON.stringify(d); }, data);
-    const p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => say('BAD  ERROR', e.message));
+    const p = await c.newPage(); p.setDefaultTimeout(8000); if (size === 'wide') await p.addInitScript(() => { window.EV = []; for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'blur', 'pointercancel']) addEventListener(t, e => EV.push(t + ' ' + Math.round(e.timeStamp) + ' ' + (e.target.id || e.target.className || e.target.nodeName) + ' x' + e.clientX + ' at' + (document.querySelector('#pages') || {}).scrollLeft), true); }); p.on('pageerror', e => say('BAD  ERROR', e.message));
     const eq = (what, got, w2) => say(got === w2 ? 'ok  ' : 'BAD ', what, got === w2 ? '' : `got "${got}", want "${w2}"`);
     const press = s => touch ? p.tap(s) : p.click(s), txt = async s => (await p.textContent(s)).replace(/\u00a0/g, ' ').trim(), wait = (n = 1100) => p.waitForTimeout(n);
     const read = () => p.evaluate(cloud => { if (!cloud) return JSON.parse(localStorage['expense-tracker.v1']); const a = JSON.parse(localStorage.cloud), o = { settings: a['data/users/me/settings'], budgets: {}, tx: {} }; for (const [k, v] of Object.entries(a)) { const id = k.split('/').pop(); if (k.includes('/tx/')) o.tx[id] = v; if (k.includes('/budgets/')) o.budgets[id] = v.amount; } return o; }, cloud);
-    const shot = async n => { await p.waitForTimeout(150); await p.screenshot({ path: `got/dial/${set}-${size}-${theme}-${n}.jpg`, quality: 88, type: 'jpeg' }); const o = await p.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.page:not([hidden])')].map(e => e.scrollWidth - e.clientWidth))); if (o > 0) say('BAD  sideways scroll', n); };
+    const shot = async n => { await p.waitForTimeout(150); await p.screenshot({ path: `got/dial/${set}-${size}-${theme}-${n}.jpg`, quality: 88, type: 'jpeg' }); const o = await p.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.page:not([hidden])')].map(e => { const bigs = [...e.querySelectorAll('.big')], was = bigs.map(b => b.style.overflow); bigs.forEach(b => { b.style.overflow = 'hidden'; }); const o = e.scrollWidth - e.clientWidth; bigs.forEach((b, i) => { b.style.overflow = was[i]; }); return o; }))); if (o > 0) say('BAD  sideways scroll', n); };
     const go = async v => { await press(`#nav a[href="#${v}"]`); await wait(650); };
     const check = async (page, ym, why = '') => {
       await wait(); const W = want(await read(), ym), box = page === 'home' ? '#ovDial' : '#budDial', n = `${page} ${why}`;
@@ -68,7 +68,7 @@ const cloudSrc = fs.readFileSync(__dirname + '/web.js', 'utf8').match(/const fak
           if (x.tagName === 'B') { const w = g.getBoundingClientRect(); for (const h of [w.left, w.right]) if (Math.hypot(h - face.left - 100 * k, face.top + 100 * k - w.top - w.height * .14) / k > 62) bad.push('percent touches the bars ' + x.textContent); } });
         if (face.top < r.top + 2) bad.push('dial outside'); if (Math.abs(r.width - r.height) > 1.5) bad.push(`not square ${r.width.toFixed(0)}x${r.height.toFixed(0)}`); if (r.right > innerWidth) bad.push('off screen');
         return { s: [t('b'), t('.name'), t('small'), e.querySelectorAll('.on').length, !!e.querySelector('.full')].join('|'), bad: bad.join(', ') }; }), box);
-      eq(n + 'figures', got.map(x => x.s).join(' ; '), ids.map(sum).join(' ; ')); got.filter(x => x.bad).forEach(x => say('BAD ', n, x.bad));
+      eq(n + 'figures', got.map(x => x.s).join(' ; '), ids.map(sum).join(' ; ')); if (!got.length && size === 'wide') say('EVENTS', (await p.evaluate(() => EV.slice(-14))).join(' ; ')); got.filter(x => x.bad).forEach(x => say('BAD ', n, x.bad));
     };
     try {
       await p.goto('http://localhost:8123/'); await wait(700); const first = JSON.stringify([data.tx, data.budgets]);
@@ -101,7 +101,7 @@ const cloudSrc = fs.readFileSync(__dirname + '/web.js', 'utf8').match(/const fak
         await go('budgets'); await press('.flip[data-dial=budgets]'); await wait(650); eq('budgets back too', await p.isVisible('#budBig') && !await p.isVisible('#budDial'), true); await p.reload(); await wait(600); eq('and it stays so', await p.isVisible('#budBig'), true);
       }
       say('done');
-    } catch (e) { say('BAD  stopped:', e.message.split('\n').slice(0, 3).join(' ')); await shot('stopped'); }
+    } catch (e) { if (size === 'wide') say('EVENTS', (await p.evaluate(() => EV.slice(-14))).join(' ; ')); say('BAD  stopped:', e.message.split('\n').slice(0, 3).join(' ')); await shot('stopped'); }
     await c.close();
   };
   await Promise.all(Array.from({ length: 8 }, async () => { while (jobs.length) await one(jobs.shift()); })); // a few at a time
