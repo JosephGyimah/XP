@@ -70,7 +70,8 @@ window.ET = window.ET || {};
       setTimeout(() => { held = false; }); // after the click that a drag ends with
       go(inside(Math.round(inside(finger + grab) + Math.min(.6, Math.max(-.6, speed * .16)))), false, Math.min(12, Math.max(-12, speed)));
     };
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => window.addEventListener(t, end));
+    ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, end));
+    bar.addEventListener('lostpointercapture', e => { if (e.target === bar) end(e); });
     bar.addEventListener('click', e => { if (held) { e.preventDefault(); e.stopPropagation(); } }, true);
     bar.addEventListener('dragstart', e => e.preventDefault());
 
