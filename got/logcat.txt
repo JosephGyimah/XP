@@ -1,0 +1,9 @@
+E/.apps.wellbeing( 1583): Failed to open APK '/data/app/~~t2lgn3J06k5knqrVtMupXA==/com.jk.expensetracker-fewMn-SoknDS-84zoq9S2w==/base.apk': I/O error
+E/.apps.wellbeing( 1583): Failed to open APK '/data/app/~~t2lgn3J06k5knqrVtMupXA==/com.jk.expensetracker-fewMn-SoknDS-84zoq9S2w==/base.apk': I/O error
+E/ResourcesManager( 1583): failed to add asset path '/data/app/~~t2lgn3J06k5knqrVtMupXA==/com.jk.expensetracker-fewMn-SoknDS-84zoq9S2w==/base.apk'
+E/ResourcesManager( 1583): java.io.IOException: Failed to load asset path /data/app/~~t2lgn3J06k5knqrVtMupXA==/com.jk.expensetracker-fewMn-SoknDS-84zoq9S2w==/base.apk
+E/FrameTracker( 4685): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
+E/FrameTracker( 4685): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.jk.expensetracker>
+E/FrameTracker( 4685): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
+E/FrameTracker( 4685): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
+E/FrameTracker( 4685): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
