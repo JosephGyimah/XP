@@ -88,7 +88,7 @@ class SwipeTest {
         swipe(row.exactCenterX(), row.exactCenterY(), w * .15f, row.exactCenterY()); at(2, "a swipe that starts on an entry changes the screen"); prev(); at0(1, "back"); ins.uiAutomation.clearCache()
         val again = d.findObjects(By.textContains("GH\u20B5")).map { it.text to it.visibleBounds.top }; yes("the list kept its place", again == seen, "$seen / $again")
         press(row.exactCenterX(), row.exactCenterY()); Thread.sleep(900); lift(); Thread.sleep(600); sees(By.text("Edit"), "press and hold still opens the options"); shot("hold"); d.pressBack(); Thread.sleep(700)
-        press(row.exactCenterX(), row.exactCenterY()); Thread.sleep(40); lift(); Thread.sleep(900); sees(By.text("Save"), "a tap opens the entry"); next(); Thread.sleep(800); sees(By.text("Save"), "an open entry isn't swiped away"); leave("Save"); at0(1, "back in the list")
+        press(row.exactCenterX(), row.exactCenterY()); Thread.sleep(40); lift(); Thread.sleep(900); sees(By.text("Save"), "a tap opens the entry"); next(); Thread.sleep(800); d.findObject(By.text("Save"))?.visibleBounds?.let { swipe(it.exactCenterX() + w * .15f, it.exactCenterY(), it.exactCenterX() - w * .2f, it.exactCenterY()) }; Thread.sleep(1200); ins.uiAutomation.clearCache(); sees(By.text("Save"), "an open entry isn't swiped away"); leave("Save"); at0(1, "back in the list")
         ins.uiAutomation.clearCache(); yes("still in its place", d.findObjects(By.textContains("GH\u20B5")).map { it.text to it.visibleBounds.top } == seen)
         repeat(4) { swipe(w * .5f, h * .35f, w * .5f, h * .75f, 120); Thread.sleep(500) }; at(1, "top of the list")
         // search waits for you, and lets go of the keyboard
@@ -114,7 +114,7 @@ class SwipeTest {
         if (!d.hasObject(marks[0])) tap("Home"); at(0, "Home")
         // other screens aren't sections
         tap(By.desc("Settings")); sees(By.desc("Back"), "Settings"); val rows = d.findObject(By.text("Currency")).visibleBounds; for (y in listOf(rows.exactCenterY(), d.findObject(By.text("Sync")).visibleBounds.exactCenterY())) { swipe(w * .8f, y, w * .25f, y); Thread.sleep(900) }; ins.uiAutomation.clearCache(); yes("a swipe does nothing in Settings", d.hasObject(By.desc("Back")) && d.findObject(By.text("Currency"))?.visibleBounds == rows && d.hasObject(By.text("Import and export"))); d.pressBack(); at(0, "back from Settings")
-        tap("Budgets"); at(2, "Budgets"); on(By.text("Transport")) { it.click() }; sees(By.text("Transport budget"), "a budget opens"); prev(); Thread.sleep(700); sees(By.text("Transport budget"), "and isn't swiped away"); leave("Save"); at(2, "back to Budgets, not Home")
+        tap("Budgets"); at(2, "Budgets"); on(By.text("Transport")) { it.click() }; sees(By.text("Transport budget"), "a budget opens"); prev(); Thread.sleep(700); d.findObject(By.text("Save"))?.visibleBounds?.let { swipe(it.exactCenterX() - w * .15f, it.exactCenterY(), it.exactCenterX() + w * .2f, it.exactCenterY()) }; Thread.sleep(1200); ins.uiAutomation.clearCache(); sees(By.text("Transport budget"), "and isn't swiped away"); leave("Save"); at(2, "back to Budgets, not Home")
         // the month and turning the phone
         if (mode == "light") { d.setOrientationLeft(); Thread.sleep(3000); ins.uiAutomation.clearCache(); step("--  turned: " + lit()); shot("turned"); yes("turned: still Budgets", lit() == listOf("Budgets")); d.setOrientationNatural(); Thread.sleep(3000); at(2, "turned back") }
         // how evenly it moves
