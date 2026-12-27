@@ -55,6 +55,7 @@ class InsightsTest {
     @Test fun dialIsNeverFullWhileSomethingIsLeft() {
         fun d(spent: Long, budget: Long) = Insights.used(spent, budget).let { "${it.text} ${it.bars} ${it.left}" }
         assertEquals("0% 0 1000", d(0, 1000))
+        assertFalse(Insights.used(2000, 0).over)
         assertEquals("<1% 1 99999", d(1, 100000))
         assertEquals("35% 8 650", d(350, 1000))
         assertEquals("76% 16 240", d(760, 1000))
