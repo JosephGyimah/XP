@@ -77,12 +77,12 @@ interface TxDao {
     )
     suspend fun spentIn(categoryId: String, month: String, exceptId: Long): Long
 
-    /** Money in minus money out for entries after a moment: later days, or the same [day] but added after [at]. "" means all. */
+    /** Money in minus money out for entries after a moment: later days, or the same [day] but added after [at]. "" means all. Stops at [today]. */
     @Query(
         "SELECT COALESCE(SUM(CASE type WHEN 'income' THEN amountMinor ELSE -amountMinor END), 0) FROM transactions " +
-            "WHERE status = 'confirmed' AND (date > :day OR (date = :day AND createdAt > :at))"
+            "WHERE status = 'confirmed' AND date <= :today AND (date > :day OR (date = :day AND createdAt > :at))"
     )
-    fun observeNetAfter(day: String, at: Long): Flow<Long>
+    fun observeNetAfter(day: String, at: Long, today: String): Flow<Long>
 
     @Query("DELETE FROM transactions WHERE uid = :uid")
     suspend fun deleteByUid(uid: String)
