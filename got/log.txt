@@ -1,0 +1,67 @@
+firefox phone light ok   opens: on overview 
+firefox phone light ok   the next screens are drawn already 
+firefox phone light ok   click Reports: on reports 
+firefox phone light ok   click Home: on overview 
+firefox phone light ok   tap Home from Reports: on overview 
+firefox phone light ok   the pill follows the finger on the bar 
+firefox phone light ok   and the screens follow the pill 
+firefox phone light ok   let go near Budgets: on budgets 
+firefox phone light ok   started away from the pill: it comes to the finger 
+firefox phone light ok   and stops there: on activity 
+firefox phone light ok   a flick on the bar goes one further: on budgets 
+firefox phone light ok   far past the end: on reports 
+firefox phone light ok   all the way back: on overview 
+firefox phone light ok   tap: on reports 
+firefox phone light ok   tap: on activity 
+firefox phone light ok   tap: on budgets 
+firefox phone light ok   tap: on overview 
+firefox phone light ok   two taps in a hurry: on activity 
+firefox phone light ok   the back button: on reports 
+firefox phone light ok   and forward: on activity 
+firefox phone light ok   the month is the same on every screen 
+firefox phone light ok   Home: on overview 
+firefox phone light ok   Settings opens on its own 
+firefox phone light ok   back: on overview 
+firefox phone light ok   Budgets: on budgets 
+firefox phone light ok   opens again where it was, without gliding 
+firefox phone light ok   reloaded: on budgets 
+firefox phone light ok   turned: on budgets 
+firefox phone light ok   turned back: on budgets 
+firefox phone light ok   with less motion a tap goes straight there 
+firefox phone light ok   no sideways overflow in any screen 
+firefox phone light ok   entries and budgets untouched 
+firefox phone light done
+firefox wide light ok   opens: on overview 
+firefox wide light ok   the next screens are drawn already 
+firefox wide light ok   click Reports: on reports 
+firefox wide light ok   click Home: on overview 
+firefox wide light ok   tap Home from Reports: on overview 
+firefox wide light ok   the pill follows the finger on the bar 
+firefox wide light ok   and the screens follow the pill 
+firefox wide light ok   let go near Budgets: on budgets 
+firefox wide light ok   started away from the pill: it comes to the finger 
+firefox wide light ok   and stops there: on activity 
+firefox wide light ok   a flick on the bar goes one further: on budgets 
+firefox wide light ok   far past the end: on reports 
+firefox wide light ok   all the way back: on overview 
+firefox wide light ok   tap: on reports 
+firefox wide light ok   tap: on activity 
+firefox wide light ok   tap: on budgets 
+firefox wide light ok   tap: on overview 
+firefox wide light ok   two taps in a hurry: on activity 
+firefox wide light ok   the back button: on reports 
+firefox wide light ok   and forward: on activity 
+firefox wide light ok   the month is the same on every screen 
+firefox wide light ok   Home: on overview 
+firefox wide light ok   Settings opens on its own 
+firefox wide light ok   back: on overview 
+firefox wide light ok   Budgets: on budgets 
+firefox wide light ok   opens again where it was, without gliding 
+firefox wide light ok   reloaded: on budgets 
+firefox wide light ok   turned: on budgets 
+firefox wide light ok   turned back: on budgets 
+firefox wide light ok   with less motion a tap goes straight there 
+firefox wide light ok   no sideways overflow in any screen 
+firefox wide light ok   entries and budgets untouched 
+firefox wide light done
+ALL DONE
