@@ -19,9 +19,10 @@ window.ET = window.ET || {};
   };
 
   /** Everything left: [set] is what the user said they had ({ amount, day, at }), and only entries after that moment move it.
-   *  Older ones were already in the amount they typed. With nothing set it is all money in minus all money out. */
-  ET.balance = (list, set) => {
-    const after = t => !set || t.date > set.day || (t.date === set.day && t.created > set.at);
+   *  Older ones were already in the amount they typed. With nothing set it is all money in minus all money out.
+   *  An entry dated later than [today] waits for its day. */
+  ET.balance = (list, set, today) => {
+    const after = t => t.date <= today && (!set || t.date > set.day || (t.date === set.day && t.created > set.at));
     return round2(list.filter(after).reduce((a, t) => a + (t.type === 'income' ? t.amount : -t.amount), set ? set.amount : 0));
   };
 

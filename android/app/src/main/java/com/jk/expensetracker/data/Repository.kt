@@ -21,10 +21,12 @@ class Repository(private val db: AppDatabase, val prefs: Prefs, val sync: CloudS
     /**
      * Everything left. Starts from what the user said they had, and only entries after that moment move it: older ones were
      * already in the amount they typed. With nothing set it is all money in minus all money out.
+     * An entry dated later than today waits for its day.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     val balance: Flow<Long> = prefs.balance.flatMapLatest { b ->
-        if (b.minor == null) db.txs().observeNetAfter("", 0) else db.txs().observeNetAfter(b.day, b.at).map { b.minor + it }
+        val today = Dates.today().toString()
+        if (b.minor == null) db.txs().observeNetAfter("", 0, today) else db.txs().observeNetAfter(b.day, b.at, today).map { b.minor + it }
     }
 
     /** Called when a text shows a subscription we hadn't seen. Set by ExpenseApp to post a notification. */

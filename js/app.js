@@ -305,7 +305,7 @@
       if (S.route === 'reports') renderBalance();
     });
   };
-  const balanceNow = () => ET.balance(B.tx, S.settings.balance);
+  const balanceNow = () => ET.balance(B.tx, S.settings.balance, today());
   const renderBalance = () => {
     syncBalance();
     const v = balanceNow();
