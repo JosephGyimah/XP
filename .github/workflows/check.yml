@@ -122,7 +122,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p got; python3 -m http.server 8123 >/dev/null 2>&1 &
-          npm i --no-save --silent playwright-core@1.49.1; node check/loss2.js 2>&1 | tee got/log.txt
+          npm i --no-save --silent playwright-core@1.49.1; for v in plain bare nocontain nostop nosnap noblur layers nofixed; do timeout 150 node check/loss3.js $v > /tmp/$v.txt 2>&1 & [ $v = nostop ] && wait $(jobs -p | tail -3); done; wait $(jobs -p | tail -4); cat /tmp/*.txt | tee got/log.txt
           rm -rf node_modules
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan swipe-shots-loss; git rm -rfq --cached . ; git add -f got; git commit -qm "Log"; git push -f origin swipe-shots-loss
