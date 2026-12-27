@@ -1,0 +1,35 @@
+chrome wide light ok   opens: on overview 
+chrome wide light ok   the next screens are drawn already 
+chrome wide light ok   click Reports: on reports 
+chrome wide light ok   click Home: on overview 
+chrome wide light ok   tap Home from Reports: on overview 
+chrome wide light ok   the pill follows the finger on the bar 
+chrome wide light ok   and the screens follow the pill 
+chrome wide light ok   let go near Budgets: on budgets 
+chrome wide light ok   started away from the pill: it comes to the finger 
+chrome wide light ok   and stops there: on activity 
+chrome wide light ok   a flick on the bar goes one further: on budgets 
+chrome wide light ok   far past the end: on reports 
+chrome wide light ok   all the way back: on overview 
+chrome wide light ok   tap: on reports 
+chrome wide light ok   tap: on activity 
+chrome wide light ok   tap: on budgets 
+chrome wide light ok   tap: on overview 
+chrome wide light ok   two taps in a hurry: on activity 
+chrome wide light ok   the back button: on reports 
+chrome wide light ok   and forward: on activity 
+chrome wide light ok   from the keyboard: on budgets 
+chrome wide light ok   the month is the same on every screen 
+chrome wide light ok   Home: on overview 
+chrome wide light ok   Settings opens on its own 
+chrome wide light ok   back: on overview 
+chrome wide light ok   Budgets: on budgets 
+chrome wide light ok   opens again where it was, without gliding 
+chrome wide light ok   reloaded: on budgets 
+chrome wide light ok   turned: on budgets 
+chrome wide light ok   turned back: on budgets 
+chrome wide light ok   with less motion a tap goes straight there 
+chrome wide light ok   no sideways overflow in any screen 
+chrome wide light ok   entries and budgets untouched 
+chrome wide light done
+ALL DONE
