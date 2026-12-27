@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Expense tracker</title>
-<meta name="claude:search" content="A personal expense tracker and budgeting app that keeps each screen minimal. Home shows what you spent this month and what is left. Log money in and out with a category, date and note, set a monthly budget for each category and see what is left after every expense, press and hold an entry to edit or delete it, and switch between four simple charts: months compared, where the money went by category, a calendar of spending days, and your pace against last month and your budget. Reports also shows your account balance: how much money you have left overall. With a CSV download. Liquid glass look: see-through cards over soft orange and blue light, with a floating glass tab bar, like a money manager or budget planner app.">
+<meta name="claude:search" content="A personal expense tracker and budgeting app that keeps each screen minimal. Home shows what you spent this month and what is left. Log money in and out with a category, date and note, set a monthly budget for each category and see what is left after every expense, switch Home and Budgets to a half circle dial of the budget used, press and hold an entry to edit or delete it, and switch between four simple charts: months compared, where the money went by category, a calendar of spending days, and your pace against last month and your budget. Reports also shows your account balance: how much money you have left overall. With a CSV download. Liquid glass look: see-through cards over soft orange and blue light, with a floating glass tab bar, like a money manager or budget planner app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
@@ -27,10 +27,14 @@
 <main>
   <section id="v-overview" class="view band">
     <div class="glass box">
-      <p class="lbl">Spent</p>
-      <p class="big" id="spentBig">&mdash;</p>
-      <div id="scale" class="track" hidden><div class="fill"></div></div>
-      <p class="left" id="left"></p>
+      <button type="button" class="flip" data-dial="home" hidden></button>
+      <p class="lbl">Spent<b id="ovSpent"></b></p>
+      <div id="ovSum">
+        <p class="big" id="spentBig">&mdash;</p>
+        <div id="scale" class="track" hidden><div class="fill"></div></div>
+        <p class="left" id="left"></p>
+      </div>
+      <div class="dial" id="ovDial" hidden></div>
     </div>
     <a href="#budgets" class="glass box link">
       <span class="lrow"><b>Budgets</b><span id="budHint"></span><i data-icon="right"></i></span>
@@ -79,7 +83,13 @@
   </section>
 
   <section id="v-budgets" class="view band" hidden>
-    <div class="glass box" id="budTop" hidden></div>
+    <div class="glass box" id="budTop" hidden>
+      <button type="button" class="flip" data-dial="budgets"></button>
+      <p class="lbl" id="budOf"></p>
+      <p class="big" id="budBig"></p>
+      <div class="dial" id="budDial" hidden></div>
+      <p class="sub" id="budDay"></p>
+    </div>
     <div class="glass box" id="budList"></div>
     <button type="button" id="budMore" class="quiet"></button>
   </section>

@@ -29,6 +29,8 @@ object XpIcons {
     val Add = icon("add", "M12 5v14M5 12h14")
     val Close = icon("close", "M6 6l12 12M18 6L6 18")
     val Back = icon("back", "M20 12H4.5M11 5.5L4.5 12l6.5 6.5")
+    val Dial = icon("dial", "M3.5 17a8.5 8.5 0 0 1 17 0M12 17l3.8 -4.6")
+    val Bar = icon("bar", "M7 8.5h10a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 1 0 -7zM7.5 12h4.5")
     val Right = icon("right", "M9.5 6l6 6l-6 6")
     val Down = icon("down", "M6 9.5l6 6l6 -6")
     val Search = icon("search", "M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M20.5 20.5L16 16")

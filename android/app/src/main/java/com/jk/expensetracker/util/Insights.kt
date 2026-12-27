@@ -5,7 +5,7 @@ import com.jk.expensetracker.data.TxType
 import kotlin.math.ceil
 import kotlin.math.pow
 
-/** The sums behind the charts in Reports. No drawing here. The web version has the same ones in js/insights.js. */
+/** The sums behind the dial and the charts in Reports. No drawing here. The web version has the same ones in js/insights.js. */
 object Insights {
     private fun Tx.day() = date.takeLast(2).toInt()
     private fun out(txs: List<Tx>, month: String) = txs.filter { it.type == TxType.EXPENSE && it.month == month }
@@ -25,6 +25,21 @@ object Insights {
     fun percent(value: Long, all: Long): String {
         val p = if (all > 0) value * 100.0 / all else 0.0
         return if (p > 0 && p < 1) "<1%" else "${Math.round(p)}%"
+    }
+
+    /** How many bars the dial has. */
+    const val DIAL = 21
+
+    /** The dial: how much of the budget is used. [bars] of them are filled, [turn] is where the pointer stands, 0 to 1. */
+    data class Used(val text: String, val bars: Int, val turn: Float, val left: Long) { val over get() = left < 0 }
+
+    /** Never says 100% while some is left, and never 100% or less once it's over. */
+    fun used(spent: Long, budget: Long): Used {
+        if (spent <= 0 || budget <= 0) return Used("0%", 0, 0f, budget - spent)
+        val p = spent * 100.0 / budget
+        val n = when { spent > budget -> maxOf(101L, Math.round(p)); spent == budget -> 100L; else -> minOf(99L, Math.round(p)) }
+        val text = when { n > 999 -> ">999%"; p < 1 -> "<1%"; else -> "$n%" }
+        return Used(text, (spent * (DIAL - 1) / budget + 1).coerceAtMost(DIAL.toLong()).toInt(), (p / 100).coerceAtMost(1.0).toFloat(), budget - spent)
     }
 
     /** Money out on each day, first of the month at index 0. */

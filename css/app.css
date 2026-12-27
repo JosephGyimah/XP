@@ -15,6 +15,7 @@
   --rim:light-dark(#fff,rgba(255,255,255,.42));
   --rim2:light-dark(rgba(255,255,255,.45),rgba(255,255,255,.08));
   --well:light-dark(rgba(12,13,15,.06),rgba(255,255,255,.09));
+  --dim:light-dark(rgba(12,13,15,.1),rgba(255,255,255,.14));
   --thumb:light-dark(rgba(255,255,255,.86),rgba(255,255,255,.18));
   --float:light-dark(rgba(255,255,255,.44),rgba(21,23,27,.52));
   --solid:light-dark(#f6f6f8,#1e2024);
@@ -111,6 +112,21 @@ nav a[aria-current=page]{color:var(--accInk);font-weight:700}
 .fill{position:absolute;left:0;top:0;bottom:0;min-width:19px;border-radius:19px 14px 14px 19px/19px;background:linear-gradient(#ff7a33,#e24500);overflow:hidden}
 .fill::after{content:"";position:absolute;left:12px;right:8px;top:12%;height:34%;border-radius:20px;background:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.06))}
 .fill.over{background:linear-gradient(#ff5a2b,#c23000);border-radius:19px}
+
+/* the dial: another way to see the budget, and the button in the card's corner that switches to it */
+.flip{position:absolute;z-index:1;top:7px;right:8px;width:46px;padding:0;display:grid;place-items:center;background:none;box-shadow:none;color:var(--mute)}
+.lbl b{margin-left:7px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.lbl b:empty{display:none}
+.dial{position:relative;width:min(100%,330px);margin:20px auto 0;container-type:inline-size}
+.dial svg{display:block;width:100%;overflow:visible}
+.dial .tick{fill:var(--dim)}.dial .on{fill:var(--acc)}
+.dial .arc{fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round}
+.dial .hand{fill:var(--ink);transform-origin:100px 100px}
+.dial p{position:absolute;inset:auto 0 0;text-align:center;line-height:1.2;font-variant-numeric:tabular-nums}
+.dial b{display:block;font-size:16cqw;line-height:1.05;font-weight:700;letter-spacing:-.04em}
+.dial span{font-size:clamp(12.5px,4.7cqw,15px);font-weight:500;color:var(--mute);white-space:nowrap}
+.dial.full b,.dial.full span{color:var(--accInk)}
+.dial+.sub:not([hidden]){margin-top:14px;text-align:center}
 
 /* rows that open something */
 .link{display:block;color:inherit;text-decoration:none;padding-block:10px}
@@ -272,5 +288,6 @@ th{font-size:14px;color:var(--mute);font-weight:500}
 .toast{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(94px + env(safe-area-inset-bottom,0px));background:rgba(32,34,38,.94);color:#fff;border-radius:25px;padding:5px 6px 5px 18px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 32px);box-shadow:0 8px 28px rgba(0,0,0,.28)}
 .toast span{padding:8px 12px 8px 0}
 .toast button{background:transparent;box-shadow:none;color:#ff8a55;min-height:42px}
-@media(prefers-reduced-motion:no-preference){.fill,.cbar i{transition:width .5s cubic-bezier(.3,1.2,.4,1)}}
+@media(prefers-reduced-motion:no-preference){.fill,.cbar i{transition:width .5s cubic-bezier(.3,1.2,.4,1)}
+  .dial .tick{transition:fill .25s calc(var(--i)*18ms),opacity .25s calc(var(--i)*18ms)}.dial .hand{transition:transform .6s cubic-bezier(.3,1.1,.4,1)}}
 @media(prefers-reduced-transparency:reduce){.glass,.fig{background:var(--solid)}.dock nav{background:var(--solid);backdrop-filter:none!important}}

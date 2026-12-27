@@ -52,5 +52,18 @@ class InsightsTest {
         assertEquals(listOf(28L, 0L), listOf(feb.end.toLong(), feb.beforeAt(28)))
     }
 
+    @Test fun dialIsNeverFullWhileSomethingIsLeft() {
+        fun d(spent: Long, budget: Long) = Insights.used(spent, budget).let { "${it.text} ${it.bars} ${it.left}" }
+        assertEquals("0% 0 1000", d(0, 1000))
+        assertEquals("<1% 1 99999", d(1, 100000))
+        assertEquals("35% 8 650", d(350, 1000))
+        assertEquals("76% 16 240", d(760, 1000))
+        assertEquals("99% 20 1", d(99999, 100000))
+        assertEquals("100% 21 0", d(1000, 1000))
+        assertEquals("101% 21 -1", d(100001, 100000))
+        assertEquals(">999% 21 -99000", d(100000, 1000))
+        assertEquals(1f, Insights.used(5000, 1000).turn, 0f)
+    }
+
     @Test fun levels() = assertEquals(listOf(0, 1, 1, 2, 4), listOf(0L, 1, 4, 30, 100).map { Insights.level(it, 100) })
 }

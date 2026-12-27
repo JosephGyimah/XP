@@ -10,15 +10,19 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,6 +39,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -45,11 +50,14 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.selected
@@ -61,13 +69,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import com.jk.expensetracker.data.Category
 import com.jk.expensetracker.ui.glass.LocalGlass
 import com.jk.expensetracker.ui.theme.Orange
 import com.jk.expensetracker.ui.theme.OrangeDeep
 import com.jk.expensetracker.ui.theme.OrangeLight
+import com.jk.expensetracker.ui.theme.warnColor
 import com.jk.expensetracker.util.Insights
+import com.jk.expensetracker.util.Money
+import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 private fun share(value: Long, max: Long): Float = if (max <= 0) 0f else (value.toFloat() / max).coerceIn(0f, 1f)
@@ -134,6 +147,61 @@ fun LiquidTube(value: Long, max: Long, modifier: Modifier = Modifier) {
             Brush.verticalGradient(listOf(g.rimDim, g.rimBright)), Offset(w / 2, w / 2), Size(size.width - w, size.height - w),
             CornerRadius(r), style = Stroke(w),
         )
+    }
+}
+
+/**
+ * The other way to see the budget: 21 bars in a half circle that fill as the money goes, with the percentage used in the middle.
+ * Sizes are in 200ths of the width, the same drawing as the web version.
+ */
+@Composable
+fun BudgetDial(spent: Long, budget: Long, currency: String, modifier: Modifier = Modifier) {
+    val u = Insights.used(spent, budget)
+    val turn = rising(u.turn)
+    val bars = if (abs(turn - u.turn) < 0.002f) u.bars else if (turn <= 0f) 0 else (turn * (Insights.DIAL - 1)).toInt() + 1
+    val ink = MaterialTheme.colorScheme.onSurface
+    val dim = ink.copy(alpha = if (LocalGlass.current.dark) 0.14f else 0.10f)
+    val amount = (if (abs(u.left) < 1_000_000) Money.format(abs(u.left), currency) else Money.whole(abs(u.left), currency)) + if (u.over) " over" else " left"
+    BoxWithConstraints(
+        modifier.widthIn(max = 330.dp).fillMaxWidth().aspectRatio(200f / 106f)
+            .clearAndSetSemantics { contentDescription = "${u.text} of the budget used, $amount" },
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val s = size.width / 200f
+            val centre = Offset(100f * s, 100f * s)
+            val r = 61f * s
+            val arc = Path().apply {
+                moveTo(centre.x - r, centre.y + 4f * s)
+                arcTo(Rect(centre, r), 180f, 180f, false)
+                lineTo(centre.x + r, centre.y + 4f * s)
+            }
+            drawPath(arc, dim, style = Stroke(1.6f * s, cap = StrokeCap.Round))
+            // One bar lying on the left, a little wider at the outside. The others are the same one, turned.
+            val bar = Path().apply {
+                moveTo(28f * s, 97.1f * s)
+                arcTo(Rect(Offset(28f * s, centre.y), 2.9f * s), -90f, 180f, false)
+                lineTo(7f * s, 104.2f * s)
+                arcTo(Rect(Offset(7f * s, centre.y), 4.2f * s), 90f, 180f, false)
+                close()
+            }
+            repeat(Insights.DIAL) { i ->
+                val color = if (i >= bars) dim else if (u.over) Orange else Orange.copy(alpha = 1f - 0.62f * i / max(u.bars - 1, 8))
+                rotate(i * 180f / (Insights.DIAL - 1), centre) { drawPath(bar, color) }
+            }
+            rotate(turn * 180f, centre) {
+                drawPath(Path().apply { moveTo(33.4f * s, centre.y); lineTo(37.8f * s, 96.9f * s); lineTo(37.8f * s, 103.1f * s); close() }, ink)
+            }
+        }
+        // Sized by the dial and not by the phone's text size, so it always fits inside it.
+        val big = with(LocalDensity.current) { (maxWidth * 0.16f).toSp() }
+        val small = with(LocalDensity.current) { (maxWidth * 0.047f).coerceIn(12.5.dp, 15.dp).toSp() }
+        Column(Modifier.align(Alignment.BottomCenter), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(u.text, style = MaterialTheme.typography.displayMedium.copy(fontSize = big, lineHeight = big), color = if (u.over) warnColor() else ink, maxLines = 1)
+            Text(
+                amount, style = MaterialTheme.typography.bodyMedium.copy(fontSize = small, lineHeight = small * 1.25f), fontWeight = FontWeight.Medium,
+                color = if (u.over) warnColor() else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+            )
+        }
     }
 }
 

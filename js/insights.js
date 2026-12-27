@@ -1,4 +1,4 @@
-/* The sums behind the charts in Reports. No drawing here. The Android app has the same ones in util/Insights.kt.
+/* The sums behind the dial and the charts in Reports. No drawing here. The Android app has the same ones in util/Insights.kt.
  * A list is entries: { type, amount, cat, date: 'yyyy-mm-dd', month: 'yyyy-mm' }.
  */
 window.ET = window.ET || {};
@@ -16,6 +16,19 @@ window.ET = window.ET || {};
     out(list, ym).forEach(t => add(by, known(t.cat) ? t.cat : '', t.amount));
     const parts = Object.entries(by).map(([id, v]) => ({ id, v })).sort((a, b) => b.v - a.v);
     return { total: round2(parts.reduce((s, p) => s + p.v, 0)), parts };
+  };
+
+  /** The dial: how much of the budget is used. [bars] of its 21 are filled, [turn] is where the pointer stands, 0 to 1.
+   *  It never says 100% while some is left, and never 100% or less once it's over. */
+  ET.DIAL = 21;
+  ET.used = (spent, budget) => {
+    const s = Math.round(spent * 100), b = Math.round(budget * 100), p = b > 0 ? (s / b) * 100 : 0, over = b > 0 && s > b;
+    const n = over ? Math.max(101, Math.round(p)) : s === b ? 100 : Math.min(99, Math.round(p));
+    return {
+      over, left: (b - s) / 100, turn: Math.min(1, p / 100),
+      bars: s <= 0 || b <= 0 ? 0 : Math.min(ET.DIAL, Math.floor((s * (ET.DIAL - 1)) / b) + 1),
+      text: s <= 0 || b <= 0 ? '0%' : n > 999 ? '>999%' : p < 1 ? '<1%' : n + '%'
+    };
   };
 
   /** Everything left: [set] is what the user said they had ({ amount, day, at }), and only entries after that moment move it.

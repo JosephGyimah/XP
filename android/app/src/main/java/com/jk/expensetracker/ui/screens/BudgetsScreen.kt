@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,7 +23,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jk.expensetracker.data.Category
 import com.jk.expensetracker.data.TxType
 import com.jk.expensetracker.ui.AppViewModel
+import com.jk.expensetracker.ui.components.BudgetDial
 import com.jk.expensetracker.ui.components.CategoryTile
+import com.jk.expensetracker.ui.components.DialButton
+import com.jk.expensetracker.ui.components.DialLabel
 import com.jk.expensetracker.ui.components.Hint
 import com.jk.expensetracker.ui.components.HoldOption
 import com.jk.expensetracker.ui.components.HoldRow
@@ -45,6 +49,7 @@ fun BudgetsScreen(vm: AppViewModel, onOpen: (Category) -> Unit) {
     val txs by vm.monthTx.collectAsStateWithLifecycle()
     val cats by vm.categories.collectAsStateWithLifecycle()
     val cur by vm.currency.collectAsStateWithLifecycle()
+    val dial = "budgets" in vm.dial.collectAsStateWithLifecycle().value
     var all by rememberSaveable { mutableStateOf(false) }
 
     val expenseCats = cats.filter { it.kind == TxType.EXPENSE }
@@ -58,17 +63,21 @@ fun BudgetsScreen(vm: AppViewModel, onOpen: (Category) -> Unit) {
     Page {
         MonthTitle(month, vm::setMonth)
 
-        if (total > 0) SectionCard {
-            Text(
+        if (total > 0) SectionCard(corner = { DialButton(dial) { vm.setDial("budgets", it) } }) {
+            if (dial) {
+                DialLabel("Budget", Money.whole(total, cur))
+                Spacer(Modifier.height(18.dp))
+                BudgetDial(total - left, total, cur, Modifier.align(Alignment.CenterHorizontally))
+            } else Text(
                 if (left >= 0) "Left of ${Money.whole(total, cur)}" else "Over ${Money.whole(total, cur)} by",
                 style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(
+            if (!dial) Text(
                 Money.format(abs(left), cur), style = MaterialTheme.typography.displaySmall, maxLines = 1,
                 color = if (left >= 0) MaterialTheme.colorScheme.onSurface else warnColor(),
             )
             if (month == Dates.thisMonth() && left > 0) {
-                Hint("${Money.format(left / (Dates.daysIn(month) - Dates.today().dayOfMonth + 1), cur)} a day until the month ends")
+                Hint("${Money.format(left / (Dates.daysIn(month) - Dates.today().dayOfMonth + 1), cur)} a day until the month ends", if (dial) Modifier.padding(top = 14.dp).align(Alignment.CenterHorizontally) else Modifier)
             }
         }
 

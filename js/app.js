@@ -30,7 +30,7 @@
     ['allowance', 'Allowance', 'income'], ['work', 'Work & gigs', 'income'], ['gifts', 'Gifts', 'income'], ['otherin', 'Other income', 'income']
   ].map(([id, name, kind], i) => ({ id, name, kind, color: PALETTE[i % PALETTE.length] }));
   const VIEWS = ['overview', 'activity', 'reports', 'budgets', 'settings'];
-  const defaults = () => ({ currency: 'GHS', cats: DEFAULT_CATS.map(c => ({ ...c })), v: 1 });
+  const defaults = () => ({ currency: 'GHS', cats: DEFAULT_CATS.map(c => ({ ...c })), v: 1, dial: { home: false, budgets: false } });
 
   /* ---------- state ---------- */
   const S = {
@@ -57,6 +57,7 @@
     const b = s.balance, ok = b && typeof b.amount === 'number' && isFinite(b.amount) && isDay(b.day);
     return {
       currency: CURRENCIES.some(c => c[0] === s.currency) ? s.currency : 'GHS', cats: cats.length ? cats : defaults().cats, v: 1,
+      dial: { home: !!(s.dial && s.dial.home), budgets: !!(s.dial && s.dial.budgets) },
       ...(ok ? { balance: { amount: round2(b.amount), day: b.day, at: Number(b.at) || 0 } } : {})
     };
   };
@@ -160,10 +161,43 @@
   const dayTitle = d => d === today() ? 'Today' : d === ymd(new Date(Date.now() - 864e5)) ? 'Yesterday' : dayLabel(d);
   const bar = (part, full, color, over) => `<div class="cbar"><i style="width:${Math.min(100, (part / full) * 100)}%;background:${over ? 'var(--acc)' : color}"></i></div>`;
 
+  // The dial, another way to see the budget on Home and Budgets: 21 bars in a half circle, filled as the money goes.
+  const C100 = 'transform-origin:100px 100px;transform:rotate(';
+  const drawDial = (box, spent, budget, ready) => {
+    const D = ready ? ET.used(spent, budget) : ET.used(0, 0);
+    if (!box.firstChild) {
+      box.setAttribute('role', 'img');
+      box.innerHTML = '<svg viewBox="0 0 200 106" aria-hidden="true"><path class="arc" d="M39 104V100a61 61 0 0 1 122 0V104"/>' +
+        Array.from({ length: ET.DIAL }, (_, i) => `<path class="tick" style="${C100}${(i * 180) / (ET.DIAL - 1)}deg);--i:${i}" d="M28 97.1a2.9 2.9 0 0 1 0 5.8L7 104.2a4.2 4.2 0 0 1 0-8.4z"/>`).join('') +
+        '<path class="hand" d="M33.4 100l4.4-3.1v6.2z"/></svg><p><b></b><span></span></p>';
+    }
+    box.classList.toggle('full', D.over);
+    box.querySelectorAll('.tick').forEach((t, i) => {
+      t.classList.toggle('on', i < D.bars);
+      t.style.opacity = i < D.bars && !D.over ? 1 - (.62 * i) / Math.max(D.bars - 1, 8) : 1;
+    });
+    box.querySelector('.hand').style.transform = `rotate(${D.turn * 180}deg)`;
+    const amount = (Math.abs(D.left) < 1e4 ? money : whole)(D.left);
+    box.querySelector('b').textContent = ready ? D.text : '—';
+    box.querySelector('span').textContent = ready ? amount + (D.over ? ' over' : ' left') : '\u00a0';
+    box.setAttribute('aria-label', ready ? `${D.text} of the budget used, ${amount} ${D.over ? 'over' : 'left'}` : 'Loading');
+  };
+  // The button on the card shows the view you'd switch to.
+  const flipBtn = (page, on) => {
+    const b = $(`.flip[data-dial=${page}]`), to = on ? 'bar' : 'dial';
+    if (b.dataset.to === to) return;
+    b.dataset.to = to; b.innerHTML = ET.icon(to); b.setAttribute('aria-label', on ? 'Show the amount' : 'Show the dial');
+  };
+
   // Home: how much is gone, how much is left, and the three biggest categories.
   const renderOverview = () => {
     const T = totals();
     const left = T.budget - T.spent;
+    const dial = S.settings.dial.home && T.budget > 0;
+    flipBtn('home', dial); $('.flip[data-dial=home]').hidden = !T.budget;
+    $('#ovSum').hidden = dial; $('#ovDial').hidden = !dial;
+    $('#ovSpent').textContent = dial ? (S.ready.m ? money(T.spent) : '—') : '';
+    if (dial) drawDial($('#ovDial'), T.spent, T.budget, S.ready.m);
     $('#spentBig').textContent = S.ready.m ? money(T.spent) : '—';
     $('#scale').hidden = !T.budget;
     const fill = $('#scale .fill');
@@ -200,8 +234,14 @@
     const left = T.budget - T.spent;
     $('#budTop').hidden = !T.budget;
     const days = T.days - T.elapsed + 1;
-    $('#budTop').innerHTML = `<p class="lbl">${left >= 0 ? 'Left of' : 'Over'} ${esc(whole(T.budget))}${left < 0 ? ' by' : ''}</p><p class="big${left < 0 ? ' over' : ''}">${esc(money(left))}</p>` +
-      (T.current && left > 0 ? `<p class="sub">${esc(money(left / days))} a day until the month ends</p>` : '');
+    const dial = S.settings.dial.budgets;
+    flipBtn('budgets', dial);
+    $('#budOf').innerHTML = dial ? `Budget<b>${esc(whole(T.budget))}</b>` : `${left >= 0 ? 'Left of' : 'Over'} ${esc(whole(T.budget))}${left < 0 ? ' by' : ''}`;
+    $('#budBig').hidden = dial; $('#budBig').textContent = money(left); $('#budBig').classList.toggle('over', left < 0);
+    $('#budDial').hidden = !dial;
+    if (dial) drawDial($('#budDial'), T.spent, T.budget, S.ready.m);
+    $('#budDay').hidden = !(T.current && left > 0);
+    $('#budDay').textContent = `${money(left / days)} a day until the month ends`;
     const box = $('#budList');
     const cats = catsOf('expense');
     const used = cats.filter(c => S.budgets[c.id] || T.byCat[c.id]).sort((a, b) => (T.byCat[b.id] || 0) - (T.byCat[a.id] || 0));
@@ -800,6 +840,15 @@
   $('#typeSeg').onclick = e => { const b = e.target.closest('button'); if (b) { S.f.type = b.dataset.t; renderActivity(); } };
 
   $('#budList').onclick = e => { const row = e.target.closest('button.crow'); if (row && S.store) openBudget(row.dataset.c); };
+  document.querySelectorAll('.flip').forEach(b => {
+    b.onclick = () => {
+      const page = b.dataset.dial, next = { ...S.settings, dial: { ...S.settings.dial, [page]: !S.settings.dial[page] } };
+      // The dial fills up from empty when you switch to it.
+      const box = $(page === 'home' ? '#ovDial' : '#budDial');
+      if (next.dial[page]) { box.hidden = false; drawDial(box, 0, 1, true); box.getBoundingClientRect(); }
+      if (S.readOnly) { S.settings = next; renderAll(); } else saveSettings(next);
+    };
+  });
   $('#budMore').onclick = () => { S.allBuds = true; renderBudgets(); };
 
   $('#cur').onchange = e => saveSettings({ ...S.settings, currency: e.target.value });

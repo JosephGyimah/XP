@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
@@ -135,20 +136,47 @@ fun BackTitle(title: String, onBack: () -> Unit, trailing: @Composable () -> Uni
 
 // ---- cards ----
 
-/** The standard glass card. [pad] is the room above and below. */
+/** The standard glass card. [pad] is the room above and below. [corner] holds at most one small button, top right. */
 @Composable
 fun SectionCard(
     modifier: Modifier = Modifier,
     title: String? = null,
     pad: Dp = 18.dp,
+    corner: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().frosted(26.dp).padding(horizontal = 18.dp, vertical = pad)) {
-        if (title != null) {
-            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-            Spacer(Modifier.height(10.dp))
+    Box(modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().frosted(26.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = pad)) {
+            if (title != null) {
+                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                Spacer(Modifier.height(10.dp))
+            }
+            content()
         }
-        content()
+        if (corner != null) Box(Modifier.align(Alignment.TopEnd).padding(5.dp)) { corner() }
+    }
+}
+
+/** Switches a card between the amount and the dial. Shows the one you'd switch to. */
+@Composable
+fun DialButton(dial: Boolean, onChange: (Boolean) -> Unit) {
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) { onChange(!dial) },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            if (dial) XpIcons.Bar else XpIcons.Dial, if (dial) "Show the amount" else "Show the dial",
+            Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** What the dial is about, on one line: "Spent GH\u20B5420.00". */
+@Composable
+fun DialLabel(name: String, amount: String) {
+    Row(Modifier.padding(end = 36.dp)) {
+        Text("$name ", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(amount, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

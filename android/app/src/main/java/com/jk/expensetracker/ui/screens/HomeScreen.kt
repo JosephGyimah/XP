@@ -24,7 +24,10 @@ import com.jk.expensetracker.data.Category
 import com.jk.expensetracker.data.SubStatus
 import com.jk.expensetracker.data.TxType
 import com.jk.expensetracker.ui.AppViewModel
+import com.jk.expensetracker.ui.components.BudgetDial
 import com.jk.expensetracker.ui.components.CategoryTile
+import com.jk.expensetracker.ui.components.DialButton
+import com.jk.expensetracker.ui.components.DialLabel
 import com.jk.expensetracker.ui.components.GlassIconButton
 import com.jk.expensetracker.ui.components.LinkRow
 import com.jk.expensetracker.ui.components.LiquidTube
@@ -46,6 +49,7 @@ fun HomeScreen(vm: AppViewModel, onReview: () -> Unit, onSubscriptions: () -> Un
     val cur by vm.currency.collectAsStateWithLifecycle()
     val toCheck by vm.pendingCount.collectAsStateWithLifecycle()
     val subs by vm.subscriptions.collectAsStateWithLifecycle()
+    val dial by vm.dial.collectAsStateWithLifecycle()
     val catById = remember(cats) { cats.associateBy { it.id } }
 
     val expenses = txs.filter { it.type == TxType.EXPENSE }
@@ -56,7 +60,7 @@ fun HomeScreen(vm: AppViewModel, onReview: () -> Unit, onSubscriptions: () -> Un
     Page {
         MonthTitle(month, vm::setMonth) { GlassIconButton(XpIcons.Settings, "Settings", onSettings) }
 
-        SpentCard(expenses.sumOf { it.amountMinor }, budget, cur)
+        SpentCard(expenses.sumOf { it.amountMinor }, budget, cur, "home" in dial) { vm.setDial("home", it) }
 
         // At most one thing to deal with at a time.
         when {
@@ -75,8 +79,13 @@ fun HomeScreen(vm: AppViewModel, onReview: () -> Unit, onSubscriptions: () -> Un
 private fun Notice(row: @Composable () -> Unit) = SectionCard(pad = 4.dp) { row() }
 
 @Composable
-private fun SpentCard(spent: Long, budget: Long, cur: String) {
-    SectionCard {
+private fun SpentCard(spent: Long, budget: Long, cur: String, dial: Boolean, onDial: (Boolean) -> Unit) {
+    if (budget > 0 && dial) return SectionCard(corner = { DialButton(true, onDial) }) {
+        DialLabel("Spent", Money.format(spent, cur))
+        Spacer(Modifier.height(18.dp))
+        BudgetDial(spent, budget, cur, Modifier.align(Alignment.CenterHorizontally))
+    }
+    SectionCard(corner = if (budget > 0) { { DialButton(false, onDial) } } else null) {
         Text("Spent", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val total = Money.format(spent, cur)
         Text(total, maxLines = 1, style = if (total.length > 12) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayMedium)
