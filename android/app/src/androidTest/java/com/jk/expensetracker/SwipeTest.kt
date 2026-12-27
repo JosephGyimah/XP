@@ -113,7 +113,7 @@ class SwipeTest {
         tap("Budgets"); at(2, "Budgets"); d.pressBack(); at(0, "Back goes to Home first"); tap("Activity"); at(1, "Activity"); swipe(2f, mid.toFloat(), w * .5f, mid.toFloat(), 200); Thread.sleep(1200); ins.uiAutomation.clearCache(); step("--  a swipe from the very edge: " + lit())
         if (!d.hasObject(marks[0])) tap("Home"); at(0, "Home")
         // other screens aren't sections
-        tap(By.desc("Settings")); sees(By.desc("Back"), "Settings"); next(); Thread.sleep(700); sees(By.desc("Back"), "a swipe does nothing in Settings"); d.pressBack(); at(0, "back from Settings")
+        tap(By.desc("Settings")); sees(By.desc("Back"), "Settings"); val rows = d.findObject(By.text("Currency")).visibleBounds; for (y in listOf(rows.exactCenterY(), d.findObject(By.text("Sync")).visibleBounds.exactCenterY())) { swipe(w * .8f, y, w * .25f, y); Thread.sleep(900) }; ins.uiAutomation.clearCache(); yes("a swipe does nothing in Settings", d.hasObject(By.desc("Back")) && d.findObject(By.text("Currency"))?.visibleBounds == rows && d.hasObject(By.text("Import and export"))); d.pressBack(); at(0, "back from Settings")
         tap("Budgets"); at(2, "Budgets"); on(By.text("Transport")) { it.click() }; sees(By.text("Transport budget"), "a budget opens"); prev(); Thread.sleep(700); sees(By.text("Transport budget"), "and isn't swiped away"); leave("Save"); at(2, "back to Budgets, not Home")
         // the month and turning the phone
         if (mode == "light") { d.setOrientationLeft(); Thread.sleep(3000); ins.uiAutomation.clearCache(); step("--  turned: " + lit()); shot("turned"); yes("turned: still Budgets", lit() == listOf("Budgets")); d.setOrientationNatural(); Thread.sleep(3000); at(2, "turned back") }
