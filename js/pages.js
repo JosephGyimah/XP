@@ -13,7 +13,7 @@ window.ET = window.ET || {};
     const n = strip.children.length, width = () => strip.clientWidth || 1;
     const at = () => strip.scrollLeft / width(), put = p => { strip.scrollLeft = p * width(); };
     const inside = p => Math.min(n - 1, Math.max(0, p));
-    let frame = 0, goal = null, held = false, last = 0;
+    let frame = 0, goal = null, held = false, last = 0, sized = width();
 
     const stop = () => { cancelAnimationFrame(frame); frame = 0; };
     const loop = step => {
@@ -34,28 +34,31 @@ window.ET = window.ET || {};
     };
 
     strip.addEventListener('scroll', () => {
+      if (width() !== sized) return; // the phone is turning: the observer below puts the screen back
       const p = at(), i = Math.round(p);
       onMove(inside(p));
       if (goal === null && !held && Math.abs(p - i) * width() < 1.5) { last = i; onPage(i); }
     }, { passive: true });
     // A finger on the screens while they glide: arrive now, so the finger has them.
     strip.addEventListener('pointerdown', e => { if (goal !== null && e.pointerType === 'touch') rest(goal); });
-    new ResizeObserver(() => { if (!held) rest(goal === null ? last : goal); }).observe(strip);
+    new ResizeObserver(() => { sized = width(); if (!held) rest(goal === null ? last : goal); }).observe(strip);
 
     /* the bar */
-    let from = null, finger = 0, seen = [];
-    const slot = e => { const r = bar.getBoundingClientRect(), pad = 5; return (e.clientX - r.left - pad) / ((r.width - pad * 2) / n) - .5; };
+    let from = null, finger = 0, grab = 0, seen = [];
+    const slot = x => { const r = bar.getBoundingClientRect(), pad = 5; return (x - r.left - pad) / ((r.width - pad * 2) / n) - .5; };
     const begin = e => {
       held = true; goal = null; strip.classList.add('free'); bar.setPointerCapture(e.pointerId);
       // Start on the pill and it stays under the finger. Start elsewhere and it glides over to the finger first.
-      const apart = at() - slot(e), grab = Math.abs(apart) <= .6 ? apart : 0;
-      let gap = apart - grab;
+      const apart = at() - slot(from.x);
+      grab = Math.abs(apart) <= .6 ? apart : 0;
+      let gap = at() - finger - grab;
       loop(dt => { gap *= Math.exp(-dt / .06); put(inside(finger + grab + gap)); });
     };
-    bar.addEventListener('pointerdown', e => { if (e.button || held) return; from = { id: e.pointerId, x: e.clientX }; seen = []; });
+    bar.addEventListener('pointerdown', e => { if (e.button) return; if (held && from) end({ pointerId: from.id }); from = { id: e.pointerId, x: e.clientX }; seen = []; });
     bar.addEventListener('pointermove', e => {
       if (!from || e.pointerId !== from.id) return;
-      finger = slot(e); seen.push([e.timeStamp, finger]);
+      if (e.pointerType === 'mouse' && !e.buttons) return end(e); // let go outside the window
+      finger = slot(e.clientX); seen.push([e.timeStamp, finger]);
       if (!held && Math.abs(e.clientX - from.x) > 8) begin(e);
     });
     const end = e => {
@@ -65,9 +68,9 @@ window.ET = window.ET || {};
       const old = seen.find(s => e.timeStamp - s[0] < 90), speed = old && e.timeStamp - old[0] > 8 ? (finger - old[1]) / (e.timeStamp - old[0]) * 1000 : 0;
       stop();
       setTimeout(() => { held = false; }); // after the click that a drag ends with
-      go(inside(Math.round(at() + Math.min(.6, Math.max(-.6, speed * .16)))), false, Math.min(12, Math.max(-12, speed)));
+      go(inside(Math.round(inside(finger + grab) + Math.min(.6, Math.max(-.6, speed * .16)))), false, Math.min(12, Math.max(-12, speed)));
     };
-    ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, end));
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => window.addEventListener(t, end));
     bar.addEventListener('click', e => { if (held) { e.preventDefault(); e.stopPropagation(); } }, true);
     bar.addEventListener('dragstart', e => e.preventDefault());
 

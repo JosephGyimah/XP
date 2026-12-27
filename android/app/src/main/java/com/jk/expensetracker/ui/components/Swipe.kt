@@ -3,7 +3,10 @@ package com.jk.expensetracker.ui.components
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.MutatePriority
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -45,41 +48,50 @@ fun Modifier.dragTabs(pager: PagerState, onLetGo: (page: Int, speed: Float) -> U
     coroutineScope {
         var follow: Job? = null
         var finger = 0f
+        var grab = 0f
         val speed = VelocityTracker()
         fun slot(x: Float) = x / (size.width.toFloat() / pager.pageCount) - 0.5f
         fun letGo(v: Float) {
+            val end = pager.pageCount - 1f
+            val aim = (finger + grab).coerceIn(0f, end) + (v * 0.16f).coerceIn(-0.6f, 0.6f)
+            val following = follow
             launch {
-                follow?.cancelAndJoin() // lets go of the pager first, or it would refuse to glide
-                onLetGo((pager.at + (v * 0.16f).coerceIn(-0.6f, 0.6f)).roundToInt().coerceIn(0, pager.pageCount - 1), v.coerceIn(-12f, 12f))
+                following?.cancelAndJoin() // lets go of the pager first, or it would refuse to glide
+                onLetGo(aim.coerceIn(0f, end).roundToInt(), v.coerceIn(-12f, 12f))
             }
         }
-        detectHorizontalDragGestures(
-            onDragStart = { start ->
-                speed.resetTracking()
-                finger = slot(start.x)
-                // Start on the pill and it stays under the finger. Start elsewhere and it glides over to the finger first.
-                val apart = pager.at - finger
-                val grab = if (abs(apart) <= 0.6f) apart else 0f
-                follow = launch {
-                    pager.scroll(MutatePriority.UserInput) {
-                        var gap = apart - grab
-                        var last = withFrameNanos { it }
-                        while (true) withFrameNanos { now ->
-                            gap *= exp(-(now - last) / 60_000_000f)
-                            last = now
-                            val goal = (finger + grab + gap).coerceIn(0f, pager.pageCount - 1f)
-                            val by = ((goal - pager.at) * pager.step).roundToInt()
-                            if (by != 0) scrollBy(by.toFloat())
-                        }
+        fun start(from: Float) {
+            // Start on the pill and it stays under the finger. Start elsewhere and it glides over to the finger first.
+            val apart = pager.at - slot(from)
+            grab = if (abs(apart) <= 0.6f) apart else 0f
+            follow = launch {
+                pager.scroll(MutatePriority.UserInput) {
+                    var gap = pager.at - finger - grab
+                    var last = withFrameNanos { it }
+                    while (true) withFrameNanos { now ->
+                        gap *= exp(-(now - last) / 60_000_000f)
+                        last = now
+                        val goal = (finger + grab + gap).coerceIn(0f, pager.pageCount - 1f)
+                        val by = ((goal - pager.at) * pager.step).roundToInt()
+                        if (by != 0) scrollBy(by.toFloat())
                     }
                 }
-            },
-            onDragEnd = { letGo(speed.calculateVelocity().x / (size.width.toFloat() / pager.pageCount)) },
-            onDragCancel = { letGo(0f) },
-        ) { change, _ ->
-            change.consume()
-            speed.addPointerInputChange(change)
-            finger = slot(change.position.x)
+            }
+        }
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() } ?: return@awaitEachGesture
+            speed.resetTracking()
+            speed.addPointerInputChange(down)
+            speed.addPointerInputChange(drag)
+            finger = slot(drag.position.x)
+            start(down.position.x)
+            val lifted = horizontalDrag(drag.id) { change ->
+                change.consume()
+                speed.addPointerInputChange(change)
+                finger = slot(change.position.x)
+            }
+            letGo(if (lifted) speed.calculateVelocity().x / (size.width.toFloat() / pager.pageCount) else 0f)
         }
     }
 }
