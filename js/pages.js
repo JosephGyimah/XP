@@ -41,7 +41,8 @@ window.ET = window.ET || {};
     }, { passive: true });
     // A finger on the screens while they glide: arrive now, so the finger has them.
     strip.addEventListener('pointerdown', e => { if (goal !== null && e.pointerType === 'touch') rest(goal); });
-    new ResizeObserver(() => { sized = width(); if (!held) rest(goal === null ? last : goal); }).observe(strip);
+    // Turned, or a window made wider. A keyboard closing only changes the height, and must not stop a swipe.
+    new ResizeObserver(() => { if (width() === sized) return; sized = width(); if (!held) rest(goal === null ? last : goal); }).observe(strip);
 
     /* the bar */
     let from = null, finger = 0, grab = 0, seen = [];
