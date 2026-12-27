@@ -55,7 +55,7 @@ jobs:
       - if: always()
         run: |
           sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
-          cd out; for f in shots/*.png; do convert "$f" -resize 540x -quality 88 "${f%.png}.jpg" && rm "$f"; done
+          cd out; for f in shots/*.png shots-old/*.png; do convert "$f" -resize 540x -quality 88 "${f%.png}.jpg" && rm "$f"; done
           cd ..; mkdir -p got; mv out/* got/
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan swipe-shots-${{ matrix.mode }}; git rm -rfq --cached . ; git add -f got; git commit -qm "Screens"; git push -f origin swipe-shots-${{ matrix.mode }}
@@ -89,3 +89,39 @@ jobs:
           rm -rf node_modules
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan swipe-shots-${{ matrix.kind }}; git rm -rfq --cached . ; git add -f got; git commit -qm "Screens"; git push -f origin swipe-shots-${{ matrix.kind }}
+  chrome-phone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Allow KVM
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          mkdir -p out
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash check/android-web.sh
+      - if: always()
+        run: |
+          sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
+          cd out; for f in *.png; do convert "$f" -resize 540x -quality 88 "${f%.png}.jpg" && rm "$f"; done
+          cd ..; mkdir -p got; mv out/* got/
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan swipe-shots-chrome; git rm -rfq --cached . ; git add -f got; git commit -qm "Screens"; git push -f origin swipe-shots-chrome
+  loss:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p got; python3 -m http.server 8123 >/dev/null 2>&1 &
+          npm i --no-save --silent playwright-core@1.49.1; node check/loss.js 2>&1 | tee got/log.txt
+          rm -rf node_modules
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan swipe-shots-loss; git rm -rfq --cached . ; git add -f got; git commit -qm "Log"; git push -f origin swipe-shots-loss

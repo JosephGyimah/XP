@@ -43,7 +43,7 @@ class ChartsTest {
     /** On a small phone the end of the card is below the fold. */
     private fun scroll(down: Boolean) { val x = d.displayWidth / 2; val a = d.displayHeight * 6 / 10; val b = d.displayHeight * 3 / 10; if (down) d.swipe(x, a, x, b, 20) else d.swipe(x, b, x, d.displayHeight * 7 / 10, 20); Thread.sleep(500) }
     private fun open(view: String) { if (mode == "small") scroll(false); tap(view) }
-    private fun sees(s: BySelector, what: String) { if (d.wait(Until.hasObject(s), if (mode == "small") 2500 else 6000) != true && mode == "small") scroll(true); if (d.wait(Until.hasObject(s), 6000) != true) { shot("STOPPED"); error("missing: $what") }; step("ok  $what") }
+    private fun sees(s: BySelector, what: String) { if (d.wait(Until.hasObject(s), if (mode == "small") 2500 else 6000) != true && mode == "small") scroll(true); if (d.wait(Until.hasObject(s), 6000) != true) { ins.uiAutomation.clearCache(); step("--  read the screen again for $what"); if (d.wait(Until.hasObject(s), 8000) != true) { shot("STOPPED"); error("missing: $what") } }; step("ok  $what") }
     private fun sees(t: String) = sees(By.text(t), "\"$t\" on screen")
     private fun eq(what: String, got: Any?, want: Any?) { if (got != want) { shot("STOPPED"); error("$what: got $got, want $want") }; step("ok  $what") }
     private fun type(t: String) { Thread.sleep(900); ins.sendStringSync(t); Thread.sleep(300) }

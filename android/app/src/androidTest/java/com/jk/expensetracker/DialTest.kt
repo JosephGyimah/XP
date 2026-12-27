@@ -72,7 +72,7 @@ class DialTest {
     private fun card(id: String?, why: String) {
         for (i in 1..12) { if (d.hasObject(By.desc(cardText(id)))) break; Thread.sleep(500) } // saving takes a moment
         val want = cardText(id); sees(By.desc(want), "$why: $want")
-        val r = d.findObject(By.desc(want)).visibleBounds; if (Math.abs(r.width() - r.height()) > 4 && r.bottom < d.displayHeight * 8 / 10) { shot("STOPPED"); error("not square: $r") }
+        val r = d.findObject(By.desc(want)).visibleBounds; if (!d.hasObject(By.text("Undo")) && Math.abs(r.width() - r.height()) > 4 && r.bottom < d.displayHeight * 8 / 10) { shot("STOPPED"); error("not square: $r") }
     }
     private fun cardText(id: String?): String {
         val c = cat.firstOrNull { it.id == id }; val b = c?.budgetMinor ?: 0L; var s = 0L

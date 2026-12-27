@@ -67,7 +67,7 @@ class SwipeTest {
     private fun at(i: Int, why: String) {
         Thread.sleep(900); var ok = false
         for (k in 1..12) { ins.uiAutomation.clearCache(); val o = d.findObject(marks[i]); ok = o != null && marks.withIndex().all { (j, m) -> j == i || !d.hasObject(m) } && lit() == listOf(tabs[i]); if (ok) break; Thread.sleep(400) }
-        yes("$why: on ${tabs[i]}", ok, "there: ${marks.map { d.hasObject(it) }}, lit: ${lit()}")
+        yes("$why: on ${tabs[i]}", ok, "there: ${marks.map { d.hasObject(it) }}, lit: ${lit()}, in ${d.currentPackageName}: ${d.findObjects(By.clazz("android.widget.TextView")).take(12).map { it.text }}")
     }
 
     @Test fun flows() {
@@ -135,6 +135,9 @@ class SwipeTest {
             if (q("Flags") == 0L) own.add((q("SyncStart") - q("HandleInputStart")) / 1e6) } }
         own.sort(); if (own.isNotEmpty()) step("TIME $name, the app's own work per frame: middle %.1f ms, 95%% under %.1f, longest %.1f, frames %d".format(own[own.size / 2], own[own.size * 95 / 100], own.last(), own.size))
     }
+
+    /** The list in the released app, before the update. */
+    @Test fun baseline() { open(); tap("Activity"); Thread.sleep(2000); measure("list, released app") { repeat(3) { swipe(w * .5f, h * .7f, w * .5f, h * .35f); Thread.sleep(600); swipe(w * .5f, h * .35f, w * .5f, h * .7f); Thread.sleep(600) } } }
 
     /** For the recording. */
     @Test fun demo() {
