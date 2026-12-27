@@ -54,7 +54,11 @@
           color: typeof c.color === 'string' && /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : '#8a8f97'
         }))
       : defaults().cats;
-    return { currency: CURRENCIES.some(c => c[0] === s.currency) ? s.currency : 'GHS', cats: cats.length ? cats : defaults().cats, v: 1 };
+    const b = s.balance, ok = b && typeof b.amount === 'number' && isFinite(b.amount) && isDay(b.day);
+    return {
+      currency: CURRENCIES.some(c => c[0] === s.currency) ? s.currency : 'GHS', cats: cats.length ? cats : defaults().cats, v: 1,
+      ...(ok ? { balance: { amount: round2(b.amount), day: b.day, at: Number(b.at) || 0 } } : {})
+    };
   };
   const normTx = t => {
     if (!t || typeof t !== 'object') return null;
@@ -101,6 +105,7 @@
   const attach = store => {
     unsub.forEach(f => f()); unsubMonth && unsubMonth();
     R.unsub && R.unsub(); R.unsub = null; R.key = '';
+    B.unsub && B.unsub(); Object.assign(B, { tx: [], ready: false, from: '', unsub: null });
     S.store = store; S.ready = { s: false, b: false, m: false };
     clearTimeout(loadTimer);
     if (store.kind === 'cloud') loadTimer = setTimeout(() => note('Your saved data hasn’t loaded yet, so what you see may be out of date.', 'stale'), 10000);
@@ -286,6 +291,29 @@
       if (S.route === 'reports') renderReports();
     });
   };
+  // Account balance: what is left overall, whatever month or chart is showing. Needs every entry since it was set, or all of them.
+  const B = { tx: [], ready: false, from: '', unsub: null };
+  const syncBalance = () => {
+    if (!S.store || !S.ready.s) return;
+    const from = S.settings.balance ? ymOf(S.settings.balance.day) : '0000-00';
+    if (B.unsub && from >= B.from) return; // already have those months
+    B.unsub && B.unsub();
+    B.from = from; B.ready = false;
+    B.unsub = S.store.onRange(from, '9999-12', (list, meta) => {
+      if (B.from !== from) return;
+      B.tx = list.map(normTx).filter(Boolean); B.ready = true; settled(meta);
+      if (S.route === 'reports') renderBalance();
+    });
+  };
+  const balanceNow = () => ET.balance(B.tx, S.settings.balance);
+  const renderBalance = () => {
+    syncBalance();
+    const v = balanceNow();
+    $('#balNow').textContent = B.ready ? signed(v) : '—';
+    $('#balNow').classList.toggle('over', B.ready && v < 0);
+    $('#balHint').hidden = !B.ready || !!S.settings.balance || S.readOnly;
+    $('#rBal').disabled = !B.ready || S.readOnly;
+  };
   const aggregate = ms => {
     const m = Object.fromEntries(ms.map(k => [k, { ym: k, spent: 0, income: 0, byCat: {} }]));
     for (const t of R.tx) {
@@ -313,6 +341,7 @@
   };
 
   const renderReports = () => {
+    renderBalance();
     document.querySelectorAll('#rSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === R.view)));
     const months = R.view === 'months';
     $('#rMore').hidden = !months || !R.more; $('#rToggle').hidden = !months;
@@ -524,9 +553,10 @@
     off = S.store.onMonth(ym, (list, meta) => { if (!meta || meta.fromCache === false) end(list); });
     setTimeout(() => end(null), 4000);
   });
-  const bf = { cat: null, entry: null, spent: 0 };
+  const bf = { cat: null, entry: null, spent: 0, balance: false };
   const typedBudget = () => { const v = round2(Number($('#budAmt').value.replace(/[,\s]/g, ''))); return isFinite(v) && v > 0 && v < 1e10 ? v : 0; };
   const renderBudLeft = () => {
+    if (bf.balance) return;
     const v = typedBudget(), e = bf.entry, left = round2(v - bf.spent - (e ? e.amount : 0));
     $('#budLeft').textContent = e && !v ? `Set a budget first. This ${money(e.amount)} comes off it.`
       : v && (e || bf.spent) ? `${money(left)} ${left >= 0 ? 'left' : 'over'}${e ? ' after this entry' : ''}` : '';
@@ -534,10 +564,11 @@
   };
   const openBudget = (cat, entry) => {
     const b = S.budgets[cat] || 0;
-    Object.assign(bf, { cat, entry: entry || null, spent: 0 });
+    Object.assign(bf, { cat, entry: entry || null, spent: 0, balance: false });
     $('#txForm').hidden = true; $('#budForm').hidden = false; $('#sheet').hidden = false; $('#toast').hidden = true;
     $('#budBack').hidden = !entry; $('#budClose').hidden = !!entry; $('#budDel').hidden = !!entry || !b;
     $('#budTitle').textContent = catById(cat).name + ' budget'; $('#budSym').textContent = cur()[1];
+    $('#budLbl').textContent = 'Each month'; $('#budAmt').setAttribute('aria-label', 'Each month');
     $('#budAmt').value = b || ''; $('#budErr').textContent = '';
     renderBudLeft();
     monthList(entry ? entry.month : S.ym).then(list => {
@@ -546,6 +577,31 @@
     });
     setTimeout(() => { $('#budAmt').focus(); $('#budAmt').select(); }, 30);
   };
+  // The same sheet asks for the account balance, opened from Reports.
+  const openBalance = () => {
+    const set = S.settings.balance, v = balanceNow();
+    Object.assign(bf, { cat: null, entry: null, spent: 0, balance: true });
+    $('#txForm').hidden = true; $('#budForm').hidden = false; $('#sheet').hidden = false; $('#toast').hidden = true;
+    $('#budBack').hidden = true; $('#budClose').hidden = false; $('#budDel').hidden = !set;
+    $('#budTitle').textContent = 'Account balance'; $('#budSym').textContent = cur()[1];
+    $('#budLbl').textContent = 'What you have now'; $('#budAmt').setAttribute('aria-label', 'What you have now');
+    $('#budAmt').value = set && v >= 0 ? v : ''; $('#budErr').textContent = '';
+    $('#budLeft').textContent = 'Cash, MoMo and bank together. New entries change it from here.';
+    $('#budLeft').classList.remove('over');
+    setTimeout(() => { $('#budAmt').focus(); $('#budAmt').select(); }, 30);
+  };
+  const saveBalance = balance => {
+    const { balance: was, ...rest } = S.settings;
+    saveSettings(balance ? { ...rest, balance } : rest);
+    return was;
+  };
+  const saveBalanceForm = () => {
+    const s = $('#budAmt').value.replace(/[,\s]/g, ''), v = round2(Number(s));
+    if (!s || !isFinite(v) || v < 0 || v >= 1e10) { $('#budErr').textContent = 'Enter an amount.'; return; }
+    saveBalance({ amount: v, day: today(), at: Date.now() });
+    closeSheet();
+  };
+  const removeBalance = () => { const was = saveBalance(null); toast('Balance removed', 'Undo', () => saveBalance(was)); };
   // Back from a budget that an entry was waiting for: the entry is still there, as typed. Nothing was saved.
   const backToEntry = () => { $('#budForm').hidden = true; $('#txForm').hidden = false; $('#fAmt').focus(); };
   const leaveSheet = () => { if (!$('#budForm').hidden && bf.entry) backToEntry(); else closeSheet(); };
@@ -559,6 +615,7 @@
     toast(`${catById(cat).name} budget removed`, 'Undo', () => setBudget(cat, was));
   };
   const saveBudgetForm = () => {
+    if (bf.balance) return saveBalanceForm();
     const v = typedBudget();
     if (!v) { $('#budErr').textContent = 'Enter an amount above zero.'; return; }
     setBudget(bf.cat, v);
@@ -673,7 +730,7 @@
   });
   $('#budForm').addEventListener('submit', e => { e.preventDefault(); saveBudgetForm(); });
   $('#budAmt').addEventListener('input', () => { $('#budErr').textContent = ''; renderBudLeft(); });
-  $('#budDel').onclick = () => { closeSheet(); removeBudget(bf.cat); };
+  $('#budDel').onclick = () => { closeSheet(); if (bf.balance) removeBalance(); else removeBudget(bf.cat); };
   $('#kindSeg').onclick = e => { const b = e.target.closest('button'); if (b) { sh.kind = b.dataset.k; sh.all = false; renderChips(); } };
   $('#fCats').onclick = e => { const b = e.target.closest('button'); if (b) { if (b.dataset.more !== undefined) sh.all = true; else sh.cat = b.dataset.c; renderChips(); } };
   $('#txForm').addEventListener('submit', e => { e.preventDefault(); saveSheet(); });
@@ -717,6 +774,7 @@
     const to = { ArrowLeft: at - 1, ArrowDown: at - 1, ArrowRight: at + 1, ArrowUp: at + 1, Home: 1, End: 99 }[e.key];
     if (box && to !== undefined) { e.preventDefault(); paceDay(box, to); }
   });
+  $('#rBal').onclick = openBalance;
   $('#rToggle').onclick = () => { R.more = !R.more; renderReports(); };
   $('#rDl').onclick = () => {
     const out = $('#rDlNote');

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Expense tracker</title>
-<meta name="claude:search" content="A personal expense tracker and budgeting app that keeps each screen minimal. Home shows what you spent this month and what is left. Log money in and out with a category, date and note, set a monthly budget for each category and see what is left after every expense, press and hold an entry to edit or delete it, and switch between four simple charts: months compared, where the money went by category, a calendar of spending days, and your pace against last month and your budget. With a CSV download. Liquid glass look: see-through cards over soft orange and blue light, with a floating glass tab bar, like a money manager or budget planner app.">
+<meta name="claude:search" content="A personal expense tracker and budgeting app that keeps each screen minimal. Home shows what you spent this month and what is left. Log money in and out with a category, date and note, set a monthly budget for each category and see what is left after every expense, press and hold an entry to edit or delete it, and switch between four simple charts: months compared, where the money went by category, a calendar of spending days, and your pace against last month and your budget. Reports also shows your account balance: how much money you have left overall. With a CSV download. Liquid glass look: see-through cards over soft orange and blue light, with a floating glass tab bar, like a money manager or budget planner app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
@@ -51,6 +51,9 @@
   </section>
 
   <section id="v-reports" class="view band" hidden>
+    <button type="button" id="rBal" class="glass box bal">
+      <span><span class="lbl">Account balance</span><b id="balNow">&mdash;</b><small id="balHint" hidden>From your entries only. Tap to set what you have.</small></span><i data-icon="right"></i>
+    </button>
     <div class="seg wide" id="rSeg" role="group" aria-label="Chart">
       <button type="button" data-v="months">Months</button>
       <button type="button" data-v="cats">Categories</button>
@@ -143,7 +146,7 @@
       <h2 id="budTitle"></h2>
       <button type="button" id="budClose" class="round" aria-label="Close" data-icon="close"></button>
     </div>
-    <p class="lbl">Each month</p>
+    <p class="lbl" id="budLbl">Each month</p>
     <label class="amt"><span id="budSym">GH&#8373;</span><input id="budAmt" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Each month"></label>
     <p class="left" id="budLeft"></p>
     <p class="err" id="budErr"></p>

@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.jk.expensetracker.ExpenseApp
+import com.jk.expensetracker.data.Balance
 import com.jk.expensetracker.data.Category
 import com.jk.expensetracker.data.SubStatus
 import com.jk.expensetracker.data.Subscription
@@ -65,6 +66,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val reportTx: StateFlow<List<Tx>> = combine(month, reportMonths) { m, n -> m to n }
         .flatMapLatest { (m, n) -> repo.range(Dates.shift(m, -n), m) }
         .state(emptyList())
+
+    /** Everything left overall, whatever month is showing. Null until it is read. */
+    val balance: StateFlow<Long?> = repo.balance.map<Long, Long?> { it }.state(null)
+    val balanceSet: StateFlow<Balance> = repo.prefs.balance
 
     init {
         viewModelScope.launch { repo.ensureDefaults() }
@@ -149,6 +154,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     // ---- settings ----
 
     fun setCurrency(code: String) = repo.setCurrency(code)
+
+    // ---- account balance ----
+
+    fun setBalance(minor: Long) = repo.setBalance(minor)
+    fun removeBalance() = viewModelScope.launch {
+        val was = balanceSet.value
+        repo.setBalance(null)
+        _notes.send(Note("Balance removed") { repo.restoreBalance(was) })
+    }
 
     // ---- sync across phones ----
 

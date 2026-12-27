@@ -55,6 +55,7 @@ import com.jk.expensetracker.ui.glass.Wallpaper
 import com.jk.expensetracker.ui.glass.glassSource
 import com.jk.expensetracker.ui.glass.rememberGlassBackdrop
 import com.jk.expensetracker.ui.screens.ActivityScreen
+import com.jk.expensetracker.ui.screens.BalanceScreen
 import com.jk.expensetracker.ui.screens.BudgetsScreen
 import com.jk.expensetracker.ui.screens.CategoryBudgetScreen
 import com.jk.expensetracker.ui.screens.EditEntryScreen
@@ -170,7 +171,8 @@ private fun Pages(nav: NavHostController, vm: AppViewModel) {
             )
         }
         composable("activity") { ActivityScreen(vm, onOpenTx = { id -> nav.navigate("edit?id=$id") }) }
-        composable("reports") { ReportsScreen(vm) }
+        composable("reports") { ReportsScreen(vm, onBalance = { nav.navigate("balance") { launchSingleTop = true } }) }
+        composable("balance") { BalanceScreen(vm, onBack = back) }
         composable("budgets") { BudgetsScreen(vm, onOpen = { c -> nav.navigate("budget/" + Uri.encode(c.id)) { launchSingleTop = true } }) }
         composable("budget/{category}") { entry ->
             CategoryBudgetScreen(vm, entry.arguments?.getString("category").orEmpty(), onBack = back)

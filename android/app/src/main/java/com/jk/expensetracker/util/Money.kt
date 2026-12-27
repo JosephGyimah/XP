@@ -50,10 +50,10 @@ object Money {
     /** 123456 -> "1234.56" (for CSV and edit fields). */
     fun plain(minor: Long): String = String.format(Locale.US, "%.2f", minor / 100.0)
 
-    /** "1,234.5" -> 123450. Null when empty, invalid or not above zero. */
-    fun parse(input: String): Long? =
+    /** "1,234.5" -> 123450. Null when empty, invalid or not above zero ([zero] allows 0 too). */
+    fun parse(input: String, zero: Boolean = false): Long? =
         input.replace(",", "").trim().toBigDecimalOrNull()
-            ?.takeIf { it.signum() > 0 }
+            ?.takeIf { it.signum() > 0 || (zero && it.signum() == 0) }
             ?.movePointRight(2)
             ?.setScale(0, RoundingMode.HALF_UP)
             ?.toLong()

@@ -6,7 +6,10 @@ import com.jk.expensetracker.sms.SubscriptionParser
 import com.jk.expensetracker.sync.CloudSync
 import com.jk.expensetracker.util.Dates
 import com.jk.expensetracker.util.Money
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 
 class Repository(private val db: AppDatabase, val prefs: Prefs, val sync: CloudSync) {
 
@@ -14,6 +17,15 @@ class Repository(private val db: AppDatabase, val prefs: Prefs, val sync: CloudS
     val pending: Flow<List<Tx>> = db.txs().observePending()
     val pendingCount: Flow<Int> = db.txs().observePendingCount()
     val subscriptions: Flow<List<Subscription>> = db.subscriptions().observeAll()
+
+    /**
+     * Everything left. Starts from what the user said they had, and only entries after that moment move it: older ones were
+     * already in the amount they typed. With nothing set it is all money in minus all money out.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val balance: Flow<Long> = prefs.balance.flatMapLatest { b ->
+        if (b.minor == null) db.txs().observeNetAfter("", 0) else db.txs().observeNetAfter(b.day, b.at).map { b.minor + it }
+    }
 
     /** Called when a text shows a subscription we hadn't seen. Set by ExpenseApp to post a notification. */
     var onNewSubscription: ((Subscription) -> Unit)? = null
@@ -100,6 +112,16 @@ class Repository(private val db: AppDatabase, val prefs: Prefs, val sync: CloudS
         sync.pushCurrency(code)
     }
 
+    /** What the user has now. Null goes back to counting entries only. */
+    fun setBalance(minor: Long?) = restoreBalance(Balance(minor, Dates.today().toString(), System.currentTimeMillis()))
+
+    /** Puts [b] back as it was (used by Undo): it still counts from its own day and time. */
+    fun restoreBalance(b: Balance) {
+        val newest = b.copy(changed = System.currentTimeMillis())
+        prefs.setBalance(newest)
+        sync.pushBalance(newest)
+    }
+
     // ---- texts ----
 
     /** What one text turned into. Both are null when the text was neither. */
@@ -164,6 +186,7 @@ class Repository(private val db: AppDatabase, val prefs: Prefs, val sync: CloudS
                 smsSender = sender,
                 smsKey = smsKey,
                 smsBody = body,
+                createdAt = timestampMillis,
             )
             val newId = db.txs().insertIgnore(entry)
             if (newId != -1L) {
@@ -232,6 +255,7 @@ class Repository(private val db: AppDatabase, val prefs: Prefs, val sync: CloudS
             smsSender = sender,
             smsKey = SmsParser.key(sender, body),
             smsBody = body,
+            createdAt = timestampMillis,
         )
         val newId = db.txs().insertIgnore(tx)
         if (newId == -1L) return null

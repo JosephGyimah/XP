@@ -2,12 +2,18 @@ package com.jk.expensetracker.ui.screens
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,7 +26,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -67,9 +75,9 @@ private fun sums(txs: List<Tx>, months: List<String>): List<MonthSum> {
 private fun pct(now: Long, before: Long): String? =
     if (before <= 0) null else ((now - before) * 100.0 / before).roundToInt().let { if (it >= 0) "$it% more" else "${-it}% less" }
 
-/** Four charts, one at a time. The switch picks the chart, the title picks the month or how many months. */
+/** What is left overall, then four charts, one at a time. The switch picks the chart, the title picks the month or how many months. */
 @Composable
-fun ReportsScreen(vm: AppViewModel) {
+fun ReportsScreen(vm: AppViewModel, onBalance: () -> Unit) {
     val view by vm.reportView.collectAsStateWithLifecycle()
     val month by vm.month.collectAsStateWithLifecycle()
     val n by vm.reportMonths.collectAsStateWithLifecycle()
@@ -83,6 +91,7 @@ fun ReportsScreen(vm: AppViewModel) {
             TitleMenu(title, listOf(3, 6, 12).map { it to "$it months" }, n, vm::setReportMonths)
         } else MonthTitle(month, vm::setMonth)
 
+        BalanceCard(vm, cur, onBalance)
         GlassSwitch(
             listOf("months" to "Months", "cats" to "Categories", "days" to "Days", "pace" to "Pace"), view, vm::setReportView,
             Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
@@ -92,6 +101,30 @@ fun ReportsScreen(vm: AppViewModel) {
             "days" -> DaysChart(txs, month, cats, cur)
             "pace" -> PaceView(txs, month, cats, cur)
             else -> MonthsChart(vm, txs, month, n, cats, cur)
+        }
+    }
+}
+
+/** How much money is left overall. It doesn't follow the month or the chart. Tap to type the real amount. */
+@Composable
+private fun BalanceCard(vm: AppViewModel, cur: String, onClick: () -> Unit) {
+    val left by vm.balance.collectAsStateWithLifecycle()
+    val set by vm.balanceSet.collectAsStateWithLifecycle()
+    val v = left
+    SectionCard(pad = 0.dp) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClickLabel = "Change", role = Role.Button, onClick = onClick).padding(vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Account balance", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    if (v == null) "\u2014" else Money.format(v, cur), style = MaterialTheme.typography.headlineSmall, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, color = if (v != null && v < 0) warnColor() else Color.Unspecified,
+                )
+                if (v != null && set.minor == null) Hint("From your entries only. Tap to set what you have.")
+            }
+            Icon(XpIcons.Right, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

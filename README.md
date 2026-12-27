@@ -23,6 +23,8 @@ There are two versions:
   New transactions wait on Home as **texts to check**. Tap Save to keep one, or Skip to ignore it.
 - **Budgets:** the Budgets tab shows what is left in each category. Tap one to change its monthly amount, or press and hold for more.
 - **Search:** the round button at the top right of Activity.
+- **Account balance:** at the top of Reports, how much money you have left overall. Tap it and type what you have now.
+  From then on, every new entry changes it. If it ever drifts, tap it and type the right amount again.
 - **Reports:** four charts, one at a time. Tap any part of a chart to see its amount.
   - **Months:** compares 3, 6 or 12 months. **Show more** has the details and the CSV download.
   - **Categories:** where the money went.

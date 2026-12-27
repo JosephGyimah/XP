@@ -177,6 +177,11 @@ details[open]{padding-bottom:12px}
 #csvBox{margin-top:10px}
 
 /* reports */
+.bal{display:flex;align-items:center;gap:12px;width:100%;padding-block:14px;text-align:left}
+.bal>span{flex:1}.bal .lbl,.bal b,.bal small{display:block}
+.bal b{font-size:26px;line-height:1.25;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bal small{margin-top:2px;color:var(--mute);font-size:14px;font-weight:400}
+.bal i{color:var(--mute)}.bal .ico{width:19px;height:19px}
 .plot{height:clamp(150px,30vw,190px);margin-top:18px;display:grid}
 .mcol{display:flex;align-items:flex-end;justify-content:center;height:100%;min-height:0;padding:0;border-radius:14px;background:none;box-shadow:none}
 .mcol i{display:block;width:min(60%,32px);border-radius:8px 8px 0 0;min-height:3px;background:linear-gradient(#ff8a4d,var(--acc))}

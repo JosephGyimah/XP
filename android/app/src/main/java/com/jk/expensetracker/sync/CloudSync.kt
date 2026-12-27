@@ -21,6 +21,7 @@ import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
 import com.jk.expensetracker.data.AppDatabase
+import com.jk.expensetracker.data.Balance
 import com.jk.expensetracker.data.Category
 import com.jk.expensetracker.data.Prefs
 import com.jk.expensetracker.data.Tx
@@ -120,6 +121,11 @@ class CloudSync(private val context: Context, private val db: AppDatabase, priva
     fun deleteCategory(id: String) = write { catDoc(it, id).delete() }
     fun pushCurrency(code: String) = write { settingsDoc(it).set(mapOf("currency" to code), SetOptions.merge()) }
 
+    fun pushBalance(b: Balance) = write {
+        val data = mapOf("balanceMinor" to b.minor, "balanceDay" to b.day, "balanceAt" to b.at, "balanceChanged" to b.changed)
+        settingsDoc(it).set(data, SetOptions.merge())
+    }
+
     /** Writes are queued by Firestore while offline and sent later, so they are not awaited. */
     private fun write(block: (String) -> Unit) {
         if (!available) return
@@ -208,8 +214,15 @@ class CloudSync(private val context: Context, private val db: AppDatabase, priva
         }
         listeners += settingsDoc(id).addSnapshotListener { snap, err ->
             if (err != null) { report(err); return@addSnapshotListener }
-            val code = snap?.getString("currency") ?: return@addSnapshotListener
-            if (code != prefs.currency.value) prefs.setCurrency(code)
+            if (snap == null) return@addSnapshotListener
+            val code = snap.getString("currency")
+            if (code != null && code != prefs.currency.value) prefs.setCurrency(code)
+            // Newest change wins. One made while signed out goes up now.
+            val mine = prefs.balance.value
+            val changed = snap.getLong("balanceChanged") ?: 0L
+            if (changed > mine.changed) {
+                prefs.setBalance(Balance(snap.getLong("balanceMinor"), snap.getString("balanceDay").orEmpty(), snap.getLong("balanceAt") ?: 0L, changed))
+            } else if (changed < mine.changed && !snap.metadata.isFromCache) pushBalance(mine)
         }
     }
 

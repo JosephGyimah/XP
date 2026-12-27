@@ -18,6 +18,13 @@ window.ET = window.ET || {};
     return { total: round2(parts.reduce((s, p) => s + p.v, 0)), parts };
   };
 
+  /** Everything left: [set] is what the user said they had ({ amount, day, at }), and only entries after that moment move it.
+   *  Older ones were already in the amount they typed. With nothing set it is all money in minus all money out. */
+  ET.balance = (list, set) => {
+    const after = t => !set || t.date > set.day || (t.date === set.day && t.created > set.at);
+    return round2(list.filter(after).reduce((a, t) => a + (t.type === 'income' ? t.amount : -t.amount), set ? set.amount : 0));
+  };
+
   /** How many days of the month to look at: up to today, or up to the last entry if that is later. */
   const upto = (v, ym, today) => {
     const now = today.slice(0, 7), last = v.reduce((l, x, i) => (x > 0 ? i + 1 : l), 0);

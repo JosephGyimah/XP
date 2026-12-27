@@ -62,6 +62,7 @@ data class Tx(
     /** Hash of sender + text. Unique, so the same text is never stored twice. */
     val smsKey: String? = null,
     val smsBody: String? = null,
+    /** When it was added, or for one read from a text, when the text came. */
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
     /** Stable id shared across phones. Used as the document id in Firestore. */
