@@ -195,7 +195,7 @@ fun BudgetDial(spent: Long, budget: Long, currency: String, modifier: Modifier =
             }
         }
         // Sized by the dial and not by the phone's text size, so it always fits inside it.
-        val big = with(LocalDensity.current) { (maxWidth * 0.16f).toSp() }
+        val big = with(LocalDensity.current) { (maxWidth * if (u.text.length > 4) 0.135f else 0.16f).toSp() }
         val small = with(LocalDensity.current) { (maxWidth * 0.047f).coerceIn(12.5.dp, 15.dp).toSp() }
         Column(Modifier.align(Alignment.BottomCenter), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(u.text, style = MaterialTheme.typography.displayMedium.copy(fontSize = big, lineHeight = big), color = if (u.over) warnColor() else ink, maxLines = 1)

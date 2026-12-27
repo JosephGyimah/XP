@@ -124,6 +124,7 @@ nav a[aria-current=page]{color:var(--accInk);font-weight:700}
 .dial .hand{fill:var(--ink);transform-origin:100px 100px}
 .dial p{position:absolute;inset:auto 0 0;text-align:center;line-height:1.2;font-variant-numeric:tabular-nums}
 .dial b{display:block;font-size:16cqw;line-height:1.05;font-weight:700;letter-spacing:-.04em}
+.dial b.wide{font-size:13.5cqw}
 .dial span{font-size:clamp(12.5px,4.7cqw,15px);font-weight:500;color:var(--mute);white-space:nowrap}
 .dial.full b,.dial.full span{color:var(--accInk)}
 .dial:not([hidden])+.sub{margin-top:14px;text-align:center}
