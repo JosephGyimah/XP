@@ -100,7 +100,7 @@ class SwipeTest {
         val c = d.wait(Until.findObject(By.desc("Running total")), 6000).visibleBounds; val cy = c.top + c.height() * .4f
         fun x(k: Int) = c.left + c.width() * k.toFloat() / days
         swipe(x(3), cy, x(9), cy, 400); sees(By.text(dayText(9)), "dragging on Pace picks the day"); swipe(x(20), cy, x(6), cy, 400); sees(By.text(dayText(6)), "both ways"); sees(By.desc("Running total"), "and the screen stays"); shot("pace")
-        if (mode == "small") { swipe(w * .5f, h * .3f, w * .5f, h * .7f, 300); Thread.sleep(800) }; val b = d.findObject(By.text("Account balance")).visibleBounds.exactCenterY(); swipe(w * .25f, b, w * .8f, b); at(2, "a swipe beside the chart moves on"); next(); at(3, "back to Reports"); sees(By.text(dayText(6)), "with the same chart and day"); tap("Months")
+        if (mode == "small") { swipe(w * .5f, h * .3f, w * .5f, h * .7f, 300); Thread.sleep(800) }; for (k in 1..3) { ins.uiAutomation.clearCache(); if (d.hasObject(By.text("Account balance"))) break; swipe(w * .5f, h * .3f, w * .5f, h * .7f, 300); Thread.sleep(900) }; val b = d.findObject(By.text("Account balance")).visibleBounds.exactCenterY(); swipe(w * .25f, b, w * .8f, b); at(2, "a swipe beside the chart moves on"); next(); at(3, "back to Reports"); sees(By.text(dayText(6)), "with the same chart and day"); tap("Months")
         // the bar
         val spots = tabs.map { t -> d.findObject(By.text(t)).visibleBounds }; val by = spots[0].exactCenterY()
         fun X(i: Float) = spots[0].exactCenterX() + (spots[3].exactCenterX() - spots[0].exactCenterX()) * i / 3
