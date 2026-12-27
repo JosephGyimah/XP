@@ -1,0 +1,8 @@
+
+com.jk.expensetracker.DialTest:.
+
+Time: 19.311
+
+OK (1 test)
+
+
