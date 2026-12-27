@@ -1,0 +1,76 @@
+chrome phone dark ok   opens: on overview 
+chrome phone dark ok   the next screens are drawn already 
+chrome phone dark ok   the screen follows the finger 
+chrome phone dark ok   and the pill follows the screen 
+chrome phone dark ok   both screens can be seen 
+chrome phone dark ok   swipe left: on activity 
+chrome phone dark ok   again: on budgets 
+chrome phone dark ok   again: on reports 
+chrome phone dark ok   Reports has its figures 
+chrome phone dark ok   nothing past the last: on reports 
+chrome phone dark ok   swipe right: on budgets 
+chrome phone dark ok   again: on activity 
+chrome phone dark ok   again: on overview 
+chrome phone dark ok   nothing before the first: on overview 
+chrome phone dark ok   a small slow swipe goes back: on overview 
+chrome phone dark ok   two quick swipes: on budgets 
+chrome phone dark ok   and back: on overview 
+chrome phone dark ok   swipe: on activity 
+chrome phone dark ok   up and down scrolls the list 
+chrome phone dark ok   and only the list: on activity 
+chrome phone dark ok   a swipe that starts on an entry opens nothing 
+chrome phone dark ok   it changes the screen: on budgets 
+chrome phone dark ok   back: on activity 
+chrome phone dark ok   the list kept its place 
+chrome phone dark ok   press and hold still works 
+chrome phone dark ok   and a tap opens the entry 
+chrome phone dark ok   a sheet stays put 
+chrome phone dark zoom after opening 1
+chrome phone dark zoom after typing 1
+chrome phone dark ok   swipe from search: on budgets 
+chrome phone dark ok   keyboard is let go 
+chrome phone dark ok   back: on activity 
+chrome phone dark ok   search is still there 
+chrome phone dark ok   tap Reports: on reports 
+chrome phone dark ok   dragging on Pace picks the day 
+chrome phone dark ok   both ways 
+chrome phone dark ok   and the screen stays: on reports 
+chrome phone dark ok   a swipe beside the chart moves on: on budgets 
+chrome phone dark ok   back to Reports: on reports 
+chrome phone dark ok   with the same chart 
+chrome phone dark ok   tap Home from Reports: on overview 
+chrome phone dark ok   the pill follows the finger on the bar 
+chrome phone dark ok   and the screens follow the pill 
+chrome phone dark ok   let go near Budgets: on budgets 
+chrome phone dark ok   started away from the pill: it comes to the finger 
+chrome phone dark ok   and stops there: on activity 
+chrome phone dark ok   a flick on the bar goes one further: on budgets 
+chrome phone dark ok   far past the end: on reports 
+chrome phone dark ok   all the way back: on overview 
+chrome phone dark ok   tap: on reports 
+chrome phone dark ok   tap: on activity 
+chrome phone dark ok   tap: on budgets 
+chrome phone dark ok   tap: on overview 
+chrome phone dark ok   two taps in a hurry: on activity 
+chrome phone dark ok   the back button: on reports 
+chrome phone dark ok   and forward: on activity 
+chrome phone dark ok   from the keyboard: on budgets 
+chrome phone dark ok   the month is the same on every screen 
+chrome phone dark ok   Home: on overview 
+chrome phone dark ok   Settings opens on its own 
+chrome phone dark ok   a swipe does nothing there 
+chrome phone dark ok   back: on overview 
+chrome phone dark ok   Budgets: on budgets 
+chrome phone dark ok   opens again where it was, without gliding 
+chrome phone dark ok   reloaded: on budgets 
+chrome phone dark ok   turned: on budgets 
+chrome phone dark ok   turned back: on budgets 
+chrome phone dark ok   with less motion a tap goes straight there 
+chrome phone dark TIME swiping the screens frames 309, middle 16.7 ms, 95% under 16.7, longest 33.4, over 34 ms: 0
+chrome phone dark TIME tapping tabs frames 299, middle 16.7 ms, 95% under 16.8, longest 33.3, over 34 ms: 0
+chrome phone dark TIME along the bar frames 276, middle 16.7 ms, 95% under 16.8, longest 16.8, over 34 ms: 0
+chrome phone dark TIME for comparison, scrolling the list frames 119, middle 16.7 ms, 95% under 16.8, longest 16.8, over 34 ms: 0
+chrome phone dark ok   no sideways overflow in any screen 
+chrome phone dark ok   entries and budgets untouched 
+chrome phone dark done
+ALL DONE
