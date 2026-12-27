@@ -3,9 +3,6 @@ package com.jk.expensetracker.ui.components
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -73,12 +70,11 @@ import com.jk.expensetracker.util.Money
 /** Room at the end of a page for the floating tab bar. */
 val TabBarSpace = 100.dp
 
-/** A scrolling page that runs under the status bar and the tab bar. Without the tab bar a sideways swipe does nothing, not even tap a row. */
+/** A scrolling page that runs under the status bar and the tab bar. */
 @Composable
 fun Page(tabBar: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
-    val still = if (tabBar) Modifier else Modifier.draggable(rememberDraggableState {}, Orientation.Horizontal)
     Column(
-        Modifier.fillMaxSize().then(still).verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding()
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding()
             .padding(bottom = if (tabBar) TabBarSpace else 24.dp),
         content = content,
     )
