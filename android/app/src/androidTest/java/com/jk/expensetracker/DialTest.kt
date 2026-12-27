@@ -70,13 +70,16 @@ class DialTest {
 
     /** What each square card should say, worked out again from the saved entries. */
     private fun card(id: String?, why: String) {
+        for (i in 1..12) { if (d.hasObject(By.desc(cardText(id)))) break; Thread.sleep(500) } // saving takes a moment
+        val want = cardText(id); sees(By.desc(want), "$why: $want")
+        val r = d.findObject(By.desc(want)).visibleBounds; if (Math.abs(r.width() - r.height()) > 4 && r.bottom < d.displayHeight * 8 / 10) { shot("STOPPED"); error("not square: $r") }
+    }
+    private fun cardText(id: String?): String {
         val c = cat.firstOrNull { it.id == id }; val b = c?.budgetMinor ?: 0L; var s = 0L
         for (t in all()) if (t.status == "confirmed" && t.type == "expense" && t.month == month && t.categoryId == id) s += t.amountMinor
         val left = b - s; val p = s * 100.0 / maxOf(b, 1L)
         val text = when { s == 0L -> "0%"; p < 1 -> "<1%"; p > 999.5 -> ">999%"; left > 0 && p >= 99.5 -> "99%"; left < 0 && p < 100.5 -> "101%"; else -> "${Math.round(p)}%" }
-        val want = "${c?.name ?: "Uncategorised"}: " + if (b > 0) "$text used, ${if (Math.abs(left) < 100_000_000) Money.whole(Math.abs(left), "GHS") else Money.short(left, "GHS").removePrefix("-")} ${if (left < 0) "over" else "left"}" else if (s > 0) Money.whole(s, "GHS") + " spent" else "No budget"
-        sees(By.desc(want), "$why: $want")
-        val r = d.findObject(By.desc(want)).visibleBounds; if (Math.abs(r.width() - r.height()) > 4 && r.bottom < d.displayHeight * 8 / 10) { shot("STOPPED"); error("not square: $r") }
+        return "${c?.name ?: "Uncategorised"}: " + if (b > 0) "$text used, ${if (Math.abs(left) < 100_000_000) Money.whole(Math.abs(left), "GHS") else Money.short(left, "GHS").removePrefix("-")} ${if (left < 0) "over" else "left"}" else if (s > 0) Money.whole(s, "GHS") + " spent" else "No budget"
     }
     private fun holdCard(name: String) { Thread.sleep(1500); on(By.descStartsWith("$name: ")) { it.longClick() } }
 
