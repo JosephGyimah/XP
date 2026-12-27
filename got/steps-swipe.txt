@@ -1,0 +1,74 @@
+ok  every entry and budget is the same after the update
+ok  opens: on Home
+ok  both screens show while the finger is down
+ok  swipe left: on Activity
+ok  again: on Budgets
+ok  again: on Reports
+ok  nothing past the last: on Reports
+ok  swipe right: on Budgets
+ok  again: on Activity
+ok  again: on Home
+ok  nothing before the first: on Home
+ok  a small slow swipe goes back: on Home
+ok  two quick swipes: on Budgets
+ok  and back: on Home
+ok  swipe: on Activity
+ok  scrolling the list stays: on Activity
+ok  the list moved
+ok  a swipe that starts on an entry changes the screen: on Budgets
+ok  back: on Activity
+ok  the list kept its place
+ok  press and hold still opens the options
+ok  a tap opens the entry
+ok  an open entry isn't swiped away
+ok  back in the list: on Activity
+ok  still in its place
+ok  top of the list: on Activity
+ok  swipe from search: on Budgets
+ok  keyboard is put away
+ok  search is still there
+ok  search closed: on Activity
+ok  tap: on Reports
+ok  dragging on Pace picks the day
+ok  both ways
+ok  and the screen stays
+ok  a swipe beside the chart moves on: on Budgets
+ok  back to Reports: on Reports
+ok  with the same chart and day
+ok  tap Home from Reports: on Home
+ok  drag the pill to Budgets: on Budgets
+ok  started away from the pill: it comes to the finger: on Activity
+ok  a flick on the bar goes one further: on Budgets
+ok  far past the end: on Reports
+ok  all the way back: on Home
+ok  tap: on Reports
+ok  tap: on Activity
+ok  tap: on Budgets
+ok  tap: on Home
+ok  two taps in a hurry: on Activity
+--  swiped while it was gliding: [Activity]
+ok  and it comes to rest on one screen
+ok  Budgets: on Budgets
+ok  Back goes to Home first: on Home
+ok  Activity: on Activity
+--  a swipe from the very edge: [Home]
+ok  Home: on Home
+ok  Settings
+ok  a swipe does nothing in Settings
+ok  back from Settings: on Home
+ok  Budgets: on Budgets
+ok  a budget opens
+ok  and isn't swiped away
+ok  back to Budgets, not Home: on Budgets
+--  turned: [Budgets]
+ok  turned: still Budgets
+ok  turned back: on Budgets
+TIME screens: Total frames rendered: 50; Janky frames: 50 (100.00%); 50th percentile: 250ms; 90th percentile: 350ms; 95th percentile: 400ms; Number Slow UI thread: 33; 50th gpu percentile: 4950ms; 90th gpu percentile: 4950ms; 95th gpu percentile: 4950ms; Total frames rendered: 50; Janky frames: 50 (100.00%); 50th percentile: 250ms; 90th percentile: 350ms; 95th percentile: 400ms; Number Slow UI thread: 33; 50th gpu percentile: 4950ms; 90th gpu percentile: 4950ms; 95th gpu percentile: 4950ms
+TIME screens, the app's own work per frame: middle 139.0 ms, 95% under 179.5, longest 188.5, frames 51
+TIME bar: Total frames rendered: 47; Janky frames: 47 (100.00%); 50th percentile: 250ms; 90th percentile: 300ms; 95th percentile: 300ms; Number Slow UI thread: 31; 50th gpu percentile: 4950ms; 90th gpu percentile: 4950ms; 95th gpu percentile: 4950ms; Total frames rendered: 47; Janky frames: 47 (100.00%); 50th percentile: 250ms; 90th percentile: 300ms; 95th percentile: 300ms; Number Slow UI thread: 31; 50th gpu percentile: 4950ms; 90th gpu percentile: 4950ms; 95th gpu percentile: 4950ms
+TIME bar, the app's own work per frame: middle 134.9 ms, 95% under 170.2, longest 179.3, frames 48
+ok  Activity: on Activity
+TIME list, for comparison: Total frames rendered: 38; Janky frames: 38 (100.00%); 50th percentile: 200ms; 90th percentile: 350ms; 95th percentile: 450ms; Number Slow UI thread: 23; 50th gpu percentile: 4950ms; 90th gpu percentile: 4950ms; 95th gpu percentile: 4950ms; Total frames rendered: 38; Janky frames: 38 (100.00%); 50th percentile: 200ms; 90th percentile: 350ms; 95th percentile: 450ms; Number Slow UI thread: 23; 50th gpu percentile: 4950ms; 90th gpu percentile: 4950ms; 95th gpu percentile: 4950ms
+TIME list, for comparison, the app's own work per frame: middle 141.5 ms, 95% under 185.4, longest 193.1, frames 38
+ok  swiping changed nothing
+done

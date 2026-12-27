@@ -1,0 +1,69 @@
+ok  every entry and budget is the same after the update
+ok  "GH₵538.07" on screen
+ok  "GH₵931.93 left" on screen
+ok  starts on the view people know
+ok  home: 37%, GH₵931.93 left
+ok  "GH₵538.07" on screen
+ok  "GH₵931.93" on screen
+ok  each page has its own choice
+ok  budgets: 37%, GH₵931.93 left
+ok  "GH₵1,470" on screen
+ok  daily figure
+ok  looking changed nothing
+ok  budgets card: Food: 44% used, GH₵339 left
+ok  budgets card: Rent & bills: 22% used, GH₵352 left
+ok  budgets card: Data & airtime: 75% used, GH₵30 left
+ok  budgets card: Transport: 23% used, GH₵231 left
+ok  no budget yet: School: GH₵20 spent
+ok  "Categories" on screen
+ok  dial stays with the cards: 37%, GH₵931.93 left
+ok  on Home
+ok  cards are chosen per page
+ok  home card: Food: 44% used, GH₵339 left
+ok  home card: Rent & bills: 22% used, GH₵352 left
+ok  cards changed nothing
+ok  "Categories" on screen
+ok  "School budget" on screen
+ok  budget set from its card: School: 25% used, GH₵60 left
+ok  removed by holding it: School: GH₵20 spent
+ok  undo: School: 25% used, GH₵60 left
+ok  budgets as before
+ok  last month: 33%, GH₵980.11 left
+ok  last month on Home: 33%, GH₵980.11 left
+ok  this month again: 37%, GH₵931.93 left
+--  read the screen again for after an entry: 40%, GH₵881.18 left
+ok  after an entry: 40%, GH₵881.18 left
+ok  "Account balance" on screen
+ok  back on Home: 40%, GH₵881.18 left
+ok  over: 393%, GH₵438.82 over
+ok  over: 393%, GH₵438.82 over
+ok  over: Food: 312% used, GH₵212 over
+ok  over: Rent & bills: 196% used, GH₵48 over
+ok  no daily figure when over
+ok  one pesewa over: 101%, GH₵0.01 over
+--  read the screen again for exactly used up: 100%, GH₵0.00 left
+ok  exactly used up: 100%, GH₵0.00 left
+--  read the screen again for one pesewa left: 99%, GH₵0.01 left
+ok  one pesewa left: 99%, GH₵0.01 left
+ok  a little of a lot: <1%, GH₵999,411 left
+ok  very large, over: >999%, GH₵11.3m over
+ok  large, no budget: Rent & bills: GH₵12,345,777 spent
+ok  very large, over: >999%, GH₵11.3m over
+ok  very large: 13%, GH₵86.4m left
+ok  no budget: no dial
+ok  no budget: no button
+ok  "Spent" on screen
+ok  budget back, dial back: 95%, GH₵654,332 left
+ok  amount again
+ok  home back to the amount
+ok  cards stay without the big dial: Rent & bills: 95% used, GH₵654,223 left
+ok  home back to the list
+ok  "Rent & bills" on screen
+ok  same entries after closing the app
+ok  Home still shows the amount
+ok  no dial on Home
+ok  Budgets still shows the dial: 95%, GH₵654,332 left
+ok  and its cards: Food: 52% used, GH₵288 left
+ok  nothing spent: 0%, GH₵13.0m left
+ok  back to the amount
+done

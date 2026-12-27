@@ -1,0 +1,6 @@
+E/FrameTracker( 6282): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
+E/FrameTracker( 6282): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.jk.expensetracker>
+E/FrameTracker( 6282): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
+E/FrameTracker( 6282): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.jk.expensetracker>
+E/FrameTracker( 6886): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.jk.expensetracker>
+E/FrameTracker( 6886): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.jk.expensetracker>

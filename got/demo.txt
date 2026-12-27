@@ -1,0 +1,8 @@
+
+com.jk.expensetracker.SwipeTest:.
+
+Time: 35.741
+
+OK (1 test)
+
+
