@@ -68,6 +68,18 @@ class DialTest {
     private fun open() { ins.targetContext.startActivity(Intent(ins.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); d.wait(Until.hasObject(By.text("Home")), 20000); Thread.sleep(1500) }
     private val toDial = By.desc("Show the dial"); private val toAmount = By.desc("Show the amount"); private val anyDial = By.descContains("of the budget used")
 
+    /** What each square card should say, worked out again from the saved entries. */
+    private fun card(id: String?, why: String) {
+        val c = cat.firstOrNull { it.id == id }; val b = c?.budgetMinor ?: 0L; var s = 0L
+        for (t in all()) if (t.status == "confirmed" && t.type == "expense" && t.month == month && t.categoryId == id) s += t.amountMinor
+        val left = b - s; val p = s * 100.0 / maxOf(b, 1L)
+        val text = when { s == 0L -> "0%"; p < 1 -> "<1%"; p > 999.5 -> ">999%"; left > 0 && p >= 99.5 -> "99%"; left < 0 && p < 100.5 -> "101%"; else -> "${Math.round(p)}%" }
+        val want = "${c?.name ?: "Uncategorised"}: " + if (b > 0) "$text used, ${if (Math.abs(left) < 100_000_000) Money.whole(Math.abs(left), "GHS") else Money.short(left, "GHS").removePrefix("-")} ${if (left < 0) "over" else "left"}" else if (s > 0) Money.whole(s, "GHS") + " spent" else "No budget"
+        sees(By.desc(want), "$why: $want")
+        val r = d.findObject(By.desc(want)).visibleBounds; if (Math.abs(r.width() - r.height()) > 4 && r.bottom < d.displayHeight * 9 / 10) { shot("STOPPED"); error("not square: $r") }
+    }
+    private fun holdCard(name: String) { Thread.sleep(1500); on(By.descStartsWith("$name: ")) { it.longClick() } }
+
     @Test fun flows() {
         File(files, "steps.txt").writeText("")
         val kept = File(files, "before.txt").readText()
@@ -78,24 +90,31 @@ class DialTest {
         tap("Budgets"); sees(money(budget() - spent(month))); eq("each page has its own choice", d.hasObject(anyDial), false); shot("budgets-before")
         tap(toDial); dial("budgets"); sees(Money.whole(budget(), "GHS")); sees(By.textEndsWith("a day until the month ends"), "daily figure"); shot("budgets-dial")
         eq("looking changed nothing", fingerprint(), kept)
+        // the categories as square cards
+        tap(By.desc("Show as cards")); for (id in listOf("food", "rent", "data", "transport")) card(id, "budgets card"); shot("budgets-cards"); card("school", "no budget yet")
+        sees("Categories"); dial("dial stays with the cards"); tap("Home"); eq("cards are chosen per page", d.hasObject(By.descStartsWith("Food: ")), false)
+        tap(By.desc("Show as cards")); card("food", "home card"); card("rent", "home card"); shot("home-cards"); eq("cards changed nothing", fingerprint(), kept)
+        on(By.descStartsWith("Food: ")) { it.click() }; sees("Categories"); if (mode == "small") { d.swipe(d.displayWidth / 2, d.displayHeight * 6 / 10, d.displayWidth / 2, d.displayHeight * 3 / 10, 20); Thread.sleep(700) }
+        on(By.descStartsWith("School: ")) { it.click() }; sees("School budget"); type("80"); tap("Save"); Thread.sleep(700); card("school", "budget set from its card"); holdCard("School"); shot("hold-card"); tap("Remove budget"); card("school", "removed by holding it"); tap("Undo"); card("school", "undo"); runBlocking { repo.setBudget("school", 0) }; Thread.sleep(500)
+        eq("budgets as before", budget(), 147000L); if (mode == "small") { d.swipe(d.displayWidth / 2, d.displayHeight * 3 / 10, d.displayWidth / 2, d.displayHeight * 7 / 10, 20); Thread.sleep(700) }
         val prev = Dates.shift(month, -1); tap(Dates.monthTitle(month)); tap(Dates.monthTitle(prev)); dial("last month", prev); shot("last-month")
         tap("Home"); dial("last month on Home", prev); tap(Dates.monthTitle(prev)); tap(Dates.monthTitle(month)); dial("this month again")
         save(5075); dial("after an entry"); tap("Activity"); tap("Reports"); sees("Account balance"); shot("reports"); tap("Home"); dial("back on Home")
         // over, just over, exactly, almost, a little, very large
-        budgets("food" to 10000L, "rent" to 5000L); dial("over"); shot("home-over"); tap("Budgets"); dial("over"); gone(By.textEndsWith("a day until the month ends"), "no daily figure when over"); shot("budgets-over")
+        budgets("food" to 10000L, "rent" to 5000L); dial("over"); shot("home-over"); tap("Budgets"); dial("over"); card("food", "over"); card("rent", "over"); gone(By.textEndsWith("a day until the month ends"), "no daily figure when over"); shot("budgets-over")
         budgets("food" to spent(month) - 1); dial("one pesewa over"); budgets("food" to spent(month)); dial("exactly used up"); shot("exact"); budgets("food" to spent(month) + 1); dial("one pesewa left")
-        budgets("food" to 100_000_000L); dial("a little of a lot"); shot("little"); save(1_234_567_890L, "rent"); dial("very large, over"); shot("large-over"); tap("Home"); dial("very large, over"); shot("home-large-over")
+        budgets("food" to 100_000_000L); dial("a little of a lot"); shot("little"); save(1_234_567_890L, "rent"); dial("very large, over"); card("rent", "large, no budget"); shot("large-over"); tap("Home"); dial("very large, over"); shot("home-large-over")
         budgets("food" to 9_876_543_200L); dial("very large"); shot("home-large")
         // no budget at all: no dial and nothing to switch to
         budgets(); gone(anyDial, "no budget: no dial"); gone(toAmount, "no budget: no button"); sees("Spent"); shot("home-no-budget"); budgets("food" to 60000L, "rent" to 1_300_000_000L); dial("budget back, dial back")
-        tap(toAmount); sees(By.textEndsWith(" left"), "amount again"); gone(anyDial, "home back to the amount"); shot("home-back")
+        tap(toAmount); sees(By.textEndsWith(" left"), "amount again"); gone(anyDial, "home back to the amount"); card("rent", "cards stay without the big dial"); shot("home-back"); tap(By.desc("Show as a list")); gone(By.descStartsWith("Food: "), "home back to the list"); sees("Rent & bills")
         File(files, "last.txt").writeText(fingerprint())
     }
 
     /** The app was closed and opened again. */
     @Test fun afterRestart() {
         n = 40; eq("same entries after closing the app", fingerprint(), File(files, "last.txt").readText()); open()
-        sees(By.textEndsWith(" left"), "Home still shows the amount"); eq("no dial on Home", d.hasObject(anyDial), false); tap("Budgets"); dial("Budgets still shows the dial"); shot("restarted")
+        sees(By.textEndsWith(" left"), "Home still shows the amount"); eq("no dial on Home", d.hasObject(anyDial), false); tap("Budgets"); dial("Budgets still shows the dial"); card("food", "and its cards"); shot("restarted")
         runBlocking { db.txs().all().forEach { repo.deleteTx(it.id) } }; dial("nothing spent"); shot("nothing-spent"); tap(toAmount); gone(anyDial, "back to the amount"); step("done")
     }
 }
