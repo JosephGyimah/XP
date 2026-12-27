@@ -10,6 +10,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -172,7 +175,8 @@ private fun Pages(nav: NavHostController, vm: AppViewModel, pager: PagerState, o
     NavHost(
         nav,
         startDestination = SECTIONS,
-        modifier = Modifier.fillMaxSize(),
+        // Where there is nothing to swipe to, a sideways swipe does nothing. Without this it would tap the row or button under it.
+        modifier = Modifier.fillMaxSize().draggable(rememberDraggableState {}, Orientation.Horizontal),
         enterTransition = { fadeIn(tween(200)) + slideInVertically(spring(0.9f, 420f)) { it / 24 } },
         exitTransition = { fadeOut(tween(110)) },
         popEnterTransition = { fadeIn(tween(200)) },
