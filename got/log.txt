@@ -1,0 +1,72 @@
+chrome account light ok   opens: on overview 
+chrome account light ok   the next screens are drawn already 
+chrome account light ok   the screen follows the finger 
+chrome account light ok   and the pill follows the screen 
+chrome account light ok   both screens can be seen 
+chrome account light ok   swipe left: on activity 
+chrome account light ok   again: on budgets 
+chrome account light ok   again: on reports 
+chrome account light ok   Reports has its figures 
+chrome account light ok   nothing past the last: on reports 
+chrome account light ok   swipe right: on budgets 
+chrome account light ok   again: on activity 
+chrome account light ok   again: on overview 
+chrome account light ok   nothing before the first: on overview 
+chrome account light ok   a small slow swipe goes back: on overview 
+chrome account light ok   two quick swipes: on budgets 
+chrome account light ok   and back: on overview 
+chrome account light ok   swipe: on activity 
+chrome account light ok   up and down scrolls the list 
+chrome account light ok   and only the list: on activity 
+chrome account light ok   a swipe that starts on an entry opens nothing 
+chrome account light ok   it changes the screen: on budgets 
+chrome account light ok   back: on activity 
+chrome account light ok   the list kept its place 
+chrome account light ok   press and hold still works 
+chrome account light ok   and a tap opens the entry 
+chrome account light ok   a sheet stays put 
+chrome account light zoom after opening 1
+chrome account light zoom after typing 1
+chrome account light ok   swipe from search: on budgets 
+chrome account light ok   keyboard is let go 
+chrome account light ok   back: on activity 
+chrome account light ok   search is still there 
+chrome account light ok   tap Reports: on reports 
+chrome account light ok   dragging on Pace picks the day 
+chrome account light ok   both ways 
+chrome account light ok   and the screen stays: on reports 
+chrome account light ok   a swipe beside the chart moves on: on budgets 
+chrome account light ok   back to Reports: on reports 
+chrome account light ok   with the same chart 
+chrome account light ok   tap Home from Reports: on overview 
+chrome account light ok   the pill follows the finger on the bar 
+chrome account light ok   and the screens follow the pill 
+chrome account light ok   let go near Budgets: on budgets 
+chrome account light ok   started away from the pill: it comes to the finger 
+chrome account light ok   and stops there: on activity 
+chrome account light ok   a flick on the bar goes one further: on budgets 
+chrome account light ok   far past the end: on reports 
+chrome account light ok   all the way back: on overview 
+chrome account light ok   tap: on reports 
+chrome account light ok   tap: on activity 
+chrome account light ok   tap: on budgets 
+chrome account light ok   tap: on overview 
+chrome account light ok   two taps in a hurry: on activity 
+chrome account light ok   the back button: on reports 
+chrome account light ok   and forward: on activity 
+chrome account light ok   from the keyboard: on budgets 
+chrome account light ok   the month is the same on every screen 
+chrome account light ok   Home: on overview 
+chrome account light ok   Settings opens on its own 
+chrome account light ok   a swipe does nothing there 
+chrome account light ok   back: on overview 
+chrome account light ok   Budgets: on budgets 
+chrome account light ok   opens again where it was, without gliding 
+chrome account light ok   reloaded: on budgets 
+chrome account light ok   turned: on budgets 
+chrome account light ok   turned back: on budgets 
+chrome account light ok   with less motion a tap goes straight there 
+chrome account light ok   no sideways overflow in any screen 
+chrome account light ok   entries and budgets untouched 
+chrome account light done
+ALL DONE
