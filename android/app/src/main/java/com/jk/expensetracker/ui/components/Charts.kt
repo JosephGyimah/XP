@@ -161,7 +161,9 @@ fun BudgetDial(spent: Long, budget: Long, currency: String, modifier: Modifier =
     val bars = if (abs(turn - u.turn) < 0.002f) u.bars else if (turn <= 0f) 0 else (turn * (Insights.DIAL - 1)).toInt() + 1
     val ink = MaterialTheme.colorScheme.onSurface
     val dim = ink.copy(alpha = if (LocalGlass.current.dark) 0.14f else 0.10f)
-    val amount = (if (abs(u.left) < 1_000_000) Money.format(abs(u.left), currency) else Money.whole(abs(u.left), currency)) + if (u.over) " over" else " left"
+    // Short enough for the space inside the arc.
+    val left = abs(u.left)
+    val amount = when { left < 1_000_000 -> Money.format(left, currency); left < 100_000_000 -> Money.whole(left, currency); else -> Money.short(left, currency) } + if (u.over) " over" else " left"
     BoxWithConstraints(
         modifier.widthIn(max = 330.dp).fillMaxWidth().aspectRatio(200f / 106f)
             .clearAndSetSemantics { contentDescription = "${u.text} of the budget used, $amount" },
