@@ -1,0 +1,72 @@
+chrome small light ok   opens: on overview 
+chrome small light ok   the next screens are drawn already 
+chrome small light ok   the screen follows the finger 
+chrome small light ok   and the pill follows the screen 
+chrome small light ok   both screens can be seen 
+chrome small light ok   swipe left: on activity 
+chrome small light ok   again: on budgets 
+chrome small light ok   again: on reports 
+chrome small light ok   Reports has its figures 
+chrome small light ok   nothing past the last: on reports 
+chrome small light ok   swipe right: on budgets 
+chrome small light ok   again: on activity 
+chrome small light ok   again: on overview 
+chrome small light ok   nothing before the first: on overview 
+chrome small light ok   a small slow swipe goes back: on overview 
+chrome small light ok   two quick swipes: on budgets 
+chrome small light ok   and back: on overview 
+chrome small light ok   swipe: on activity 
+chrome small light ok   up and down scrolls the list 
+chrome small light ok   and only the list: on activity 
+chrome small light ok   a swipe that starts on an entry opens nothing 
+chrome small light ok   it changes the screen: on budgets 
+chrome small light ok   back: on activity 
+chrome small light ok   the list kept its place 
+chrome small light ok   press and hold still works 
+chrome small light ok   and a tap opens the entry 
+chrome small light ok   a sheet stays put 
+chrome small light zoom after opening 1
+chrome small light zoom after typing 1
+chrome small light ok   swipe from search: on budgets 
+chrome small light ok   keyboard is let go 
+chrome small light ok   back: on activity 
+chrome small light ok   search is still there 
+chrome small light ok   tap Reports: on reports 
+chrome small light ok   dragging on Pace picks the day 
+chrome small light ok   both ways 
+chrome small light ok   and the screen stays: on reports 
+chrome small light ok   a swipe beside the chart moves on: on budgets 
+chrome small light ok   back to Reports: on reports 
+chrome small light ok   with the same chart 
+chrome small light ok   tap Home from Reports: on overview 
+chrome small light ok   the pill follows the finger on the bar 
+chrome small light ok   and the screens follow the pill 
+chrome small light ok   let go near Budgets: on budgets 
+chrome small light ok   started away from the pill: it comes to the finger 
+chrome small light ok   and stops there: on activity 
+chrome small light ok   a flick on the bar goes one further: on budgets 
+chrome small light ok   far past the end: on reports 
+chrome small light ok   all the way back: on overview 
+chrome small light ok   tap: on reports 
+chrome small light ok   tap: on activity 
+chrome small light ok   tap: on budgets 
+chrome small light ok   tap: on overview 
+chrome small light ok   two taps in a hurry: on activity 
+chrome small light ok   the back button: on reports 
+chrome small light ok   and forward: on activity 
+chrome small light ok   from the keyboard: on budgets 
+chrome small light ok   the month is the same on every screen 
+chrome small light ok   Home: on overview 
+chrome small light ok   Settings opens on its own 
+chrome small light ok   a swipe does nothing there 
+chrome small light ok   back: on overview 
+chrome small light ok   Budgets: on budgets 
+chrome small light ok   opens again where it was, without gliding 
+chrome small light ok   reloaded: on budgets 
+chrome small light ok   turned: on budgets 
+chrome small light ok   turned back: on budgets 
+chrome small light ok   with less motion a tap goes straight there 
+chrome small light ok   no sideways overflow in any screen 
+chrome small light ok   entries and budgets untouched 
+chrome small light done
+ALL DONE
