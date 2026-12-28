@@ -1,0 +1,17 @@
+
+com.jk.expensetracker.SwipeTest:
+Error in flows(com.jk.expensetracker.SwipeTest):
+java.lang.NullPointerException: Attempt to invoke virtual method 'android.graphics.Rect androidx.test.uiautomator.UiObject2.getVisibleBounds()' on a null object reference
+	at com.jk.expensetracker.SwipeTest.flows(SwipeTest.kt:103)
+
+
+Time: 91.433
+There was 1 failure:
+1) flows(com.jk.expensetracker.SwipeTest)
+java.lang.NullPointerException: Attempt to invoke virtual method 'android.graphics.Rect androidx.test.uiautomator.UiObject2.getVisibleBounds()' on a null object reference
+	at com.jk.expensetracker.SwipeTest.flows(SwipeTest.kt:103)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+

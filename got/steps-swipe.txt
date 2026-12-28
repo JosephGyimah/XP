@@ -1,0 +1,34 @@
+ok  every entry and budget is the same after the update
+ok  opens: on Home
+ok  both screens show while the finger is down
+ok  swipe left: on Activity
+ok  again: on Budgets
+ok  again: on Reports
+ok  nothing past the last: on Reports
+ok  swipe right: on Budgets
+ok  again: on Activity
+ok  again: on Home
+ok  nothing before the first: on Home
+ok  a small slow swipe goes back: on Home
+ok  two quick swipes: on Budgets
+ok  and back: on Home
+ok  swipe: on Activity
+ok  scrolling the list stays: on Activity
+ok  the list moved
+ok  a swipe that starts on an entry changes the screen: on Budgets
+ok  back: on Activity
+ok  the list kept its place
+ok  press and hold still opens the options
+ok  a tap opens the entry
+ok  an open entry isn't swiped away
+ok  back in the list: on Activity
+ok  still in its place
+ok  top of the list: on Activity
+ok  swipe from search: on Budgets
+ok  keyboard is put away
+ok  search is still there
+ok  search closed: on Activity
+ok  tap: on Reports
+ok  dragging on Pace picks the day
+ok  both ways
+ok  and the screen stays
